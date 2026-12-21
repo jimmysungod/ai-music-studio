@@ -1,0 +1,54 @@
+package com.aimusic.backend.client;
+
+import com.aimusic.backend.dto.OllamaRequest;
+import com.aimusic.backend.dto.OllamaResponse;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+@Component
+public class OllamaClient {
+
+    private final RestClient restClient;
+    private final String model;
+
+    public OllamaClient(
+            @Qualifier("ollamaRestClient") RestClient restClient,
+            @Value("${ollama.model}") String model) {
+
+        this.restClient = restClient;
+        this.model = model;
+    }
+
+    public OllamaResponse generate(String prompt) {
+
+        OllamaRequest request = new OllamaRequest(
+                model,
+                prompt,
+                false
+        );
+
+        OllamaResponse response = restClient.post()
+                .uri("/api/generate")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .body(OllamaResponse.class);
+
+        if (response == null
+                || !response.done()
+                || response.response() == null
+                || response.response().isBlank()) {
+
+            throw new IllegalStateException(
+                    "Ollama 未回傳完整的生成結果"
+            );
+        }
+
+        return response;
+    }
+}
+
