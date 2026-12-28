@@ -1,5 +1,7 @@
 # AI Music Studio
 
+M04 已完成[三語瀏覽器與新舊 API 驗收](docs/M04_ACCEPTANCE.md)。歌詞品質限制與未測範圍見報告。
+
 「歌詞格式」預設為純文字。選擇「結構化」後按「生成歌詞」，可分開檢視歌名與五段歌詞。段落標題依送出時的歌曲語言顯示。切換格式、取消或失敗會保留上次結果，重新整理頁面會清除。詳見[結構化歌詞 API](docs/M04_LYRICS_CONTRACT.md)與[三語實機報告](docs/M04_LIVE_REPORT.md)。
 
 Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，後端再呼叫本機 Ollama 生成歌詞。
