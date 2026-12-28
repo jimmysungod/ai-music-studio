@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-06 · Builder 單元測試
+
+從 33ca992 建立 feature/lyrics-prompt-builder-tests。新增 LyricsPromptBuilderTest，三語各測模板規則與多行輸入隔離。未修改應用程式、提示詞或相依套件。
+
+在 backend 執行 mvn clean test "-Dtest=LyricsPromptBuilderTest" 單獨通過 6 項，測試類別耗時 0.124 秒，未啟動 Spring 或呼叫模型。完整 mvn clean test 共 26 項，25 通過，實機生成依設定略過。前端 npm run build 成功。未測瀏覽器或模型輸出品質。M03 第一階段完成，下一項提案為 M03-07 OllamaOptions。
+
 ## 2026-12-28 · M03-05 · 三語提示詞
 
 從 ad50936 建立 feature/multilingual-lyrics-prompts。保留四欄請求，改以 SongLanguage 選取本地化角色、段落及句長規則。HTTP 測試確認三語 JSON，而且同語言下更換素材不會改寫 system。
