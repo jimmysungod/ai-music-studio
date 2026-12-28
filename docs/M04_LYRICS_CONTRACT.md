@@ -8,7 +8,7 @@ Java 已實作內層歌詞解析與驗證。[模型輸出 Schema](../backend/src
 
 ## M04-04 模擬上游
 
-在 backend 執行 `mvn "-Dtest=StructuredLyricsServiceTest" test`。11 項測試涵蓋請求、截斷、異常、恢復與舊流程。尚待實機與 UI 驗證。
+在 backend 執行 `mvn "-Dtest=StructuredLyricsServiceTest" test`。11 項測試涵蓋請求、截斷、異常、恢復與舊流程。[三語實機結果](M04_LIVE_REPORT.md) 另列，尚待 UI 驗證。
 
 ## M04-05 HTTP 整合
 

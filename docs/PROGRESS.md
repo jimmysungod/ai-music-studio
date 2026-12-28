@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-28 · M04-06 · 三語實機驗收
+
+[實機報告](M04_LIVE_REPORT.md) 九例均成功，繁中 13/60 行達標。暫存副本 mvn clean test 共 288 項，275 通過、13 跳過，另啟用實機測試 9/9。前端建置通過。未測瀏覽器、併發或人工品質。下一步提案 M04-07。
+
 ## 2026-12-28 · M04-05 · 結構化歌詞 HTTP 端點
 
 新增 StructuredLyricsController。LyricsApiTest 以本機 Spring Boot HTTP 與模擬 Ollama 驗證 165 項，含新增 14 項。暫存副本 mvn clean test 共 287 項，275 通過、12 跳過。前端 npm run build 通過。未執行真實模型、瀏覽器或新端點實際逾時測試。下一步提案 M04-06 三語實機驗收。
