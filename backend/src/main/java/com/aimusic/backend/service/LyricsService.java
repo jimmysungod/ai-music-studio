@@ -21,7 +21,7 @@ public class LyricsService {
 
     public LyricsResponse generate(LyricsRequest request) {
 
-        String prompt = promptBuilder.build(request);
+        var prompt = promptBuilder.build(request);
         OllamaResponse response = ollamaClient.generate(prompt);
 
         return new LyricsResponse(

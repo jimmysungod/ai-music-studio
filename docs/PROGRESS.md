@@ -1,5 +1,13 @@
 # 開發進度
 
+## 2026-12-28 · M03-04 · 分離固定規則與歌曲條件
+
+從 9b2e6b9 建立 feature/separate-lyrics-prompts。保留前端四欄 API。模擬上游收到的 JSON 顯示含指令、引號與換行的主題只進入 prompt，system 保持相同，stream 為 false。
+
+LiveLyricsTest 單獨通過，沿用 M03-01 的三語條件。三筆 HTTP 200，人工檢查均有五段各四句及重複副歌。繁中 84557 ms（含暖機），部分句子仍偏短。英文 14400 ms，仍帶 Markdown。日文 2291 ms，較基準多了段落標示與重複副歌，但標示沿用中文。各語僅一次，未固定種子，無法推論穩定改善或效能差異。
+
+mvn clean test 共 17 項，16 通過，已獨立跑過的實機測試預設略過。npm run build 通過。未測瀏覽器或模型對注入指令的抵抗能力。建議 M03-05 調整角色、段落名稱與各語長度規則。
+
 ## 2026-12-28 · M03-03 · 提示詞組裝
 
 從 ce2f915 建立 refactor/lyrics-prompt-builder。LyricsService 委派 LyricsPromptBuilder.build，沿用原提示詞、DTO 與 API。LyricsServiceTest 在重構前後以相同英文請求比對送至模擬 Client 的完整文字與回傳映射，兩次均通過。
