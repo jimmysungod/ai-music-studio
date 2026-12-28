@@ -2,6 +2,8 @@
 
 ## 現行歌詞流程
 
+離線 LyricsStructureReportTest 讀取既有批次並呼叫無狀態的 LyricsStructureValidator.validate。Report 保存歌名、段序、行數、副歌、繁中字數與逐行問題。詳見[結構報告](LYRICS_STRUCTURE_REPORT.md)。此流程不介入線上生成，不修改歌詞。
+
 測試端另有[三語評估流程](LYRICS_EVALUATION.md)。LyricsEvaluationCases 提供九個固定請求，LiveLyricsEvaluationTest 經本機 Spring HTTP 呼叫 Ollama。每輪獨立目錄，每案一份 JSON，將回應標頭的模板參照與請求、結果一併保存。既有六項參數研究仍沿用原格式。
 
 LyricsPromptTemplate 各自持有不可變的 TemplateRef(id, version)。LyricsPromptBuilder 將實際選用的參照放入 GenerationPrompt。LyricsService.generateWithTemplate 回傳內容與參照，LyricsController 寫入 X-Lyrics-Template-Id 和 X-Lyrics-Template-Version 成功回應標頭。原 generate 方法仍只回傳 LyricsResponse。版本不送入 Ollama，原始 JSON 不變。

@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-27 · 歌詞結構驗證
+
+新增 LyricsStructureValidator、16 項單元測試及離線批次報告。M03-26 的九份 JSON 均通過歌名、段序與行數，副歌一致 8/9，繁中句長 6/60 達標。逐列核對[報告](LYRICS_STRUCTURE_REPORT.md)與輸出 JSON 一致。
+
+mvn clean test 共 202 項，193 通過、9 略過。另跑 LyricsStructureReportTest 通過。實驗資料還原核對完成。npm run build 與 Node API 測試 3 項通過。未重跑 Ollama、瀏覽器或人工品質評分。下一項建議為 M03-28 控制變因比較參數。
+
 ## 2026-12-28 · M03-26 · 固定三語案例與評分表
 
 新增[評估指南](LYRICS_EVALUATION.md)、[空白評分表](LYRICS_SCORECARD.csv)、固定案例與離線和實機測試。mvn clean test 共 185 項，177 通過、8 略過。既有 88 份樣本雜湊一致。npm run build 成功，Node API 測試 3 項通過。

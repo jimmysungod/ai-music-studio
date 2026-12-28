@@ -30,7 +30,7 @@ finally { Remove-Item Env:RUN_LYRICS_EVALUATION }
 
 ## 評分規則
 
-每首一列。空白表示尚未評分，無法判定或不適用填 NA。失敗時在 evidence 記錄原因，保留該列。截斷片段標明 true，另列統計。生成測試只驗證回應與紀錄流程。以下結構指標先由人工核對，M03-27 再實作自動檢查。
+每首一列。空白表示尚未評分，無法判定或不適用填 NA。失敗時在 evidence 記錄原因，保留該列。截斷片段標明 true，另列統計。生成測試只驗證回應與紀錄流程。結構指標可由下方離線測試取得，語言與品質由人工評分。
 
 | 欄位 | 判定方式 |
 |---|---|
@@ -48,6 +48,18 @@ title、sections、chorus、language 通過填 1，未通過填 0。英日文音
 | 繁中 | 主歌一 → 副歌 → 主歌二 → 副歌 → 橋段 |
 | 英文 | Verse 1 → Chorus → Verse 2 → Chorus → Bridge |
 | 日文 | Aメロ1 → サビ → Aメロ2 → サビ → Cメロ |
+
+## 離線結構驗證
+
+在 backend 目錄執行，將環境變數換成已保存的批次 UUID。輸入位於 target，執行前請勿 clean。程式逐案核對案例集、請求與模型，缺檔或不符即報錯。完成時會寫入或更新該批次的 `reports/structure.json`，原始 JSON 與評分表維持不變。
+
+```powershell
+$env:LYRICS_EVALUATION_RUN = 'e4fc0187-805e-44e0-a4ed-963193bb5504'
+try { .\mvnw.cmd test "-Dtest=LyricsStructureReportTest" }
+finally { Remove-Item Env:LYRICS_EVALUATION_RUN }
+```
+
+測試通過表示報告產生成功。以 cases 下每案的 report 讀取各項結果，布林值轉 1 或 0，lineCounts 依序用斜線連接，空陣列填 NA。han 為 null 時不適用。issues 提供問題類別、段次及原文行號，段次 0 表示首段前。僅完整匹配的段落標題會切段，拼錯的標題可能計入前一段，段序錯誤時需人工複核。參閱[首輪結構報告](LYRICS_STRUCTURE_REPORT.md)。
 
 ## 人工品質量表
 
