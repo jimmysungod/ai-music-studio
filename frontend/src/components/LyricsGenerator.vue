@@ -8,11 +8,11 @@ const theme = ref('')
 const genre = ref('敬拜詩歌')
 const mood = ref('溫暖、充滿盼望')
 const lang = ref('繁體中文')
-const sampling = ref({ options: {}, error: '' })
+const generationSettings = ref({ options: {}, error: '' })
 const inputError = computed(() => {
   if (Array.from(theme.value.trim()).length > 200) return '歌曲主題最多 200 字'
   if (Array.from(mood.value.trim()).length > 100) return '歌曲情緒最多 100 字'
-  return sampling.value.error
+  return generationSettings.value.error
 })
 
 const lyrics = ref('')
@@ -38,7 +38,7 @@ async function handleGenerate() {
       genre: genre.value,
       mood: mood.value,
       language: lang.value,
-      ...sampling.value.options
+      ...generationSettings.value.options
     })
 
     lyrics.value = result.lyrics
@@ -62,7 +62,7 @@ async function handleGenerate() {
 
     <h2>AI 歌詞創作助手</h2>
 
-    <LyricsOptionsPanel @sampling-change="sampling = $event" />
+    <LyricsOptionsPanel @options-change="generationSettings = $event" />
 
     <form @submit.prevent="handleGenerate">
 

@@ -2,17 +2,14 @@
 import { reactive } from 'vue'
 
 const draft = reactive({})
-const emit = defineEmits(['sampling-change'])
-const samplingFields = [
+const emit = defineEmits(['options-change'])
+const fields = [
   { key: 'temperature', label: '溫度 Temperature', min: 0, max: 2, step: 'any',
     hint: '0–2，越高越容易選到不同用詞。' },
   { key: 'topK', label: 'Top-K', min: 1, max: 100,
     hint: '整數 1–100，限制每一步的候選詞元數。' },
   { key: 'topP', label: 'Top-P', min: 0, max: 1, step: 'any',
     hint: '大於 0 且不超過 1，依累積機率篩選候選詞元。' },
-]
-const fields = [
-  ...samplingFields,
   { key: 'seed', label: '隨機種子 Seed', min: 0, max: 2147483647,
     hint: '整數 0–2147483647，固定種子方便比較不同設定。' },
   { key: 'numPredict', label: '生成上限 Num Predict', min: 1, max: 1024,
@@ -35,27 +32,26 @@ function updateField(field, input) {
   } else {
     draft[field.key] = input.valueAsNumber
   }
-  if (!samplingFields.includes(field)) return
 
   const options = {}
-  for (const item of samplingFields) {
+  for (const item of fields) {
     if (isInvalid(item)) {
-      emit('sampling-change', { options: {}, error: '請展開進階設定並修正 ' + item.label })
+      emit('options-change', { options: {}, error: '請修正進階設定中的 ' + item.label })
       return
     }
     if (item.key in draft) options[item.key] = draft[item.key]
   }
-  emit('sampling-change', { options, error: '' })
+  emit('options-change', { options, error: '' })
 }
 </script>
 
 <template>
   <details>
     <summary>進階生成設定</summary>
-    <p>溫度、Top-K、Top-P 收合後仍會套用。留空使用模型預設值。</p>
+    <p>收合後仍會套用已填的設定。留空使用模型預設值。</p>
     <div class="options">
       <label v-for="field in fields" :key="field.key">
-        {{ field.label }}{{ samplingFields.includes(field) ? '' : '（僅供試填）' }}
+        {{ field.label }}
         <input
           @input="updateField(field, $event.target)"
           type="number"

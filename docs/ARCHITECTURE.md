@@ -2,7 +2,7 @@
 
 ## 現行歌詞流程
 
-LyricsOptionsPanel.vue 使用原生 details 收合，reactive 保留六欄草稿。sampling-change 事件提供已填的 temperature、topK、topP 或錯誤訊息。LyricsGenerator 在送出時合併合法參數，收合後仍檢查錯誤。清空欄位即省略，溫度 0 仍傳送。seed、numPredict、numCtx 僅供試填，不影響生成。
+LyricsOptionsPanel.vue 使用原生 details 收合，reactive 保留六欄草稿。options-change 事件提供已填的 temperature、topK、topP、seed、numPredict、numCtx 或錯誤訊息。LyricsGenerator 在送出時合併合法參數，收合後仍檢查錯誤。清空欄位即省略，溫度和種子為 0 時仍傳送。
 
 1. Vue 3 的 LyricsGenerator.vue 用 ref 管理表單與結果。送出時鎖定按鈕並清空舊結果，失敗時舊歌詞無法復原。
 2. frontend/src/api/lyricsApi.js 使用 fetch 呼叫 POST /api/lyrics/generate。開發時 Vite 在 5173 將 /api 轉送至 8080。正式部署須另設轉送。
