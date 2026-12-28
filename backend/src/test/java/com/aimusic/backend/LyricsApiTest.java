@@ -256,6 +256,64 @@ class LyricsApiTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 32, 64, 128, 256, 512, 1024})
+    void sendsPredictLimitAndKeepsPartialLyrics(int limit) {
+        var request = withTemperature(1.0);
+        request.put("numPredict", limit);
+        try {
+            reply = """
+                    {"model":"test","response":"片段","done":true,"done_reason":"length",
+                     "eval_count":1,"eval_duration":50000000}
+                    """;
+            var result = post(request).body(LyricsResponse.class);
+            var mapper = JsonMapper.builder().build();
+            assertEquals(mapper.valueToTree(Map.of("num_predict", limit, "temperature", 1.0)),
+                    mapper.readTree(requestBody).get("options"));
+            assertEquals("片段", result.lyrics());
+            assertTrue(result.generation().truncated());
+            assertEquals(20.0, result.generation().tokensPerSecond());
+        } finally {
+            reply = OK;
+        }
+    }
+
+    @Test
+    void handlesMissingStatsAndZeroDurationWithoutInferringTruncationFromCount() {
+        var request = withTemperature(null);
+        request.put("numPredict", 32);
+        var stats = post(request).body(LyricsResponse.class).generation();
+        assertNull(stats.truncated());
+        assertNull(stats.tokensPerSecond());
+        try {
+            reply = """
+                    {"model":"test","response":"歌詞","done":true,"done_reason":"stop",
+                     "eval_count":32,"eval_duration":0}
+                    """;
+            stats = post(request).body(LyricsResponse.class).generation();
+            assertFalse(stats.truncated());
+            assertNull(stats.tokensPerSecond());
+            request.put("numPredict", null);
+            assertFalse(post(request).body(tools.jackson.databind.JsonNode.class).has("generation"));
+            assertFalse(JsonMapper.builder().build().readTree(requestBody).has("options"));
+            reply = """
+                    {"model":"test","response":"片段","done":true,"done_reason":"length"}
+                    """;
+            assertTrue(post(request).body(LyricsResponse.class).generation().truncated());
+        } finally {
+            reply = OK;
+        }
+    }
+
+    @Test
+    void rejectsInvalidPredictLimitsBeforeInference() {
+        var request = withTemperature(null);
+        for (Object invalid : new Object[]{-1, 0, 1025, 32.5, "64", true, Map.of()}) {
+            request.put("numPredict", invalid);
+            assertRejected(request);
+        }
+    }
+
     private Map<String, Object> withTemperature(Object temperature) {
         var request = new HashMap<String, Object>(Map.of(
                 "theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", "繁體中文"));

@@ -7,7 +7,7 @@
 3. Spring 反序列化時由 LyricsRequest 的精簡建構子去除首尾空白。四欄必填，theme、genre、mood 分別最多 200、50、100 個 Unicode 碼點。language 僅接受繁體中文、English、日本語（區分大小寫）。建構失敗回傳 400，不進入 LyricsController。Vue 也會提示主題與情緒超長。
 4. LyricsService 呼叫 LyricsPromptBuilder.build(request) 取得 GenerationPrompt。SongLanguage 以既有字串辨識語言，Builder 用 switch 選取該語言固定的 system 模板。user 仍保存四欄條件。三語均要求純文字、五段各四行，第二與第四段重複相同副歌。
 5. OllamaClient 將 GenerationPrompt.system 映射到 system、user 映射到 prompt，加上 model 和 stream=false。透過 OllamaConfig 建立的 RestClient 向 localhost:11434 的 POST /api/generate 送出 JSON。預設 qwen3:4b-instruct，連線逾時 5 秒，讀取逾時 180 秒。
-6. Client 檢查回應存在、done 為真且 response 非空白。Service 轉成 LyricsResponse（model、lyrics）。Controller 將 RestClientException 和 IllegalStateException 映射為 502。尚無歌詞內容驗證。
+6. Client 檢查回應存在、done 為真且 response 非空白。Service 回傳 model、lyrics。若指定 numPredict 或 done_reason 為 length，附加 generation 統計。length 標記截斷、stop 標記未截斷，缺漏或未知原因標記 null。Vue 保留片段並提示截斷。Controller 將 RestClientException 和 IllegalStateException 映射為 502。尚無線上歌詞結構驗證。
 
 App.vue 載入時呼叫 GET /api/system/status 和 GET /api/system/info。兩者均為固定值，aiStatus 固定為 NOT_CONNECTED。Pinia 與 Router 已註冊，路由表為空，只有範例 counter store。歌曲尚無持久化。
 
@@ -21,7 +21,7 @@ App.vue 載入時呼叫 GET /api/system/status 和 GET /api/system/info。兩者
 
 M03-08 已將 OllamaOptions 接入 OllamaRequest。後端呼叫 OllamaClient.generate(prompt, options) 可在原有四欄之外傳送巢狀 options。temperature、topP 使用 Double，topK、seed、numPredict、numCtx 使用 Integer。JSON 欄名依序對應 temperature、top_p、top_k、seed、num_predict、num_ctx。未指定或六欄全為 null 時省略整個 options，部分指定時只傳有值的欄位，包含零值。
 
-LyricsRequest 支援頂層選填 temperature（0 到 2）、topK（1 到 100 的整數）、topP（大於 0 且不超過 1）及 seed（0 到 2147483647 的整數）。LyricsOptionsMapper 映射為 options.temperature、options.top_k、options.top_p 與 options.seed。未填或 null 的欄位不傳送，零值保留，全空時 LyricsService 呼叫 generate(prompt)。Prompt 內容不受影響。Vue 仍使用四欄，其他選項尚未開放。
+LyricsRequest 支援頂層選填 temperature（0 到 2）、topK（1 到 100 的整數）、topP（大於 0 且不超過 1）、seed（0 到 2147483647 的整數）及 numPredict（1 到 1024 的整數）。LyricsOptionsMapper 映射為 options.temperature、options.top_k、options.top_p、options.seed 和 options.num_predict。未填或 null 的欄位不傳送，零值保留，全空時 LyricsService 呼叫 generate(prompt)。Prompt 內容不受影響。Vue 仍使用四欄，numCtx 尚未開放。
 
 | 語言 | 段落順序 | 每行創作目標 |
 |---|---|---|

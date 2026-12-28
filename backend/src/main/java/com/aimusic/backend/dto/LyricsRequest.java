@@ -14,7 +14,8 @@ public record LyricsRequest(
         @JsonDeserialize(using = JsonNumber.class) Double temperature,
         @JsonDeserialize(using = JsonInteger.class) Integer topK,
         @JsonDeserialize(using = JsonNumber.class) Double topP,
-        @JsonDeserialize(using = JsonInteger.class) Integer seed) {
+        @JsonDeserialize(using = JsonInteger.class) Integer seed,
+        @JsonDeserialize(using = JsonInteger.class) Integer numPredict) {
 
     static final class JsonInteger extends ValueDeserializer<Integer> {
         @Override
@@ -53,12 +54,20 @@ public record LyricsRequest(
         this(theme, genre, mood, language, temperature, topK, topP, null);
     }
 
+    public LyricsRequest(String theme, String genre, String mood, String language,
+                         Double temperature, Integer topK, Double topP, Integer seed) {
+        this(theme, genre, mood, language, temperature, topK, topP, seed, null);
+    }
+
     public LyricsRequest {
         theme = requiredText(theme, 200);
         genre = requiredText(genre, 50);
         mood = requiredText(mood, 100);
         language = normalize(language);
         SongLanguage.fromLabel(language);
+        if (numPredict != null && (numPredict < 1 || numPredict > 1024)) {
+            throw new IllegalArgumentException("Num Predict 必須介於 1 與 1024 之間");
+        }
         if (seed != null && seed < 0) {
             throw new IllegalArgumentException("Seed 必須為非負整數");
         }

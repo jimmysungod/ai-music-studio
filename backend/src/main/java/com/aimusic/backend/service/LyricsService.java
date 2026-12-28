@@ -1,6 +1,7 @@
 package com.aimusic.backend.service;
 
 import com.aimusic.backend.client.OllamaClient;
+import com.aimusic.backend.dto.GenerationStats;
 import com.aimusic.backend.dto.LyricsRequest;
 import com.aimusic.backend.dto.LyricsResponse;
 import com.aimusic.backend.dto.OllamaResponse;
@@ -29,7 +30,9 @@ public class LyricsService {
 
         return new LyricsResponse(
                 response.model(),
-                response.response()
+                response.response(),
+                request.numPredict() != null || "length".equals(response.doneReason())
+                        ? GenerationStats.from(response) : null
         );
     }
 }

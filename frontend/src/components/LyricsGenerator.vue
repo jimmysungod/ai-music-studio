@@ -15,6 +15,7 @@ const inputError = computed(() => {
 
 const lyrics = ref('')
 const model = ref('')
+const truncated = ref(false)
 const loading = ref(false)
 const error = ref('')
 
@@ -26,6 +27,7 @@ async function handleGenerate() {
   error.value = ''
   lyrics.value = ''
   model.value = ''
+  truncated.value = false
 
   try {
 
@@ -38,6 +40,7 @@ async function handleGenerate() {
 
     lyrics.value = result.lyrics
     model.value = result.model
+    truncated.value = result.generation?.truncated === true
 
   } catch (err) {
 
@@ -122,6 +125,7 @@ async function handleGenerate() {
       <h3>AI 創作結果</h3>
 
       <p>使用模型：{{ model }}</p>
+      <p v-if="truncated" role="status">已達生成長度上限，以下歌詞可能不完整。</p>
 
       <div class="lyrics">
         {{ lyrics }}

@@ -47,9 +47,22 @@ POST `/api/lyrics/generate` 可在原四欄之外任意組合下列選填參數�
 | topK | 整數，1 至 100 |
 | topP | 數字，大於 0 且不超過 1 |
 | seed | 整數，0 至 2147483647。0 會明確送出，省略時不傳種子 |
+| numPredict | 整數，1 至 1024，限制生成 Token 數 |
 
 ~~~json
-{"theme":"雨後的希望","genre":"流行音樂","mood":"溫暖、充滿盼望","language":"繁體中文","temperature":1.0,"topK":20,"topP":0.5,"seed":42}
+{"theme":"雨後的希望","genre":"流行音樂","mood":"溫暖、充滿盼望","language":"繁體中文","temperature":1.0,"topK":20,"topP":0.5,"seed":42,"numPredict":256}
+~~~
+
+指定 numPredict 或模型回報 length 時，回應在 model、lyrics 外附加 generation，包含 doneReason、truncated、evalCount、evalDurationNs 與 tokensPerSecond。缺少資料時對應指標可能為 null。截斷時仍回傳非空白片段，Vue 會提示歌詞可能不完整。
+
+在 backend 的新 PowerShell 終端機重跑長度實驗。暖機後透過歌詞 API 生成 18 份 JSON，存入 target/num-predict-study。重跑會覆寫同名樣本，clean 會清除。
+
+~~~powershell
+$env:RUN_NUM_PREDICT_STUDY = 'true'
+try {
+    .\mvnw.cmd test "-Dtest=LiveNumPredictTest"
+    if ($LASTEXITCODE -eq 0) { node scripts/analyze-num-predict.mjs }
+} finally { Remove-Item Env:RUN_NUM_PREDICT_STUDY }
 ~~~
 
 要重跑[溫度實驗](docs/PROGRESS.md)，請在 backend 的新 PowerShell 終端機使用下列指令。測試直接透過 OllamaClient 進行一次暖機及 15 次本機生成。樣本存放於 target/temperature-study，檔名為溫度與種子。重跑會覆寫同名樣本，clean 會清除樣本。

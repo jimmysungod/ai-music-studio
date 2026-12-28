@@ -1,5 +1,22 @@
 # 開發進度
 
+## 2026-12-28 · M03-13 · 生成長度與速度
+
+從 a49ef9f 建立 feature/lyrics-num-predict。mvn clean test 共 72 項，66 通過，6 項實機測試依設定略過。另跑 LiveLyricsTest、LiveNumPredictTest 均通過。npm run build 成功。未操作瀏覽器或重跑前四組抽樣實驗。下一項建議 M03-14 Context Window。
+
+暖機後以 qwen3:4b-instruct 透過本機 API 生成繁中「雨後的希望」，流行音樂、溫暖且充滿盼望，temperature 1.0、topK 20、topP 0.5，未指定 numCtx。下列計數依 seed 42、123、2026 排列。[重跑及分析指令](../README.md)。
+
+| 上限 | 實際 Token | 停止原因 | 五段各四行 | 平均生成秒數 | Token/s |
+|---:|---|---|---:|---:|---:|
+| 32 | 32/32/32 | length | 0/3 | 0.298 | 107.5 |
+| 64 | 64/64/64 | length | 0/3 | 0.628 | 101.9 |
+| 128 | 128/128/128 | length | 0/3 | 1.273 | 100.6 |
+| 256 | 190/212/199 | stop | 3/3 | 2.000 | 100.2 |
+| 512 | 190/212/199 | stop | 3/3 | 2.002 | 100.0 |
+| 1024 | 190/212/199 | stop | 3/3 | 2.003 | 100.0 |
+
+速度為組內總 eval_count 除以總 eval_duration 換算的秒數，不含載入、提示詞處理及網路。結構僅檢查歌名標示、標題順序與行數。三個較高上限在各自相同種子下逐字一致。本次只測單一繁中主題，未據此改動預設。
+
 ## 2026-12-28 · M03-12 · Seed
 
 從 9c4e2cf 建立 feature/lyrics-seed。模擬 HTTP 驗證 seed 單獨指定、組合、零值、最大值、連續請求不殘留、null 省略與非法值攔截。mvn clean test 共 62 項，57 通過，5 項實機測試預設略過。另跑 LiveLyricsTest、LiveSeedTest 均通過。npm run build 成功。未重跑前三個抽樣實驗或操作瀏覽器。
