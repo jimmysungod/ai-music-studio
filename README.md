@@ -120,6 +120,8 @@ finally { Remove-Item Env:RUN_SEED_STUDY }
 
 只修改歌詞提示詞時，可先在 backend 執行 `.\mvnw.cmd test "-Dtest=LyricsPromptBuilderTest,LyricsPromptTemplateTest"`。這兩組測試檢查三語規則、輸入隔離、識別碼及未知模板處理，不啟動 Spring 或 Ollama。
 
+完整提示詞基準檔位於 `backend/src/test/resources/prompts/<模板 ID>/<版本>.txt`。測試以固定輸入比對 system 和 user 全文，僅統一檔案的 CRLF 與 LF。遇到差異時先檢查是否意外改動。若確定要更新模板，依 ADR-023 調版，保留舊檔並新增審閱過的新版本基準，同步更新 Builder 與 API 測試的預期版本。
+
 在 backend 執行 `.\mvnw.cmd clean test`，預設檢查 Spring Context 與歌詞 API，使用本機模擬服務，不需要啟動 Ollama。在已安裝相依套件的 frontend 執行 `npm run build`。正式部署時需另外設定 /api 轉送。
 
 如需實測三語生成，先確認本機 Ollama 已有 qwen3:4b-instruct，再於 backend 的新 PowerShell 終端機執行以下指令。測試會呼叫模型三次，完整輸出可在 target/surefire-reports 的 LiveLyricsTest XML 以 UTF-8 閱讀，下次 clean 會清除報告。

@@ -39,7 +39,7 @@ class LyricsPromptTemplateTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "unknown", "lyrics-EN", " lyrics-en "})
+    @ValueSource(strings = {" ", "unknown", "lyrics-EN", " lyrics-en ", "lyrics-en@1.0.0", "English"})
     void rejectsMissingOrUnknownId(String id) {
         assertThrows(IllegalArgumentException.class, () -> LyricsPromptTemplate.fromId(id));
     }

@@ -1,6 +1,7 @@
 package com.aimusic.backend;
 
 import com.aimusic.backend.dto.LyricsRequest;
+import com.aimusic.backend.dto.TemplateRef;
 import com.aimusic.backend.prompt.LyricsPromptBuilder;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -8,15 +9,39 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LyricsPromptBuilderTest {
 
     private final LyricsPromptBuilder builder = new LyricsPromptBuilder();
+
+    @ParameterizedTest(name = "{0} 的版本與完整提示詞")
+    @CsvSource({
+            "繁體中文, lyrics-zh-Hant, 1.0.0",
+            "English, lyrics-en, 1.0.0",
+            "日本語, lyrics-ja, 1.0.0"
+    })
+    void matchesVersionedPrompt(String language, String id, String version) throws IOException {
+        var request = new LyricsRequest("　雨後 🌧 %s\n${genre} ", " R&B / \"Pop\"",
+                "平靜  100% {{theme}}　", " " + language + " ");
+        var prompt = builder.build(request);
+        assertEquals(new TemplateRef(id, version), prompt.template());
+
+        String path = "/prompts/" + id + "/" + version + ".txt";
+        try (var stream = getClass().getResourceAsStream(path)) {
+            assertNotNull(stream, "缺少模板基準檔 " + path);
+            var expected = new String(stream.readAllBytes(), UTF_8).replace("\r\n", "\n");
+            assertEquals(expected, "[system]\n" + prompt.system() + "[user]\n" + prompt.user(),
+                    "請核對模板版本及輸入欄位格式 " + path);
+        }
+    }
 
     static Stream<Arguments> localizedRules() {
         return Stream.of(

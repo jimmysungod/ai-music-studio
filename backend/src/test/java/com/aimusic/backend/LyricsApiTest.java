@@ -518,6 +518,8 @@ class LyricsApiTest {
         assertRejected(request);
         request.put(field, null);
         assertRejected(request);
+        request.put(field, "");
+        assertRejected(request);
         request.put(field, " \t\u3000\u00a0");
         assertRejected(request);
         request.put(field, switch (field) {
