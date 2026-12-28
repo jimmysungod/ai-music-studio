@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-07 · 生成參數 DTO
+
+從 1973213 建立 feature/ollama-options。新增 OllamaOptions 與 OllamaOptionsTest。三項測試涵蓋全空、部分欄位含零值、完整六欄 JSON。測試數值僅為範例。未設定產品預設值、範圍或改動實際請求。
+
+mvn clean test 共 29 項，28 通過，實機生成依設定略過。npm run build 成功。未測瀏覽器與模型參數效果。下一步建議 M03-08 串接 OllamaRequest，驗證未提供選項時仍維持舊格式。
+
 ## 2026-12-28 · M03-06 · Builder 單元測試
 
 從 33ca992 建立 feature/lyrics-prompt-builder-tests。新增 LyricsPromptBuilderTest，三語各測模板規則與多行輸入隔離。未修改應用程式、提示詞或相依套件。

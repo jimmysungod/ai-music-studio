@@ -19,6 +19,8 @@ App.vue 載入時呼叫 GET /api/system/status 和 GET /api/system/info。兩者
 
 ## 規劃邊界
 
+M03-07 已建立獨立的 OllamaOptions。temperature、topP 使用 Double，topK、seed、numPredict、numCtx 使用 Integer。JSON 欄名依序對應 temperature、top_p、top_k、seed、num_predict、num_ctx。省略 null 並保留零值。尚未接入 OllamaRequest，現行歌詞流程仍只送出原有四個欄位。
+
 | 語言 | 段落順序 | 每行創作目標 |
 |---|---|---|
 | 繁體中文 | 主歌一、副歌、主歌二、副歌、橋段 | 8–12 個中文字，不計標點 |

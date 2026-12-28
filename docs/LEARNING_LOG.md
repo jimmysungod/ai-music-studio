@@ -1,5 +1,15 @@
 # 學習紀錄
 
+## 2026-12-28 · M03-07 · 選填推論參數
+
+temperature、topK、topP 影響抽樣，seed 控制隨機起點，numPredict 與 numCtx 分別涉及生成長度和上下文容量。DTO 先表達使用者指定哪些欄位，日後再量測模型行為。
+
+Integer 與 Double 能以 null 表示未指定。@JsonInclude(NON_NULL) 省略這些欄位，@JsonProperty 在單一 DTO 內對應底線命名。Map 也能只放指定項目，但鍵名與數值型別少了編譯期檢查。以 JSON 樹比較可忽略物件欄位順序。
+
+1. 為什麼 seed 未指定和明確指定 0 應分開測試？
+2. 只設定 topP 時，序列化後應有哪些欄位？
+3. 六個欄位都省略時，如何確認外層請求仍維持原格式？
+
 ## 2026-12-28 · M03-06 · 用參數化測試檢查提示詞
 
 LyricsPromptBuilderTest 直接建立 Builder。@MethodSource 為同一個測試提供語言和預期規則清單，@ValueSource 則讓三語共用相同的特殊輸入。依序送入原始條件、變更條件、原始條件，檢查連續呼叫是否互相影響。
