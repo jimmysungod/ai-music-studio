@@ -3,7 +3,6 @@ package com.aimusic.backend.service;
 import com.aimusic.backend.client.OllamaClient;
 import com.aimusic.backend.dto.LyricsRequest;
 import com.aimusic.backend.dto.LyricsResponse;
-import com.aimusic.backend.dto.OllamaOptions;
 import com.aimusic.backend.dto.OllamaResponse;
 import com.aimusic.backend.prompt.LyricsPromptBuilder;
 
@@ -23,10 +22,10 @@ public class LyricsService {
     public LyricsResponse generate(LyricsRequest request) {
 
         var prompt = promptBuilder.build(request);
-        OllamaResponse response = request.temperature() == null && request.topK() == null
+        var options = LyricsOptionsMapper.from(request);
+        OllamaResponse response = options == null
                 ? ollamaClient.generate(prompt)
-                : ollamaClient.generate(prompt, new OllamaOptions(
-                        request.temperature(), request.topK(), null, null, null, null));
+                : ollamaClient.generate(prompt, options);
 
         return new LyricsResponse(
                 response.model(),

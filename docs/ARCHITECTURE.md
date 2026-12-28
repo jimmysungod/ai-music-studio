@@ -21,7 +21,7 @@ App.vue 載入時呼叫 GET /api/system/status 和 GET /api/system/info。兩者
 
 M03-08 已將 OllamaOptions 接入 OllamaRequest。後端呼叫 OllamaClient.generate(prompt, options) 可在原有四欄之外傳送巢狀 options。temperature、topP 使用 Double，topK、seed、numPredict、numCtx 使用 Integer。JSON 欄名依序對應 temperature、top_p、top_k、seed、num_predict、num_ctx。未指定或六欄全為 null 時省略整個 options，部分指定時只傳有值的欄位，包含零值。
 
-LyricsRequest 支援頂層選填 temperature（0 到 2 的有限 JSON 數字）與 topK（1 到 100 的 JSON 整數）。兩者皆省略或 null 時 LyricsService 呼叫 generate(prompt)，否則只映射有值的 options.temperature 和 options.top_k。Prompt 內容不受影響。Vue 仍使用四欄，其他選項尚未開放。
+LyricsRequest 支援頂層選填 temperature（0 到 2）、topK（1 到 100 的整數）及 topP（大於 0 且不超過 1）。LyricsOptionsMapper 將三者映射為 options.temperature、options.top_k 與 options.top_p。未填的欄位不傳送，全空時 LyricsService 呼叫 generate(prompt)。Prompt 內容不受影響。Vue 仍使用四欄，其他選項尚未開放。
 
 | 語言 | 段落順序 | 每行創作目標 |
 |---|---|---|

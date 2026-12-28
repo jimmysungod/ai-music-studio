@@ -1,5 +1,21 @@
 # 開發進度
 
+## 2026-12-28 · M03-11 · Top-P
+
+從 e0f4f24 建立 feature/lyrics-top-p。新增選填 topP 與 LyricsOptionsMapper，模擬 HTTP 測試確認單獨及組合參數、null、上下界、型別與無效請求攔截。mvn clean test 共 56 項，52 通過，4 項實機測試預設略過。另跑 LiveLyricsTest 和 LiveTopPTest 均通過。npm run build 成功。未重跑溫度與 Top-K 生成或操作瀏覽器。
+
+LiveTopPTest 直接使用 OllamaClient，沿用 M03-10 的模型、繁中主題、提示詞、三個 seed、temperature 1.0、num_predict 512 和 num_ctx 4096，固定 top_k 20。兩次實驗共用 analyze-sampling.mjs。重跑方式見 [README](../README.md)。
+
+| P | 不同文本 | 五段順序及各四行符合 | 8–12 漢字行數 | 額外重複行 | 不同詞數 / 總詞數 |
+|---|---:|---:|---:|---:|---:|
+| 0.3 | 3/3 | 2/3 | 0/68 | 7 | 135/258 |
+| 0.5 | 3/3 | 3/3 | 54/60 | 0 | 168/263 |
+| 0.7 | 3/3 | 3/3 | 30/60 | 6 | 172/288 |
+| 0.9 | 3/3 | 3/3 | 38/60 | 4 | 181/279 |
+| 1.0 | 3/3 | 3/3 | 31/60 | 0 | 168/239 |
+
+句長包含全部歌詞行。逐首統計額外重複行與合併分詞時排除完全重唱的第二段副歌。0.3 全為六或七字，0.5 達標率 90%。1.0 三份結果與 M03-10 的 K=20 組逐位元組相同。單一主題、每組三首，未評估押韻與可唱性，保留模型預設。下一項建議 M03-12 Seed。
+
 ## 2026-12-28 · M03-10 · Top-K
 
 從 480ec3e 建立 feature/lyrics-top-k。歌詞 API 可單獨傳 topK 或合併 temperature。模擬 HTTP 測試驗證整數映射、null、邊界、錯誤型別及越界拒絕。mvn clean test 共 47 項，44 通過、3 項實機測試預設略過。另跑 LiveLyricsTest 和 LiveTopKTest 均通過。未重跑溫度實驗或瀏覽器互動。npm run build 成功。
