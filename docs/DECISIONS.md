@@ -1,5 +1,9 @@
 # 技術決策紀錄
 
+## ADR-028 · M04-02 離線驗證
+
+採用 [networknt 3.0.9](https://github.com/networknt/json-schema-validator) 的 Draft 2020-12 驗證器，限 Maven test 範圍，與現有 Jackson 3.1.8 共用 JsonNode。手寫 Java 檢查可免加套件，但會重複定義 Schema。前端驗證工具可獨立跑，無法直接檢查 Java 解析行為。正式引入前另評估執行期相依及 Schema 打包。
+
 ## ADR-027 · M04-01 設計決策，尚未實作
 
 採用[獨立結構化端點與 v1 契約](M04_LYRICS_CONTRACT.md)，避免舊客戶端收到型別改變的 lyrics。代價是兩條路由均需回歸測試。Schema 描述形狀，Java 驗證跨段關係，句長保留為品質指標。

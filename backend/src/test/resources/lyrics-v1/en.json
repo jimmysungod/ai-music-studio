@@ -1,0 +1,10 @@
+{
+  "title": "Paper City",
+  "sections": [
+    {"type":"verse","lines":["Draw a street","Fold the sky","Add a door","Let it dry"]},
+    {"type":"chorus","lines":["Paper city","Open wide","Tiny windows","Light inside"]},
+    {"type":"verse","lines":["Trace a train","Paint it red","Curve the rails","Overhead"]},
+    {"type":"chorus","lines":["Paper city","Open wide","Tiny windows","Light inside"]},
+    {"type":"bridge","lines":["Turn the page","Count to three","All these roads","Lead to me"]}
+  ]
+}

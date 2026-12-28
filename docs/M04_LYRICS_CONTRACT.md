@@ -1,5 +1,9 @@
 # M04-01 · 結構化歌詞契約 v1
 
+## M04-02 離線重跑
+
+保留 backend 與 docs 的相鄰目錄結構。在 backend 執行 `mvn "-Dtest=StructuredLyricsContractTest" test`。相依已快取時可加 `-o`。測試直接讀取本頁第一個 JSON 程式碼區塊及同目錄 Schema，英文與日文範例保存在 backend/src/test/resources/lyrics-v1。三語正例、4 個解析反例、19 個 Schema 反例及 4 個語意反例均不需要啟動 Ollama。這些案例只驗證內層歌詞物件，未涵蓋上游與 UI。
+
 2026-12-28 設計稿。以下端點、Java 類別及行為均待實作。[模型輸出 Schema](lyrics-v1.schema.json) 採 JSON Schema Draft 2020-12。只用基本關鍵字，後續需驗證本機模型與 Ollama 的支援程度。
 
 ## 模型回應範例

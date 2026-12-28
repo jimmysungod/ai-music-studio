@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-28 · M04-02 · 離線契約測試
+
+[重跑方法](M04_LYRICS_CONTRACT.md)。離線 30 項通過。暫存副本 mvn clean test 共 255 項，243 通過、12 跳過，前端 npm run build 通過。dependency:tree 因 Maven 外掛下載憑證鏈驗證失敗，改以離線編譯除錯輸出確認 networknt 3.0.9 為 test、Jackson 3.1.8 為 compile。未測實機生成、新端點及瀏覽器。下一步提案為 M04-03 Java 解析與驗證。
+
 ## 2026-12-28 · M04-01 · 結構化歌詞契約
 
 完成[設計與驗收案例](M04_LYRICS_CONTRACT.md)及 Schema 草案，未更動執行程式。暫存副本 mvn clean test 共 225 項，213 通過、12 跳過。前端 npm run build 通過。臨時 Node 腳本檢查範例及 10 個結構、3 個語意反例均符合預期。尚未以標準 Schema 驗證器、Java 新端點或 Ollama 實機驗證。下一步提案為 M04-02 離線契約測試。
