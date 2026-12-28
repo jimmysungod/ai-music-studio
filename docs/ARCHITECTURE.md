@@ -2,6 +2,8 @@
 
 ## 現行歌詞流程
 
+frontend/src/config/lyricsPresets.js 定義三組抽樣參數。LyricsOptionsPanel 初始為空白自訂。selectMode 只覆寫三個抽樣欄位，沿用 publishOptions 驗證全部欄位。選自訂保留目前數值，手動修改任一欄也切回自訂。模式名稱不進入 API。
+
 LyricsOptionsPanel.vue 使用原生 details 收合，reactive 保留六欄草稿。options-change 事件提供已填的 temperature、topK、topP、seed、numPredict、numCtx 或錯誤訊息。LyricsGenerator 在送出時合併合法參數，收合後仍檢查錯誤。清空欄位即省略，溫度和種子為 0 時仍傳送。
 
 1. Vue 3 的 LyricsGenerator.vue 用 ref 管理表單與結果。送出時鎖定按鈕並清空舊結果，失敗時舊歌詞無法復原。

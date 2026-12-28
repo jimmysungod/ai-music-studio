@@ -1,6 +1,8 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
+import { lyricsPresets } from '@/config/lyricsPresets'
 
+const mode = ref('custom')
 const draft = reactive({})
 const emit = defineEmits(['options-change'])
 const fields = [
@@ -26,13 +28,25 @@ function isInvalid(field) {
     (!field.step && !Number.isInteger(value))
 }
 
+function selectMode(nextMode) {
+  mode.value = nextMode
+  if (nextMode === 'custom') return
+  Object.assign(draft, lyricsPresets[nextMode].options)
+  publishOptions()
+}
+
 function updateField(field, input) {
+  mode.value = 'custom'
   if (input.value === '' && !input.validity.badInput) {
     delete draft[field.key]
   } else {
     draft[field.key] = input.valueAsNumber
   }
 
+  publishOptions()
+}
+
+function publishOptions() {
   const options = {}
   for (const item of fields) {
     if (isInvalid(item)) {
@@ -47,12 +61,23 @@ function updateField(field, input) {
 
 <template>
   <details>
-    <summary>進階生成設定</summary>
+    <summary>進階生成設定 · {{ lyricsPresets[mode]?.label ?? '自訂' }}</summary>
+    <label>
+      創作模式
+      <select :value="mode" @change="selectMode($event.target.value)">
+        <option value="custom">自訂（保留目前數值）</option>
+        <option v-for="(preset, key) in lyricsPresets" :key="key" :value="key">
+          {{ preset.label }}
+        </option>
+      </select>
+    </label>
+    <small>預設組合會填入溫度、Top-K 和 Top-P，保留種子與資源設定。手動修改會切換為自訂。</small>
     <p>收合後仍會套用已填的設定。留空使用模型預設值。</p>
     <div class="options">
       <label v-for="field in fields" :key="field.key">
         {{ field.label }}
         <input
+          :value="Number.isNaN(draft[field.key]) ? '' : draft[field.key]"
           @input="updateField(field, $event.target)"
           type="number"
           :min="field.min"
@@ -75,6 +100,10 @@ details {
   border-radius: 8px;
 }
 
+details[open] summary {
+  margin-bottom: 10px;
+}
+
 summary {
   cursor: pointer;
   font-weight: 600;
@@ -86,7 +115,8 @@ summary {
   gap: 16px;
 }
 
-input {
+input,
+select {
   display: block;
   box-sizing: border-box;
   width: 100%;
