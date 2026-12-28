@@ -61,6 +61,28 @@ node scripts/compare-lyrics-templates.mjs target/template-comparison-study/RUN_I
 
 第一張表與彙總表採原始結構驗證，第二張表僅供診斷，允許段落標題尾端多一個頓號。samePairs 計算同版兩輪歌詞完全一致的情境數。詳見[首輪模板比較](LYRICS_TEMPLATE_REPORT.md)。
 
+### 三語生成效能
+
+在 backend 目錄執行。離線測試可單獨驗證統計值與缺值處理。
+
+```powershell
+.\mvnw.cmd test "-Dtest=GenerationStatsTest"
+node --test scripts/lyrics-performance.test.mjs
+```
+
+以下實機測試需要本機 Ollama，共送出 11 筆生成請求。使用 PERFORMANCE 行顯示的實際 JSON 路徑取代最後一行的範例路徑。
+
+```powershell
+$env:RUN_LYRICS_PERFORMANCE = 'true'
+try { .\mvnw.cmd test "-Dtest=LiveLyricsPerformanceTest" }
+finally { Remove-Item Env:RUN_LYRICS_PERFORMANCE }
+node scripts/lyrics-performance.mjs target/lyrics-performance-study/RUN_ID.json
+```
+
+first 和 repeat 使用相同的 rain-zh-Hant，分別位於九例 batch 之前與之後。批次內將相同請求置於中間，減少相鄰重複的影響。每次先以 Ollama /api/ps 檢查目標模型名稱，未能取得狀態時記為 null。此查詢不計入 HTTP 耗時。測試不會卸載模型。API 計時包含本機請求、Spring 處理、模型推論、傳輸及用戶端反序列化，不包含 Spring 啟動或畫面渲染。
+
+分析腳本逐筆列出載入狀態與耗時，僅用 batch 各語言三筆計算中位數、最小值、最大值、有效筆數及缺值筆數。缺值不補零，零值保留，分母為零或缺少生成統計時速度顯示 NA。原始時間單位為奈秒，表格轉換為毫秒。報告位於 target，執行 clean 前請備份。見[實測結果](LYRICS_PERFORMANCE_REPORT.md)。
+
 ### 分項記錄
 
 每首一列。空白表示尚未評分，無法判定或不適用填 NA。失敗時在 evidence 記錄原因，保留該列。截斷片段標明 true，另列統計。生成測試只驗證回應與紀錄流程。結構指標可由下方離線測試取得，語言與品質由人工評分。

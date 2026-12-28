@@ -2,6 +2,8 @@
 
 ## 現行歌詞流程
 
+LiveLyricsPerformanceTest 單獨啟用時在 HTTP 計時前查詢 Ollama 模型載入狀態。每輪保存首筆、九例與末筆的請求、版本、時間及 GenerationStats，不保存作品。lyrics-performance.mjs 依指標排除缺值，另列缺值數。詳見[效能報告](LYRICS_PERFORMANCE_REPORT.md)。
+
 測試端 LyricsTemplateComparison 從 Builder 取用正式繁中模板，僅在測試中建立候選 GenerationPrompt。LiveLyricsTemplateComparisonTest 透過 OllamaClient 生成兩版並記錄原文、選項與結構報告。候選版未註冊於正式列舉，HTTP API 無法選取。見[模板比較](LYRICS_TEMPLATE_REPORT.md)。
 
 溫度比較沿用 LiveLyricsEvaluationTest，以獨立環境變數啟用。LyricsEvaluationCases.temperatureComparison 只改 temperature。每份結果附加 Java 結構報告，compare-lyrics-temperature.mjs 核對跨組請求與模板再按語言彙整。詳見[比較報告](LYRICS_TEMPERATURE_REPORT.md)。
