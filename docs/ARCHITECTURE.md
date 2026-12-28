@@ -11,7 +11,7 @@ LyricsOptionsPanel.vue 使用原生 details 收合，reactive 保留六欄草稿
 1. LyricsGenerator.vue 用 shallowRef 保存目前請求與上次成功結果。僅目前請求能更新結果、錯誤和忙碌狀態。取消、200 秒逾時或卸載時先解除請求，再中止 fetch。同步後端可能繼續推論。lyricsApi.js 檢查 HTTP、JSON、非空歌詞與模型名稱及可空的截斷旗標，成功才替換結果。結果只保留在元件生命週期內。
 2. frontend/src/api/lyricsApi.js 使用 fetch 呼叫 POST /api/lyrics/generate。開發時 Vite 在 5173 將 /api 轉送至 8080。正式部署須另設轉送。
 3. Spring 反序列化時由 LyricsRequest 的精簡建構子去除首尾空白。四欄必填，theme、genre、mood 分別最多 200、50、100 個 Unicode 碼點。language 僅接受繁體中文、English、日本語（區分大小寫）。建構失敗回傳 400，不進入 LyricsController。Vue 也會提示主題與情緒超長。
-4. LyricsService 呼叫 LyricsPromptBuilder.build(request) 取得 GenerationPrompt。SongLanguage 以既有字串辨識語言，Builder 用 switch 選取該語言固定的 system 模板。user 仍保存四欄條件。三語均要求純文字、五段各四行，第二與第四段重複相同副歌。
+4. LyricsService 呼叫 LyricsPromptBuilder.build(request) 取得 GenerationPrompt。SongLanguage 辨識語言，LyricsPromptTemplate.forLanguage 選取固定的 system 模板。Builder 只將四欄條件格式化到 user。三語均要求純文字、五段各四行，第二與第四段重複相同副歌。Java 內部可用 fromId 精確查詢 lyrics-zh-Hant、lyrics-en、lyrics-ja。空值或未知識別碼拋出 IllegalArgumentException。HTTP 仍以 language 選取模板。
 5. OllamaClient 將 GenerationPrompt.system 映射到 system、user 映射到 prompt，加上 model 和 stream=false。透過 OllamaConfig 建立的 RestClient 向 localhost:11434 的 POST /api/generate 送出 JSON。預設 qwen3:4b-instruct，連線逾時 5 秒，讀取逾時 180 秒。
 6. Client 檢查回應存在、done 為真且 response 非空白。Service 回傳 model、lyrics。若指定 numPredict、numCtx 任一欄或 done_reason 為 length，附加 generation 統計。length 標記截斷、stop 標記未截斷，缺漏或未知原因標記 null。Vue 保留片段並提示截斷。Controller 將 RestClientException 和 IllegalStateException 映射為 502。尚無線上歌詞結構驗證。
 

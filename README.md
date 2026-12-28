@@ -114,7 +114,7 @@ try { .\mvnw.cmd test "-Dtest=LiveSeedTest" }
 finally { Remove-Item Env:RUN_SEED_STUDY }
 ~~~
 
-只修改歌詞提示詞時，可先在 backend 執行 `.\mvnw.cmd test "-Dtest=LyricsPromptBuilderTest"`。這組測試直接建立 Builder，檢查三語規則與輸入隔離，不啟動 Spring 或 Ollama。
+只修改歌詞提示詞時，可先在 backend 執行 `.\mvnw.cmd test "-Dtest=LyricsPromptBuilderTest,LyricsPromptTemplateTest"`。這兩組測試檢查三語規則、輸入隔離、識別碼及未知模板處理，不啟動 Spring 或 Ollama。
 
 在 backend 執行 `.\mvnw.cmd clean test`，預設檢查 Spring Context 與歌詞 API，使用本機模擬服務，不需要啟動 Ollama。在已安裝相依套件的 frontend 執行 `npm run build`。正式部署時需另外設定 /api 轉送。
 

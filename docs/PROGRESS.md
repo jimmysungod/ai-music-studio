@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-22 · 集中管理歌詞提示詞模板
+
+從 82ebf07 建立 feature/lyrics-prompt-templates。抽出 LyricsPromptTemplate，Builder 保留 user 組裝與既有介面。扣除 Java 文字區塊共同縮排後，三語 system 全文與前版相同。未改 HTTP 契約或新增依賴。
+
+mvn clean test 共 164 項，157 通過、7 略過，含 12 項新模板測試。88 份實驗樣本還原後雜湊一致。npm run build 成功，Node API 測試 3 項通過。未執行瀏覽器、真實 Ollama 或品質評分。下一步提案為 M03-23 語言與創作模板。
+
 ## 2026-12-28 · M03-21 · 取消與錯誤恢復
 
 新增取消、前端逾時與回應驗證。等待、失敗與取消均保留上次歌詞、模型和截斷提示。frontend 執行 node --test test/lyricsApi.test.js 三項通過，npm run build 成功。臨時無頭 Edge 模擬 fetch，驗證中止訊號、重試、過期成功及失敗、HTTP 400/502/503/504/500、網路失敗、異常內容、加速逾時、恢復和既有面板回歸，均通過。
