@@ -48,6 +48,19 @@ node scripts/compare-lyrics-temperature.mjs target/temperature-comparison-study/
 
 每案 JSON 在批次下依 0.3、0.7、1.0 分目錄，附有 Java 驗證器輸出的 report。比較腳本檢查 27 個檔案的模型、案例、請求與模板一致性，列出各案、分語言與整組指標。歷史比較只核對 0.7 組歌詞全文。詳見[首輪溫度比較](LYRICS_TEMPERATURE_REPORT.md)。
 
+### 繁中模板比較
+
+在 backend 目錄執行下列指令。本機 Ollama 會依三個繁中案例、兩個版本、兩輪順序共生成 12 份結果。候選模板限測試使用。每案保存實際 system 與 user、請求、版本、歌詞、模型、統計及 Java 結構報告。將最後一行指令的 RUN_ID 換成 REPORT 輸出的批次 UUID。
+
+```powershell
+$env:RUN_TEMPLATE_COMPARISON = 'true'
+try { .\mvnw.cmd test "-Dtest=LiveLyricsTemplateComparisonTest" }
+finally { Remove-Item Env:RUN_TEMPLATE_COMPARISON }
+node scripts/compare-lyrics-templates.mjs target/template-comparison-study/RUN_ID
+```
+
+第一張表與彙總表採原始結構驗證，第二張表僅供診斷，允許段落標題尾端多一個頓號。samePairs 計算同版兩輪歌詞完全一致的情境數。詳見[首輪模板比較](LYRICS_TEMPLATE_REPORT.md)。
+
 ### 分項記錄
 
 每首一列。空白表示尚未評分，無法判定或不適用填 NA。失敗時在 evidence 記錄原因，保留該列。截斷片段標明 true，另列統計。生成測試只驗證回應與紀錄流程。結構指標可由下方離線測試取得，語言與品質由人工評分。

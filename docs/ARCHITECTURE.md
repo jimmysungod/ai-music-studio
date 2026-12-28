@@ -2,6 +2,8 @@
 
 ## 現行歌詞流程
 
+測試端 LyricsTemplateComparison 從 Builder 取用正式繁中模板，僅在測試中建立候選 GenerationPrompt。LiveLyricsTemplateComparisonTest 透過 OllamaClient 生成兩版並記錄原文、選項與結構報告。候選版未註冊於正式列舉，HTTP API 無法選取。見[模板比較](LYRICS_TEMPLATE_REPORT.md)。
+
 溫度比較沿用 LiveLyricsEvaluationTest，以獨立環境變數啟用。LyricsEvaluationCases.temperatureComparison 只改 temperature。每份結果附加 Java 結構報告，compare-lyrics-temperature.mjs 核對跨組請求與模板再按語言彙整。詳見[比較報告](LYRICS_TEMPERATURE_REPORT.md)。
 
 離線 LyricsStructureReportTest 讀取既有批次並呼叫無狀態的 LyricsStructureValidator.validate。Report 保存歌名、段序、行數、副歌、繁中字數與逐行問題。詳見[結構報告](LYRICS_STRUCTURE_REPORT.md)。此流程不介入線上生成，不修改歌詞。
