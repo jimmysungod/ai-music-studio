@@ -39,6 +39,20 @@ Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，�
 
 ## 測試與建置
 
+POST `/api/lyrics/generate` 可在原四欄之外加上選填的 `temperature`。接受 0 至 2（含端點）的 JSON 數字，字串與越界值回傳 400。省略或 null 沿用模型設定，0 會明確送出。Vue 目前仍用四欄。
+
+~~~json
+{"theme":"雨後的希望","genre":"流行音樂","mood":"溫暖、充滿盼望","language":"繁體中文","temperature":0.7}
+~~~
+
+要重跑[溫度實驗](docs/PROGRESS.md)，請在 backend 的新 PowerShell 終端機使用下列指令。測試直接透過 OllamaClient 進行一次暖機及 15 次本機生成。樣本存放於 target/temperature-study，檔名為溫度與種子。重跑會覆寫同名樣本，clean 會清除樣本。
+
+~~~powershell
+$env:RUN_TEMPERATURE_STUDY = 'true'
+try { .\mvnw.cmd test "-Dtest=LiveTemperatureTest" }
+finally { Remove-Item Env:RUN_TEMPERATURE_STUDY }
+~~~
+
 只修改歌詞提示詞時，可先在 backend 執行 `.\mvnw.cmd test "-Dtest=LyricsPromptBuilderTest"`。這組測試直接建立 Builder，檢查三語規則與輸入隔離，不啟動 Spring 或 Ollama。
 
 在 backend 執行 `.\mvnw.cmd clean test`，預設檢查 Spring Context 與歌詞 API，使用本機模擬服務，不需要啟動 Ollama。在已安裝相依套件的 frontend 執行 `npm run build`。正式部署時需另外設定 /api 轉送。

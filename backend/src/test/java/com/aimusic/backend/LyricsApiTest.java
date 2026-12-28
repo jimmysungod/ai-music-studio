@@ -136,13 +136,51 @@ class LyricsApiTest {
         return post(Map.of("theme", theme, "genre", genre, "mood", mood, "language", "繁體中文"));
     }
 
-    private RestClient.ResponseSpec post(Map<String, String> request) {
+    private Map<String, Object> withTemperature(Object temperature) {
+        var request = new HashMap<String, Object>(Map.of(
+                "theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", "繁體中文"));
+        request.put("temperature", temperature);
+        return request;
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0, 0.3, 0.7, 1.0, 1.3, 2})
+    void forwardsOnlyTemperature(double temperature) {
+        var mapper = JsonMapper.builder().build();
+        generate("雨後", "民謠", "溫暖").toBodilessEntity();
+        var expected = mapper.readTree(requestBody).asObject();
+        expected.putObject("options").put("temperature", temperature);
+        post(withTemperature(temperature)).toBodilessEntity();
+        assertEquals(expected, mapper.readTree(requestBody));
+    }
+
+    @Test
+    void nullTemperatureUsesLegacyRequest() {
+        var mapper = JsonMapper.builder().build();
+        generate("雨後", "民謠", "溫暖").toBodilessEntity();
+        var expected = mapper.readTree(requestBody);
+        post(withTemperature(null)).toBodilessEntity();
+        assertEquals(expected, mapper.readTree(requestBody));
+    }
+
+    @Test
+    void rejectsInvalidTemperaturesBeforeInference() {
+        for (Object invalid : new Object[]{-0.01, 2.01, "0.7", "", "NaN", true, Map.of()}) {
+            assertRejected(withTemperature(invalid));
+        }
+        for (double invalid : new double[]{Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> new LyricsRequest("雨後", "民謠", "溫暖", "繁體中文", invalid));
+        }
+    }
+
+    private RestClient.ResponseSpec post(Map<String, ?> request) {
         return RestClient.create("http://127.0.0.1:" + port).post().uri("/api/lyrics/generate")
                 .body(request)
                 .retrieve();
     }
 
-    private void assertRejected(Map<String, String> request) {
+    private void assertRejected(Map<String, ?> request) {
         int before = calls.get();
         var error = assertThrows(RestClientResponseException.class, () -> post(request).toBodilessEntity());
         assertEquals(400, error.getStatusCode().value());

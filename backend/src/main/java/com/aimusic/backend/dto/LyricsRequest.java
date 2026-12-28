@@ -1,10 +1,30 @@
 package com.aimusic.backend.dto;
 
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
+
 public record LyricsRequest(
         String theme,
         String genre,
         String mood,
-        String language) {
+        String language,
+        @JsonDeserialize(using = NumericTemperature.class) Double temperature) {
+
+    static final class NumericTemperature extends ValueDeserializer<Double> {
+        @Override
+        public Double deserialize(JsonParser parser, DeserializationContext context) {
+            if (!parser.currentToken().isNumeric()) {
+                return context.reportInputMismatch(Double.class, "Temperature 必須是 JSON 數字");
+            }
+            return parser.getDoubleValue();
+        }
+    }
+
+    public LyricsRequest(String theme, String genre, String mood, String language) {
+        this(theme, genre, mood, language, null);
+    }
 
     public LyricsRequest {
         theme = requiredText(theme, 200);
@@ -12,6 +32,9 @@ public record LyricsRequest(
         mood = requiredText(mood, 100);
         language = normalize(language);
         SongLanguage.fromLabel(language);
+        if (temperature != null && (!Double.isFinite(temperature) || temperature < 0 || temperature > 2)) {
+            throw new IllegalArgumentException("Temperature 必須介於 0 與 2 之間");
+        }
     }
 
     private static String requiredText(String value, int limit) {
