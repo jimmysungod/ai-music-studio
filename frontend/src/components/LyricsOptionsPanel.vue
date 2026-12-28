@@ -9,15 +9,15 @@ const fields = [
   { key: 'temperature', label: '溫度 Temperature', min: 0, max: 2, step: 'any',
     hint: '0–2，越高越容易選到不同用詞。' },
   { key: 'topK', label: 'Top-K', min: 1, max: 100,
-    hint: '整數 1–100，限制每一步的候選詞元數。' },
+    hint: '整數 1–100，每一步只從機率最高的 K 個詞元中選擇。' },
   { key: 'topP', label: 'Top-P', min: 0, max: 1, step: 'any',
-    hint: '大於 0 且不超過 1，依累積機率篩選候選詞元。' },
+    hint: '大於 0 且不超過 1，依累積機率篩選詞元。值越低，選擇通常越集中。' },
   { key: 'seed', label: '隨機種子 Seed', min: 0, max: 2147483647,
     hint: '整數 0–2147483647，固定種子方便比較不同設定。' },
   { key: 'numPredict', label: '生成上限 Num Predict', min: 1, max: 1024,
     hint: '整數 1–1024，限制生成的詞元數，過低可能截斷歌詞。' },
   { key: 'numCtx', label: '上下文視窗 Context Window', min: 1024, max: 16384,
-    hint: '整數 1024–16384，輸入和輸出共用的詞元容量。' }
+    hint: '整數 1024–16384，提示詞與歌詞共用的容量。視窗越大，可能需要越多記憶體。' }
 ]
 
 function isInvalid(field) {
@@ -32,6 +32,12 @@ function selectMode(nextMode) {
   mode.value = nextMode
   if (nextMode === 'custom') return
   Object.assign(draft, lyricsPresets[nextMode].options)
+  publishOptions()
+}
+
+function resetOptions() {
+  mode.value = 'custom'
+  for (const field of fields) delete draft[field.key]
   publishOptions()
 }
 
@@ -72,7 +78,7 @@ function publishOptions() {
       </select>
     </label>
     <small>預設組合會填入溫度、Top-K 和 Top-P，保留種子與資源設定。手動修改會切換為自訂。</small>
-    <p>收合後仍會套用已填的設定。留空使用模型預設值。</p>
+    <p>收合後仍會套用已填的設定。留空使用模型預設值。詞元是模型處理文字的單位，一個詞元不一定等於一個字。</p>
     <div class="options">
       <label v-for="field in fields" :key="field.key">
         {{ field.label }}
@@ -88,6 +94,10 @@ function publishOptions() {
         />
         <small>{{ isInvalid(field) ? '請修正輸入。' : '' }}{{ field.hint }}</small>
       </label>
+    </div>
+    <div class="reset">
+      <button type="button" @click="resetOptions">恢復模型預設值</button>
+      <small>清空六項參數，保留歌曲資料與目前歌詞。</small>
     </div>
   </details>
 </template>
@@ -107,6 +117,20 @@ details[open] summary {
 summary {
   cursor: pointer;
   font-weight: 600;
+}
+
+.reset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.reset button {
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
 }
 
 .options {

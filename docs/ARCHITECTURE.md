@@ -2,6 +2,8 @@
 
 ## 現行歌詞流程
 
+面板的 resetOptions 刪除六個草稿欄位，切回自訂並透過 publishOptions 發出空設定與空錯誤。父元件保留歌曲資料和結果，直到使用者再次生成。重設本身不發送 HTTP 請求。
+
 frontend/src/config/lyricsPresets.js 定義三組抽樣參數。LyricsOptionsPanel 初始為空白自訂。selectMode 只覆寫三個抽樣欄位，沿用 publishOptions 驗證全部欄位。選自訂保留目前數值，手動修改任一欄也切回自訂。模式名稱不進入 API。
 
 LyricsOptionsPanel.vue 使用原生 details 收合，reactive 保留六欄草稿。options-change 事件提供已填的 temperature、topK、topP、seed、numPredict、numCtx 或錯誤訊息。LyricsGenerator 在送出時合併合法參數，收合後仍檢查錯誤。清空欄位即省略，溫度和種子為 0 時仍傳送。
