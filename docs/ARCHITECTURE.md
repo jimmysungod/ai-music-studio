@@ -8,7 +8,7 @@ frontend/src/config/lyricsPresets.js 定義三組抽樣參數。LyricsOptionsPan
 
 LyricsOptionsPanel.vue 使用原生 details 收合，reactive 保留六欄草稿。options-change 事件提供已填的 temperature、topK、topP、seed、numPredict、numCtx 或錯誤訊息。LyricsGenerator 在送出時合併合法參數，收合後仍檢查錯誤。清空欄位即省略，溫度和種子為 0 時仍傳送。
 
-1. Vue 3 的 LyricsGenerator.vue 用 ref 管理表單與結果。送出時鎖定按鈕並清空舊結果，失敗時舊歌詞無法復原。
+1. LyricsGenerator.vue 用 shallowRef 保存目前請求與上次成功結果。僅目前請求能更新結果、錯誤和忙碌狀態。取消、200 秒逾時或卸載時先解除請求，再中止 fetch。同步後端可能繼續推論。lyricsApi.js 檢查 HTTP、JSON、非空歌詞與模型名稱及可空的截斷旗標，成功才替換結果。結果只保留在元件生命週期內。
 2. frontend/src/api/lyricsApi.js 使用 fetch 呼叫 POST /api/lyrics/generate。開發時 Vite 在 5173 將 /api 轉送至 8080。正式部署須另設轉送。
 3. Spring 反序列化時由 LyricsRequest 的精簡建構子去除首尾空白。四欄必填，theme、genre、mood 分別最多 200、50、100 個 Unicode 碼點。language 僅接受繁體中文、English、日本語（區分大小寫）。建構失敗回傳 400，不進入 LyricsController。Vue 也會提示主題與情緒超長。
 4. LyricsService 呼叫 LyricsPromptBuilder.build(request) 取得 GenerationPrompt。SongLanguage 以既有字串辨識語言，Builder 用 switch 選取該語言固定的 system 模板。user 仍保存四欄條件。三語均要求純文字、五段各四行，第二與第四段重複相同副歌。

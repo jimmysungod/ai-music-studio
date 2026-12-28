@@ -1,6 +1,6 @@
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { generateLyrics } from '@/api/lyricsApi'
 import LyricsOptionsPanel from './LyricsOptionsPanel.vue'
 
@@ -15,44 +15,55 @@ const inputError = computed(() => {
   return generationSettings.value.error
 })
 
-const lyrics = ref('')
-const model = ref('')
-const truncated = ref(false)
-const loading = ref(false)
+const generationTimeoutMs = 200_000
+const result = shallowRef(null)
+const active = shallowRef(null)
+const loading = computed(() => active.value !== null)
 const error = ref('')
+const notice = ref('')
+
+function stopRequest() {
+  const request = active.value
+  if (!request) return
+  active.value = null
+  clearTimeout(request.timer)
+  request.controller.abort()
+}
+
+function cancelGeneration() {
+  stopRequest()
+  notice.value = '已取消等待。本機模型可能仍在運算，可以重新生成。'
+}
+
+onBeforeUnmount(stopRequest)
 
 async function handleGenerate() {
-
   if (loading.value || inputError.value) return
 
-  loading.value = true
   error.value = ''
-  lyrics.value = ''
-  model.value = ''
-  truncated.value = false
+  notice.value = ''
+  const request = { controller: new AbortController() }
+  active.value = request
+  request.timer = setTimeout(() => {
+    if (active.value !== request) return
+    stopRequest()
+    error.value = '等待生成逾時，請確認後端與 Ollama 狀態後重試。'
+  }, generationTimeoutMs)
 
   try {
-
-    const result = await generateLyrics({
+    const response = await generateLyrics({
       theme: theme.value,
       genre: genre.value,
       mood: mood.value,
       language: lang.value,
       ...generationSettings.value.options
-    })
-
-    lyrics.value = result.lyrics
-    model.value = result.model
-    truncated.value = result.generation?.truncated === true
-
+    }, request.controller.signal)
+    if (active.value === request) result.value = response
   } catch (err) {
-
-    error.value = err.message
-
+    if (active.value === request) error.value = err.message
   } finally {
-
-    loading.value = false
-
+    clearTimeout(request.timer)
+    if (active.value === request) active.value = null
   }
 }
 </script>
@@ -118,22 +129,24 @@ async function handleGenerate() {
       >
         {{ loading ? 'AI 正在創作中...' : '生成歌詞' }}
       </button>
+      <button v-if="loading" type="button" @click="cancelGeneration">取消生成</button>
 
     </form>
 
-    <p v-if="error" class="error">
+    <p v-if="notice" role="status">{{ notice }}</p>
+    <p v-if="error" class="error" role="alert">
       {{ error }}
     </p>
 
-    <div v-if="lyrics" class="result">
+    <div v-if="result" class="result">
 
-      <h3>AI 創作結果</h3>
+      <h3>{{ loading || error || notice ? '上次生成結果' : 'AI 創作結果' }}</h3>
 
-      <p>使用模型：{{ model }}</p>
-      <p v-if="truncated" role="status">已達生成長度上限，以下歌詞可能不完整。</p>
+      <p>使用模型：{{ result.model }}</p>
+      <p v-if="result.generation?.truncated" role="status">已達生成長度上限，以下歌詞可能不完整。</p>
 
       <div class="lyrics">
-        {{ lyrics }}
+        {{ result.lyrics }}
       </div>
 
     </div>
