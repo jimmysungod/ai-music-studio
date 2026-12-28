@@ -1,5 +1,7 @@
 # AI Music Studio
 
+M05 已完成[基礎樂理、音樂模型與驗算案例設計](docs/M05_MUSIC_DOMAIN.md)。Java 音樂元件尚待實作。
+
 M04 已完成[三語瀏覽器與新舊 API 驗收](docs/M04_ACCEPTANCE.md)。歌詞品質限制與未測範圍見報告。
 
 「歌詞格式」預設為純文字。選擇「結構化」後按「生成歌詞」，可分開檢視歌名與五段歌詞。段落標題依送出時的歌曲語言顯示。切換格式、取消或失敗會保留上次結果，重新整理頁面會清除。詳見[結構化歌詞 API](docs/M04_LYRICS_CONTRACT.md)與[三語實機報告](docs/M04_LIVE_REPORT.md)。
