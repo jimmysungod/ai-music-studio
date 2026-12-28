@@ -1,5 +1,13 @@
 # 開發進度
 
+## 2026-12-28 · M03-23 · 語言與創作條件
+
+三語 LyricsPromptTemplate 新增曲風、情緒及韻律指引。LyricsPromptBuilderTest 新增三例，核對自訂條件與多行輸入隔離。mvn clean test 共 167 項，160 通過、7 略過。88 份樣本還原核對完成。npm run build 成功，Node API 測試 3 項通過。
+
+另跑兩輪 LiveLyricsTest，qwen3:4b-instruct 以「雨後的希望」、流行音樂、溫暖且充滿盼望生成三語歌詞。六份均回傳 200、預期模型、非空內容，逐份核對五段各四行與兩次相同副歌。首輪繁中多行過短、英文缺 Title:。加強輸出前檢查後，第二輪英文標題符合要求，繁中含重複副歌僅 6/20 行符合 8–12 個漢字，仍需後續評估。未固定種子，無法推論因果。
+
+未測瀏覽器、其他六項實機實驗、多曲風情緒對照、音節拍數及可唱性。下一項提案為 M03-24 模板版本。
+
 ## 2026-12-28 · M03-22 · 集中管理歌詞提示詞模板
 
 從 82ebf07 建立 feature/lyrics-prompt-templates。抽出 LyricsPromptTemplate，Builder 保留 user 組裝與既有介面。扣除 Java 文字區塊共同縮排後，三語 system 全文與前版相同。未改 HTTP 契約或新增依賴。
