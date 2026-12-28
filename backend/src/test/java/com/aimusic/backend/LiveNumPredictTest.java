@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -29,8 +30,10 @@ class LiveNumPredictTest {
         generate(client, 1, 32);
         for (int seed : new int[]{42, 123, 2026}) {
             for (int limit : new int[]{32, 64, 128, 256, 512, 1024}) {
-                var result = generate(client, seed, limit);
-                Files.writeString(output.resolve(limit + "-" + seed + ".json"), mapper.writeValueAsString(result));
+                var entity = generate(client, seed, limit);
+                var result = entity.getBody();
+                EvaluationSample.write(output.resolve(limit + "-" + seed + ".json"),
+                        mapper.writeValueAsString(result), EvaluationSample.templateOf(entity));
                 var stats = result.generation();
                 assertNotNull(stats);
                 assertNotNull(stats.truncated());
@@ -40,15 +43,16 @@ class LiveNumPredictTest {
         }
     }
 
-    private LyricsResponse generate(RestClient client, int seed, int limit) {
+    private ResponseEntity<LyricsResponse> generate(RestClient client, int seed, int limit) {
         var request = Map.of("theme", "雨後的希望", "genre", "流行音樂", "mood", "溫暖、充滿盼望",
                 "language", "繁體中文", "temperature", 1.0, "topK", 20, "topP", 0.5,
                 "seed", seed, "numPredict", limit);
-        var result = client.post().uri("/api/lyrics/generate").body(request)
-                .retrieve().body(LyricsResponse.class);
+        var entity = client.post().uri("/api/lyrics/generate").body(request)
+                .retrieve().toEntity(LyricsResponse.class);
+        var result = entity.getBody();
         assertNotNull(result);
         assertEquals("qwen3:4b-instruct", result.model());
         assertFalse(result.lyrics().isBlank());
-        return result;
+        return entity;
     }
 }

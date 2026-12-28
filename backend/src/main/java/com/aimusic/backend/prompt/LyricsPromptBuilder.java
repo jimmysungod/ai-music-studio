@@ -16,6 +16,6 @@ public class LyricsPromptBuilder {
                 情緒：%s
                 歌曲語言：%s
                 """.formatted(request.theme(), request.genre(), request.mood(), request.language());
-        return new GenerationPrompt(template.system(), user);
+        return new GenerationPrompt(template.system(), user, template.reference());
     }
 }

@@ -54,8 +54,9 @@ class LiveContextTest {
                     "language", "繁體中文", "temperature", 1.0, "topK", 20, "topP", 0.5,
                     "seed", 42, "numPredict", 512, "numCtx", context);
             for (int run = 1; run <= 2; run++) {
-                var result = client.post().uri("/api/lyrics/generate").body(request)
-                        .retrieve().body(LyricsResponse.class);
+                var entity = client.post().uri("/api/lyrics/generate").body(request)
+                        .retrieve().toEntity(LyricsResponse.class);
+                var result = entity.getBody();
                 assertNotNull(result);
                 assertEquals(MODEL, result.model());
                 assertFalse(result.lyrics().isBlank());
@@ -64,7 +65,8 @@ class LiveContextTest {
                         "actual", model.get("context_length").asInt(),
                         "modelBytes", model.get("size").asLong(), "vramBytes", model.get("size_vram").asLong(),
                         "ramUsedBytes", os.getTotalMemorySize() - os.getFreeMemorySize(), "gpuUsedMiB", gpuUsedMiB());
-                Files.writeString(output.resolve(context + "-" + run + ".json"), mapper.writeValueAsString(sample));
+                EvaluationSample.write(output.resolve(context + "-" + run + ".json"),
+                        mapper.writeValueAsString(sample), EvaluationSample.templateOf(entity));
                 assertNotNull(result.generation().promptEvalCount());
                 assertNotNull(result.generation().promptEvalDurationNs());
                 assertNotNull(result.generation().loadDurationNs());

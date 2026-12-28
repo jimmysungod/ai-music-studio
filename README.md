@@ -58,6 +58,10 @@ POST `/api/lyrics/generate` 可在原四欄之外任意組合下列選填參數�
 
 指定 numPredict、numCtx 任一欄或模型回報 length 時，回應在 model、lyrics 外附加 generation，包含 doneReason、truncated、evalCount、evalDurationNs、tokensPerSecond、promptEvalCount、promptEvalDurationNs 與 loadDurationNs。時間欄位以奈秒計。缺少資料時對應指標可能為 null。截斷時仍回傳非空白片段，Vue 會提示歌詞可能不完整。
 
+歌詞生成成功時，可在瀏覽器 Network 的回應標頭查看 `X-Lyrics-Template-Id` 和 `X-Lyrics-Template-Version`。例如 `lyrics-zh-Hant` 搭配 `1.0.0`。既有 JSON 格式不變。
+
+LiveLyricsTest 的 LIVE 行會列出 ID@版本。六項參數實驗新產生的樣本會在同一實驗目錄的 `metadata/<完整樣本檔名>.json` 保存 id 和 version。保留樣本時請一併複製 metadata，重跑會覆寫同名檔案，clean 會清除 target。舊樣本若缺版本紀錄，應標記為未知。
+
 在 backend 的新 PowerShell 終端機重跑視窗實驗，需本機 Ollama、qwen3:4b-instruct 和可執行的 nvidia-smi。由 1024 至 16384 各跑兩次，可能重新載入模型。結果寫入 target/context-study，重跑覆寫同名檔案，clean 會清除。顯卡 0 和全系統 RAM 在生成結束後取樣。若 Ollama 已載入較大的視窗，請以 actual 欄解讀結果。
 
 ~~~powershell

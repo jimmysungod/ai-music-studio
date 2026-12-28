@@ -30,7 +30,8 @@ class LiveTemperatureTest {
                 var options = new OllamaOptions(temperature, 20, 0.8, seed, 512, 4096);
                 var response = client.generate(prompt, options);
                 assertEquals("qwen3:4b-instruct", response.model());
-                Files.writeString(output.resolve(temperature + "-" + seed + ".txt"), response.response());
+                EvaluationSample.write(output.resolve(temperature + "-" + seed + ".txt"),
+                        response.response(), prompt.template());
             }
         }
     }

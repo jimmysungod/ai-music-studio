@@ -47,13 +47,15 @@ class LiveSeedTest {
                     "theme", "雨後的希望", "genre", "流行音樂", "mood", "溫暖、充滿盼望", "language", "繁體中文",
                     "temperature", sample.temperature(), "topK", 20, "topP", 0.5));
             if (sample.seed() != null) request.put("seed", sample.seed());
-            var response = client.post().uri("/api/lyrics/generate").body(request)
-                    .retrieve().body(LyricsResponse.class);
+            var entity = client.post().uri("/api/lyrics/generate").body(request)
+                    .retrieve().toEntity(LyricsResponse.class);
+            var response = entity.getBody();
             assertNotNull(response);
             assertEquals("qwen3:4b-instruct", response.model());
             assertFalse(response.lyrics().isBlank());
             texts.add(response.lyrics());
-            Files.writeString(output.resolve(group + "-" + (++index) + ".txt"), response.lyrics());
+            EvaluationSample.write(output.resolve(group + "-" + (++index) + ".txt"),
+                    response.lyrics(), EvaluationSample.templateOf(entity));
         }
         System.out.printf("SEED %s distinct=%d/%d%n", group, texts.size(), samples.size());
     }

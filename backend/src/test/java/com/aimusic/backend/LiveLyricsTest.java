@@ -31,7 +31,9 @@ class LiveLyricsTest {
             assertNotNull(body);
             assertEquals("qwen3:4b-instruct", body.model());
             assertFalse(body.lyrics().isBlank());
-            System.out.printf("LIVE %s %d ms%n%s%n", language, millis, body.lyrics());
+            var template = EvaluationSample.templateOf(result);
+            System.out.printf("LIVE %s %d ms %s@%s%n%s%n", language, millis,
+                    template.id(), template.version(), body.lyrics());
         }
     }
 }

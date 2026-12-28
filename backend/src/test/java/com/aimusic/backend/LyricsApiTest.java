@@ -5,9 +5,11 @@ import com.aimusic.backend.dto.GenerationPrompt;
 import com.aimusic.backend.dto.LyricsRequest;
 import com.aimusic.backend.dto.LyricsResponse;
 import com.aimusic.backend.dto.OllamaOptions;
+import com.aimusic.backend.dto.TemplateRef;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -25,6 +27,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +72,24 @@ class LyricsApiTest {
     @AfterAll
     static void stop() {
         upstream.stop(0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"繁體中文, lyrics-zh-Hant", "English, lyrics-en", "日本語, lyrics-ja"})
+    void tracesTemplateWithoutChangingJson(String language, String id, @TempDir Path output) throws IOException {
+        var entity = post(Map.of("theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", language))
+                .toEntity(JsonNode.class);
+        var mapper = JsonMapper.builder().build();
+        var template = EvaluationSample.templateOf(entity);
+        assertEquals(new TemplateRef(id, "1.0.0"), template);
+        assertEquals(mapper.valueToTree(Map.of("model", "test", "lyrics", "歌詞")), entity.getBody());
+        assertEquals(4, mapper.readTree(requestBody).size());
+
+        var file = output.resolve("sample.txt");
+        EvaluationSample.write(file, "歌詞", template);
+        assertEquals("歌詞", Files.readString(file));
+        var metadata = Files.readString(output.resolve("metadata/sample.txt.json"));
+        assertEquals(template, mapper.readValue(metadata, TemplateRef.class));
     }
 
     private record Option(String field, String wireName, Number value) {}

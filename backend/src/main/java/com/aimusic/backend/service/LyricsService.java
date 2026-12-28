@@ -5,6 +5,7 @@ import com.aimusic.backend.dto.GenerationStats;
 import com.aimusic.backend.dto.LyricsRequest;
 import com.aimusic.backend.dto.LyricsResponse;
 import com.aimusic.backend.dto.OllamaResponse;
+import com.aimusic.backend.dto.TemplateRef;
 import com.aimusic.backend.prompt.LyricsPromptBuilder;
 
 import org.springframework.stereotype.Service;
@@ -20,7 +21,13 @@ public class LyricsService {
         this.promptBuilder = promptBuilder;
     }
 
+    public record GeneratedLyrics(LyricsResponse result, TemplateRef template) {}
+
     public LyricsResponse generate(LyricsRequest request) {
+        return generateWithTemplate(request).result();
+    }
+
+    public GeneratedLyrics generateWithTemplate(LyricsRequest request) {
 
         var prompt = promptBuilder.build(request);
         var options = LyricsOptionsMapper.from(request);
@@ -28,12 +35,13 @@ public class LyricsService {
                 ? ollamaClient.generate(prompt)
                 : ollamaClient.generate(prompt, options);
 
-        return new LyricsResponse(
+        var result = new LyricsResponse(
                 response.model(),
                 response.response(),
                 request.numPredict() != null || request.numCtx() != null || "length".equals(response.doneReason())
                         ? GenerationStats.from(response) : null
         );
+        return new GeneratedLyrics(result, prompt.template());
     }
 }
 

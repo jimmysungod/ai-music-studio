@@ -30,7 +30,8 @@ class LiveTopKTest {
                 var options = new OllamaOptions(1.0, topK, 1.0, seed, 512, 4096);
                 var response = client.generate(prompt, options);
                 assertEquals("qwen3:4b-instruct", response.model());
-                Files.writeString(output.resolve(topK + "-" + seed + ".txt"), response.response());
+                EvaluationSample.write(output.resolve(topK + "-" + seed + ".txt"),
+                        response.response(), prompt.template());
             }
         }
     }

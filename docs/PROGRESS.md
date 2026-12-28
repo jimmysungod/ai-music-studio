@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-24 · 模板版本追蹤
+
+三語模板各自從 1.0.0 起算，版本隨請求傳至成功回應標頭與實驗紀錄。新增 11 項版本格式、三語標頭、JSON 相容及樣本版本檔測試。mvn clean test 共 178 項，171 通過、7 略過。另跑 LyricsApiTest 與 LiveLyricsTest 共 138 項通過，實機回報 lyrics-zh-Hant、lyrics-en、lyrics-ja 均為 1.0.0。npm run build 成功，Node API 測試 3 項通過。
+
+88 份原樣本還原後雜湊一致，未回填版本。未重跑六項完整參數實驗、瀏覽器互動或歌詞品質評分。下一項建議 M03-25 模板變數、缺值和未知模板測試。
+
 ## 2026-12-28 · M03-23 · 語言與創作條件
 
 三語 LyricsPromptTemplate 新增曲風、情緒及韻律指引。LyricsPromptBuilderTest 新增三例，核對自訂條件與多行輸入隔離。mvn clean test 共 167 項，160 通過、7 略過。88 份樣本還原核對完成。npm run build 成功，Node API 測試 3 項通過。

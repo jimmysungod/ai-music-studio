@@ -5,6 +5,7 @@ import com.aimusic.backend.dto.LyricsResponse;
 import com.aimusic.backend.service.LyricsService;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,11 +21,15 @@ public class LyricsController {
     }
 
     @PostMapping("/generate")
-    public LyricsResponse generate(
+    public ResponseEntity<LyricsResponse> generate(
             @RequestBody LyricsRequest request) {
 
         try {
-            return lyricsService.generate(request);
+            var generated = lyricsService.generateWithTemplate(request);
+            return ResponseEntity.ok()
+                    .header("X-Lyrics-Template-Id", generated.template().id())
+                    .header("X-Lyrics-Template-Version", generated.template().version())
+                    .body(generated.result());
 
         } catch (RestClientException | IllegalStateException ex) {
 

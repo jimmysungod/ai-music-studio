@@ -2,6 +2,10 @@
 
 ## 現行歌詞流程
 
+LyricsPromptTemplate 各自持有不可變的 TemplateRef(id, version)。LyricsPromptBuilder 將實際選用的參照放入 GenerationPrompt。LyricsService.generateWithTemplate 回傳內容與參照，LyricsController 寫入 X-Lyrics-Template-Id 和 X-Lyrics-Template-Version 成功回應標頭。原 generate 方法仍只回傳 LyricsResponse。版本不送入 Ollama，原始 JSON 不變。
+
+實驗直接呼叫 Client 時從 prompt.template() 取值，經 HTTP 時由 EvaluationSample.templateOf 讀取標頭。六項參數研究的樣本與版本 JSON 依完整檔名配對。報告與樣本位於 target，並非永久儲存。舊版本模板文字透過相應 Git 提交查閱。
+
 三語 system 模板以各語言描述共通的創作條件。曲風引導用詞和節奏，情緒透過主題相關的場景與動作呈現。民謠和搖滾僅作示例，其他曲風仍由模型解讀。繁中引導自然語序與韻腳，英文強調詞重音與斷句，日文強調助詞位置與拍數。這些指引不保證輸出合規。
 
 面板的 resetOptions 刪除六個草稿欄位，切回自訂並透過 publishOptions 發出空設定與空錯誤。父元件保留歌曲資料和結果，直到使用者再次生成。重設本身不發送 HTTP 請求。
