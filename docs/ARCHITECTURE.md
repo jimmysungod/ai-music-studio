@@ -2,6 +2,8 @@
 
 ## 現行歌詞流程
 
+LyricsOptionsPanel.vue 使用原生 details 收合，reactive 保留六欄草稿。元件位於生成表單外，試填值不參與表單驗證或 API 請求。M03-17、18 預計分批串接。
+
 1. Vue 3 的 LyricsGenerator.vue 用 ref 管理表單與結果。送出時鎖定按鈕並清空舊結果，失敗時舊歌詞無法復原。
 2. frontend/src/api/lyricsApi.js 使用 fetch 呼叫 POST /api/lyrics/generate。開發時 Vite 在 5173 將 /api 轉送至 8080。正式部署須另設轉送。
 3. Spring 反序列化時由 LyricsRequest 的精簡建構子去除首尾空白。四欄必填，theme、genre、mood 分別最多 200、50、100 個 Unicode 碼點。language 僅接受繁體中文、English、日本語（區分大小寫）。建構失敗回傳 400，不進入 LyricsController。Vue 也會提示主題與情緒超長。

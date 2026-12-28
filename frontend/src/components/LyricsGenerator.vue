@@ -2,6 +2,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { generateLyrics } from '@/api/lyricsApi'
+import LyricsOptionsPanel from './LyricsOptionsPanel.vue'
 
 const theme = ref('')
 const genre = ref('敬拜詩歌')
@@ -58,6 +59,8 @@ async function handleGenerate() {
   <section class="lyrics-card">
 
     <h2>AI 歌詞創作助手</h2>
+
+    <LyricsOptionsPanel />
 
     <form @submit.prevent="handleGenerate">
 
