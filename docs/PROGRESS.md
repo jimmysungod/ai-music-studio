@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-17 · 抽樣控制
+
+LyricsOptionsPanel 與 LyricsGenerator 已串接三項抽樣參數。npm run build 成功。以臨時無頭 Edge 腳本攔截 fetch，八種有無組合、溫度 0、清空、試填欄位隔離、越界、非整數 Top-K、收合阻擋與修正後送出均通過。
+
+mvn clean test 共 152 項，145 通過、7 略過，88 份樣本還原後雜湊一致。LyricsApiTest 透過模擬 Ollama 核對 temperature、top_k、top_p。前後端分段驗證，未跑真實模型端到端測試或其他瀏覽器。下一步建議 M03-18。
+
 ## 2026-12-28 · M03-16 · Vue 進階設定預覽
 
 新增 LyricsOptionsPanel 並接入 LyricsGenerator。六個數字欄位提供用途與範圍提示，預設收合。無新增依賴。
