@@ -30,6 +30,26 @@ finally { Remove-Item Env:RUN_LYRICS_EVALUATION }
 
 ## 評分規則
 
+### Temperature 比較
+
+在 backend 目錄以獨立 PowerShell 執行。這會呼叫本機 Ollama 27 次，三組都重新生成。平常的九例指令保持原用途。
+
+```powershell
+$env:RUN_TEMPERATURE_COMPARISON = 'true'
+try { .\mvnw.cmd test "-Dtest=LiveLyricsEvaluationTest#comparesTemperature" }
+finally { Remove-Item Env:RUN_TEMPERATURE_COMPARISON }
+```
+
+從 EVAL 輸出取得本輪 UUID。以該 UUID 替換下方的 RUN_ID。第二個目錄是可選的歷史九例批次，若未保留請省略最後一個參數。
+
+```powershell
+node scripts/compare-lyrics-temperature.mjs target/temperature-comparison-study/RUN_ID target/lyrics-evaluation-study/e4fc0187-805e-44e0-a4ed-963193bb5504
+```
+
+每案 JSON 在批次下依 0.3、0.7、1.0 分目錄，附有 Java 驗證器輸出的 report。比較腳本檢查 27 個檔案的模型、案例、請求與模板一致性，列出各案、分語言與整組指標。歷史比較只核對 0.7 組歌詞全文。詳見[首輪溫度比較](LYRICS_TEMPERATURE_REPORT.md)。
+
+### 分項記錄
+
 每首一列。空白表示尚未評分，無法判定或不適用填 NA。失敗時在 evidence 記錄原因，保留該列。截斷片段標明 true，另列統計。生成測試只驗證回應與紀錄流程。結構指標可由下方離線測試取得，語言與品質由人工評分。
 
 | 欄位 | 判定方式 |

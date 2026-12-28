@@ -2,6 +2,8 @@
 
 ## 現行歌詞流程
 
+溫度比較沿用 LiveLyricsEvaluationTest，以獨立環境變數啟用。LyricsEvaluationCases.temperatureComparison 只改 temperature。每份結果附加 Java 結構報告，compare-lyrics-temperature.mjs 核對跨組請求與模板再按語言彙整。詳見[比較報告](LYRICS_TEMPERATURE_REPORT.md)。
+
 離線 LyricsStructureReportTest 讀取既有批次並呼叫無狀態的 LyricsStructureValidator.validate。Report 保存歌名、段序、行數、副歌、繁中字數與逐行問題。詳見[結構報告](LYRICS_STRUCTURE_REPORT.md)。此流程不介入線上生成，不修改歌詞。
 
 測試端另有[三語評估流程](LYRICS_EVALUATION.md)。LyricsEvaluationCases 提供九個固定請求，LiveLyricsEvaluationTest 經本機 Spring HTTP 呼叫 Ollama。每輪獨立目錄，每案一份 JSON，將回應標頭的模板參照與請求、結果一併保存。既有六項參數研究仍沿用原格式。

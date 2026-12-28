@@ -2,14 +2,35 @@ package com.aimusic.backend;
 
 import com.aimusic.backend.prompt.LyricsPromptBuilder;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class LyricsEvaluationCasesTest {
+    @Test
+    void changesOnlyTemperatureForEachBaselineRequest() {
+        var mapper = JsonMapper.builder().build();
+        var variants = LyricsEvaluationCases.temperatureComparison()
+                .collect(Collectors.groupingBy(LyricsEvaluationCases.Example::id));
+        for (var baseline : LyricsEvaluationCases.examples().toList()) {
+            var group = variants.remove(baseline.id());
+            assertNotNull(group);
+            assertEquals(List.of(0.3, 0.7, 1.0), group.stream().map(e -> e.request().temperature()).toList());
+            for (var variant : group) {
+                ObjectNode expected = mapper.valueToTree(baseline.request());
+                expected.put("temperature", variant.request().temperature());
+                assertEquals(expected, mapper.valueToTree(variant.request()));
+            }
+        }
+        assertTrue(variants.isEmpty());
+    }
+
     @Test
     void coversEveryScenarioAndLanguageOnceWithFixedOptions() {
         var builder = new LyricsPromptBuilder();

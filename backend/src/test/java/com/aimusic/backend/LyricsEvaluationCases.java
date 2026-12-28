@@ -27,9 +27,17 @@ final class LyricsEvaluationCases {
     private LyricsEvaluationCases() {}
 
     static Stream<Example> examples() {
+        return examples(0.7);
+    }
+
+    static Stream<Example> temperatureComparison() {
+        return Stream.of(0.3, 0.7, 1.0).flatMap(LyricsEvaluationCases::examples);
+    }
+
+    private static Stream<Example> examples(double temperature) {
         return SCENARIOS.stream().flatMap(scene -> LANGUAGES.stream().map(language ->
                 new Example(scene.id() + "-" + language.code(), new LyricsRequest(
                         scene.theme(), scene.genre(), scene.mood(), language.label(),
-                        0.7, 20, 0.8, 42, 512, 4096))));
+                        temperature, 20, 0.8, 42, 512, 4096))));
     }
 }
