@@ -1,10 +1,10 @@
 # M04-01 · 結構化歌詞契約 v1
 
-## M04-02 離線重跑
+## M04-03 離線重跑
 
-保留 backend 與 docs 的相鄰目錄結構。在 backend 執行 `mvn "-Dtest=StructuredLyricsContractTest" test`。相依已快取時可加 `-o`。測試直接讀取本頁第一個 JSON 程式碼區塊及同目錄 Schema，英文與日文範例保存在 backend/src/test/resources/lyrics-v1。三語正例、4 個解析反例、19 個 Schema 反例及 4 個語意反例均不需要啟動 Ollama。這些案例只驗證內層歌詞物件，未涵蓋上游與 UI。
+保留 backend 與 docs 相鄰目錄。在 backend 執行 `mvn "-Dtest=StructuredLyricsContractTest" test`，相依已快取時可加 `-o`。繁中樣本來自本頁第一個 JSON 程式碼區塊，英文與日文在 backend/src/test/resources/lyrics-v1。37 項涵蓋三語正例、7 個解析反例、22 個 Schema 反例、4 個語意反例與 1 個原文及不可變性案例。
 
-2026-12-28 設計稿。以下端點、Java 類別及行為均待實作。[模型輸出 Schema](lyrics-v1.schema.json) 採 JSON Schema Draft 2020-12。只用基本關鍵字，後續需驗證本機模型與 Ollama 的支援程度。
+Java 已實作內層歌詞解析與驗證。[模型輸出 Schema](../backend/src/main/resources/schema/lyrics-v1.schema.json) 採 Draft 2020-12。上游、端點與 UI 仍為設計稿。
 
 ## 模型回應範例
 
@@ -47,4 +47,4 @@
 
 ## 取捨
 
-獨立端點多維護一條路由，能避免同一欄位在舊客戶端變成物件。固定位置亦可用 prefixItems 描述，但 Java 檢查次序便於與副歌比較集中測試。只靠提示詞成本低，仍需要解析與驗證。先離線驗證契約，再決定 Java 驗證工具，不在本次引入相依。
+獨立端點多維護一條路由，能避免同一欄位在舊客戶端變成物件。固定位置亦可用 prefixItems 描述，但 Java 檢查次序便於與副歌比較集中測試。M04-03 採用 networknt 3.0.9，詳見 ADR-029。

@@ -1,5 +1,9 @@
 # 技術決策紀錄
 
+## ADR-029 · M04-03 正式解析元件
+
+取代 ADR-028 的 test 範圍限制。networknt 3.0.9 改為 compile，沿用原版 Schema 並移到 classpath，避免部署依賴 docs。相較於手寫欄位檢查，增加執行期相依但能共用契約。獨立 mapper 避免改變舊 API，錯誤只提供分類，避免夾帶歌詞。
+
 ## ADR-028 · M04-02 離線驗證
 
 採用 [networknt 3.0.9](https://github.com/networknt/json-schema-validator) 的 Draft 2020-12 驗證器，限 Maven test 範圍，與現有 Jackson 3.1.8 共用 JsonNode。手寫 Java 檢查可免加套件，但會重複定義 Schema。前端驗證工具可獨立跑，無法直接檢查 Java 解析行為。正式引入前另評估執行期相依及 Schema 打包。

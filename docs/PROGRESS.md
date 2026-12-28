@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-28 · M04-03 · Java 結構化歌詞解析與驗證
+
+新增 DTO、解析器、驗證器及統一異常。37 項契約測試通過。暫存副本 mvn clean test 共 262 項，250 通過、12 跳過，確認 Schema 位於 target/classes。前端 npm run build 通過。未驗證打包後啟動、Ollama 實機與瀏覽器，尚未新增端點。下一步提案 M04-04。
+
 ## 2026-12-28 · M04-02 · 離線契約測試
 
 [重跑方法](M04_LYRICS_CONTRACT.md)。離線 30 項通過。暫存副本 mvn clean test 共 255 項，243 通過、12 跳過，前端 npm run build 通過。dependency:tree 因 Maven 外掛下載憑證鏈驗證失敗，改以離線編譯除錯輸出確認 networknt 3.0.9 為 test、Jackson 3.1.8 為 compile。未測實機生成、新端點及瀏覽器。下一步提案為 M04-03 Java 解析與驗證。

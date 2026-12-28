@@ -1,6 +1,6 @@
 # 系統架構
 
-StructuredLyricsContractTest 使用獨立 Jackson JsonMapper 嚴格讀取 JSON，再以 networknt 驗證 [Schema](lyrics-v1.schema.json)，最後用測試專用 matchesSongRules 檢查空白、段序與副歌。正式程式尚未使用此流程。
+StructuredLyricsParser 使用獨立 JsonMapper 拒絕重複鍵與尾隨內容。StructuredLyricsValidator 先以 networknt 驗證 [Schema](../backend/src/main/resources/schema/lyrics-v1.schema.json)，解析器再映射不可變 DTO，交回驗證器檢查空白、段序及副歌。InvalidLyricsException 只帶固定原因代碼。兩個元件由 Spring 管理，尚未接入 HTTP。
 
 M04 擬以獨立端點提供結構化歌詞，詳見[契約與驗收案例](M04_LYRICS_CONTRACT.md)。目前僅有純文字流程。
 
