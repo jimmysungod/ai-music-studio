@@ -1,5 +1,9 @@
 # 技術決策紀錄
 
+## ADR-030 · M04-04 結構化請求
+
+共用 OllamaClient，以可省略的 format 傳送 [Ollama 支援的 Schema 物件](https://docs.ollama.com/api/generate)。LyricsSchema 從 classpath 載入一次，對外提供深拷貝，避免請求修改共用定義。獨立服務隔離截斷政策，省去複製 HTTP 設定。缺漏或未知原因仍須通過內層驗證。禁止自動回退純文字或重試。
+
 ## ADR-029 · M04-03 正式解析元件
 
 取代 ADR-028 的 test 範圍限制。networknt 3.0.9 改為 compile，沿用原版 Schema 並移到 classpath，避免部署依賴 docs。相較於手寫欄位檢查，增加執行期相依但能共用契約。獨立 mapper 避免改變舊 API，錯誤只提供分類，避免夾帶歌詞。

@@ -50,4 +50,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M04-01 | P1 | DONE | [結構化歌詞契約設計](M04_LYRICS_CONTRACT.md) | 定義 JSON 範例、Schema 邊界、驗證與既有 API 相容策略 |
 | M04-02 | P1 | DONE | 離線契約測試 | 評估驗證工具與相依，建立可重跑的三語正例及分層反例 |
 | M04-03 | P1 | DONE | Java 結構化歌詞解析與驗證 | 評估正式相依，建立 DTO、嚴格解析與語意驗證，沿用離線案例，保持舊 API |
-| M04-04 | P1 | PROPOSED | Ollama 結構化請求與回應 | 獨立提示詞及 format，模擬上游驗證截斷、失敗與舊流程相容性 |
+| M04-04 | P1 | DONE | Ollama 結構化請求與回應 | 獨立提示詞及 format，模擬上游驗證截斷、失敗與舊流程相容性 |
+| M04-05 | P1 | PROPOSED | 結構化歌詞 HTTP 端點 | 串接服務，驗證 200、400、502、模板標頭與舊 API 相容性 |

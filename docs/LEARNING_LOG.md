@@ -1,5 +1,13 @@
 # 學習紀錄
 
+## 2026-12-28 · M04-04 · 從模型請求到驗證
+
+format 傳送 Schema 物件，外層 response 仍是字串，交由 StructuredLyricsParser 驗證。模型可能因長度限制提早結束，因此先檢查 done_reason。只用 JSON 模式更簡單，但無法傳達必填欄位及段落形狀。模擬 RestClient 可核對實際序列化結果，生成品質仍須實機觀察。
+
+1. format 為何要傳物件而非序列化後的字串？
+2. done 為 true 時為何還要判斷 length？
+3. 為何新舊流程需要在同一個 Client 上測試？
+
 ## 2026-12-28 · M04-03 · 保留 AI 回應的型別與原文
 
 先檢查 JsonNode 再映射 record，可避免提早轉型掩蓋模型錯誤。兩層 List.copyOf 保護已驗證結果。比較副歌時 strip 只用於比較，保留原文。全域 Jackson 設定較集中，但可能改變舊端點行為，因此採用獨立 mapper。

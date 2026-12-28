@@ -7,9 +7,7 @@ import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
 import java.util.List;
 
 import static com.aimusic.backend.validation.InvalidLyricsException.Reason.*;
@@ -17,19 +15,8 @@ import static com.aimusic.backend.validation.InvalidLyricsException.Reason.*;
 @Component
 public final class StructuredLyricsValidator {
     private static final List<String> ORDER = List.of("verse", "chorus", "verse", "chorus", "bridge");
-    private final Schema schema;
-
-    public StructuredLyricsValidator() {
-        try (var input = getClass().getResourceAsStream("/schema/lyrics-v1.schema.json")) {
-            if (input == null) {
-                throw new IllegalStateException("Missing lyrics v1 schema");
-            }
-            schema = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
-                    .getSchema(JsonMapper.shared().readTree(input));
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot load lyrics v1 schema", e);
-        }
-    }
+    private final Schema schema = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+            .getSchema(LyricsSchema.definition());
 
     void validateShape(JsonNode root) {
         if (!schema.validate(root).isEmpty()) {

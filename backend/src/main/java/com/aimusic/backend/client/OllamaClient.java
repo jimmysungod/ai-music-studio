@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
 
 @Component
 public class OllamaClient {
@@ -30,12 +31,17 @@ public class OllamaClient {
     }
 
     public OllamaResponse generate(GenerationPrompt prompt, OllamaOptions options) {
+        return generate(prompt, options, null);
+    }
+
+    public OllamaResponse generate(GenerationPrompt prompt, OllamaOptions options, JsonNode format) {
         OllamaRequest request = new OllamaRequest(
                 model,
                 prompt.system(),
                 prompt.user(),
                 false,
-                options
+                options,
+                format
         );
 
         OllamaResponse response = restClient.post()

@@ -4,7 +4,11 @@
 
 保留 backend 與 docs 相鄰目錄。在 backend 執行 `mvn "-Dtest=StructuredLyricsContractTest" test`，相依已快取時可加 `-o`。繁中樣本來自本頁第一個 JSON 程式碼區塊，英文與日文在 backend/src/test/resources/lyrics-v1。37 項涵蓋三語正例、7 個解析反例、22 個 Schema 反例、4 個語意反例與 1 個原文及不可變性案例。
 
-Java 已實作內層歌詞解析與驗證。[模型輸出 Schema](../backend/src/main/resources/schema/lyrics-v1.schema.json) 採 Draft 2020-12。上游、端點與 UI 仍為設計稿。
+Java 已實作內層歌詞解析與驗證。[模型輸出 Schema](../backend/src/main/resources/schema/lyrics-v1.schema.json) 採 Draft 2020-12。
+
+## M04-04 模擬上游
+
+在 backend 執行 `mvn "-Dtest=StructuredLyricsServiceTest" test`。11 項測試涵蓋請求、截斷、異常、恢復與舊流程。服務層已實作，尚未接入 HTTP 端點及 UI，實機支援程度待驗證。
 
 ## 模型回應範例
 
