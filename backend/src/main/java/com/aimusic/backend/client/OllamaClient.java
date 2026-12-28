@@ -1,6 +1,7 @@
 package com.aimusic.backend.client;
 
 import com.aimusic.backend.dto.GenerationPrompt;
+import com.aimusic.backend.dto.OllamaOptions;
 import com.aimusic.backend.dto.OllamaRequest;
 import com.aimusic.backend.dto.OllamaResponse;
 
@@ -25,12 +26,16 @@ public class OllamaClient {
     }
 
     public OllamaResponse generate(GenerationPrompt prompt) {
+        return generate(prompt, null);
+    }
 
+    public OllamaResponse generate(GenerationPrompt prompt, OllamaOptions options) {
         OllamaRequest request = new OllamaRequest(
                 model,
                 prompt.system(),
                 prompt.user(),
-                false
+                false,
+                options
         );
 
         OllamaResponse response = restClient.post()

@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-08 · Ollama 請求相容性
+
+從 aa8c2a0 建立 feature/ollama-request-options。OllamaClient 新增帶 options 的多載，原有呼叫仍送四欄。模擬 HTTP 測試驗證完整六欄、部分設定含零值、全空省略、前後兩次無參數請求一致，以及 system 和 prompt 不變。
+
+mvn clean test 共 30 項，29 通過，預設略過的 LiveLyricsTest 另行執行通過，三語既有請求均取得非空白歌詞。npm run build 成功。未測自訂參數的實機效果或瀏覽器操作。下一項提案為 M03-09 Temperature。
+
 ## 2026-12-28 · M03-07 · 生成參數 DTO
 
 從 1973213 建立 feature/ollama-options。新增 OllamaOptions 與 OllamaOptionsTest。三項測試涵蓋全空、部分欄位含零值、完整六欄 JSON。測試數值僅為範例。未設定產品預設值、範圍或改動實際請求。

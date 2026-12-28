@@ -1,13 +1,17 @@
 package com.aimusic.backend;
 
+import com.aimusic.backend.client.OllamaClient;
+import com.aimusic.backend.dto.GenerationPrompt;
 import com.aimusic.backend.dto.LyricsRequest;
 import com.aimusic.backend.dto.LyricsResponse;
+import com.aimusic.backend.dto.OllamaOptions;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -59,6 +63,36 @@ class LyricsApiTest {
     @AfterAll
     static void stop() {
         upstream.stop(0);
+    }
+
+    @Test
+    void sendsNestedOptionsWithoutChangingPromptOrLaterRequests(@Autowired OllamaClient client) {
+        var mapper = JsonMapper.builder().build();
+        var prompt = new GenerationPrompt("固定規則", "創作條件");
+        client.generate(prompt);
+        var baseline = mapper.readTree(requestBody);
+        assertFalse(baseline.has("options"));
+        assertEquals("固定規則", baseline.get("system").asString());
+        assertEquals("創作條件", baseline.get("prompt").asString());
+
+        client.generate(prompt, new OllamaOptions(0.7, 40, 0.9, 42, 512, 4096));
+        var full = mapper.readTree(requestBody);
+        assertEquals(mapper.readTree("""
+                {"temperature":0.7,"top_k":40,"top_p":0.9,"seed":42,"num_predict":512,"num_ctx":4096}
+                """), full.get("options"));
+        assertEquals(5, full.size());
+        for (String field : new String[]{"model", "system", "prompt", "stream"}) {
+            assertEquals(baseline.get(field), full.get(field));
+        }
+
+        client.generate(prompt, new OllamaOptions(0.0, null, null, 0, null, null));
+        assertEquals(mapper.readTree("{\"temperature\":0.0,\"seed\":0}"),
+                mapper.readTree(requestBody).get("options"));
+
+        client.generate(prompt, new OllamaOptions(null, null, null, null, null, null));
+        assertEquals(baseline, mapper.readTree(requestBody));
+        client.generate(prompt);
+        assertEquals(baseline, mapper.readTree(requestBody));
     }
 
     @Test

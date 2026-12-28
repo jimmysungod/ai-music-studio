@@ -15,3 +15,4 @@
 | ADR-009 | 已採用（M03-04） | GenerationPrompt 以具名欄位傳遞角色規則與使用者條件，由 Client 對應 Ollama JSON | 直接傳兩個字串省去一個型別，但參數順序容易弄反 |
 | ADR-010 | 已採用（M03-05） | SongLanguage 集中定義語言，Builder 使用完整列舉的 switch 選擇模板。保留 API 字串與既有空白處理 | 共用模板容易同步結構，但難以分別描述漢字、音節和日語拍數。獨立模板需測試共通規則 |
 | ADR-011 | 已採用（M03-07） | OllamaOptions 使用可為 null 的數值型別與局部 Jackson 註解，區分未指定與明確指定零值 | 基本型別需另記是否設定，全域命名策略可能影響既有 API |
+| ADR-012 | 已採用（M03-08） | Client 多載保留原呼叫，OllamaRequest 將六欄皆空的物件轉為 null 並省略 options | 直接傳空物件較簡短，但會改變舊請求的 JSON 結構 |

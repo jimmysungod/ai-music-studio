@@ -19,7 +19,9 @@ App.vue 載入時呼叫 GET /api/system/status 和 GET /api/system/info。兩者
 
 ## 規劃邊界
 
-M03-07 已建立獨立的 OllamaOptions。temperature、topP 使用 Double，topK、seed、numPredict、numCtx 使用 Integer。JSON 欄名依序對應 temperature、top_p、top_k、seed、num_predict、num_ctx。省略 null 並保留零值。尚未接入 OllamaRequest，現行歌詞流程仍只送出原有四個欄位。
+M03-08 已將 OllamaOptions 接入 OllamaRequest。後端呼叫 OllamaClient.generate(prompt, options) 可在原有四欄之外傳送巢狀 options。temperature、topP 使用 Double，topK、seed、numPredict、numCtx 使用 Integer。JSON 欄名依序對應 temperature、top_p、top_k、seed、num_predict、num_ctx。未指定或六欄全為 null 時省略整個 options，部分指定時只傳有值的欄位，包含零值。
+
+LyricsService 仍呼叫 generate(prompt)，對外歌詞 API 與 Vue 表單尚未開放參數。OllamaRequest 的四參數建構子仍可使用。
 
 | 語言 | 段落順序 | 每行創作目標 |
 |---|---|---|
