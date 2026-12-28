@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-02 · 請求驗證
+
+從 9ec9d01 建立 feature/lyrics-input-validation。LyricsRequest 集中驗證四欄，Controller 移除重複檢查，Vue 即時提示超長輸入。保留自訂曲風。上限暫按主題、曲風、情緒的描述需求設為 200、50、100 碼點，詳見[架構](ARCHITECTURE.md)。
+
+後端 mvn clean test 共 15 項，14 通過，實機測試 1 項略過。缺欄、null、空白、超長和未知語言均回 400，模擬上游呼叫次數未增加。三語邊界值回 200，既有 502 與恢復測試通過。前端 npm run build 通過。未測瀏覽器互動與真實模型生成。下一步建議 M03-03 分離提示詞組裝。
+
 ## 2026-12-28 · M03-01 · 歌詞 API 基準
 
 從 50d4d65 建立 feature/lyrics-api-baseline。維持原 Prompt、四欄請求及應用程式。新增 LyricsApiTest 與 LiveLyricsTest，重跑方式見 [README](../README.md)。

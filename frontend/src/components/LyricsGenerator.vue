@@ -1,12 +1,17 @@
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { generateLyrics } from '@/api/lyricsApi'
 
 const theme = ref('')
 const genre = ref('敬拜詩歌')
 const mood = ref('溫暖、充滿盼望')
 const lang = ref('繁體中文')
+const inputError = computed(() => {
+  if (Array.from(theme.value.trim()).length > 200) return '歌曲主題最多 200 字'
+  if (Array.from(mood.value.trim()).length > 100) return '歌曲情緒最多 100 字'
+  return ''
+})
 
 const lyrics = ref('')
 const model = ref('')
@@ -15,7 +20,7 @@ const error = ref('')
 
 async function handleGenerate() {
 
-  if (loading.value) return
+  if (loading.value || inputError.value) return
 
   loading.value = true
   error.value = ''
@@ -93,10 +98,12 @@ async function handleGenerate() {
         日本語
       </label>
 
+      <p v-if="inputError" class="error" role="alert">{{ inputError }}</p>
       <button
         type="submit"
         :disabled="
           loading ||
+          !!inputError ||
           !theme.trim() ||
           !mood.trim()
         "

@@ -23,16 +23,6 @@ public class LyricsController {
     public LyricsResponse generate(
             @RequestBody LyricsRequest request) {
 
-        if (isBlank(request.theme())
-                || isBlank(request.genre())
-                || isBlank(request.mood())) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "主題、曲風及情緒不得為空"
-            );
-        }
-
         try {
             return lyricsService.generate(request);
 
@@ -46,8 +36,5 @@ public class LyricsController {
         }
     }
 
-    private boolean isBlank(String value) {
-        return value == null || value.isBlank();
-    }
 }
 

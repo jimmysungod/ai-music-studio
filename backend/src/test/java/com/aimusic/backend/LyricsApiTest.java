@@ -1,5 +1,6 @@
 package com.aimusic.backend;
 
+import com.aimusic.backend.dto.LyricsRequest;
 import com.aimusic.backend.dto.LyricsResponse;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
@@ -15,6 +16,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -57,22 +59,53 @@ class LyricsApiTest {
     }
 
     private RestClient.ResponseSpec generate(String theme, String genre, String mood) {
+        return post(Map.of("theme", theme, "genre", genre, "mood", mood, "language", "繁體中文"));
+    }
+
+    private RestClient.ResponseSpec post(Map<String, String> request) {
         return RestClient.create("http://127.0.0.1:" + port).post().uri("/api/lyrics/generate")
-                .body(Map.of("theme", theme, "genre", genre, "mood", mood, "language", "繁體中文"))
+                .body(request)
                 .retrieve();
     }
 
-    @Test
-    void rejectsBlankFieldsBeforeCallingOllama() {
+    private void assertRejected(Map<String, String> request) {
         int before = calls.get();
-        for (int i = 0; i < 3; i++) {
-            String[] fields = {"雨後", "民謠", "溫暖"};
-            fields[i] = " ";
-            var error = assertThrows(RestClientResponseException.class,
-                    () -> generate(fields[0], fields[1], fields[2]).toBodilessEntity());
-            assertEquals(400, error.getStatusCode().value());
-        }
+        var error = assertThrows(RestClientResponseException.class, () -> post(request).toBodilessEntity());
+        assertEquals(400, error.getStatusCode().value());
         assertEquals(before, calls.get());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"theme", "genre", "mood", "language"})
+    void rejectsInvalidFieldsBeforeCallingOllama(String field) {
+        var request = new HashMap<>(Map.of("theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", "English"));
+        request.remove(field);
+        assertRejected(request);
+        request.put(field, null);
+        assertRejected(request);
+        request.put(field, " \t\u3000\u00a0");
+        assertRejected(request);
+        request.put(field, switch (field) {
+            case "theme" -> "🌧".repeat(201);
+            case "genre" -> "曲".repeat(51);
+            case "mood" -> "暖".repeat(101);
+            default -> "French";
+        });
+        assertRejected(request);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"繁體中文", "English", "日本語"})
+    void acceptsTrimmedFieldsAtLimits(String language) {
+        var response = post(Map.of("theme", " " + "🌧".repeat(200), "genre", "曲".repeat(50),
+                "mood", "暖".repeat(100) + "　", "language", " " + language + " ")).toBodilessEntity();
+        assertEquals(200, response.getStatusCode().value());
+    }
+
+    @Test
+    void preservesInternalSpaces() {
+        assertEquals(new LyricsRequest("雨 後", "民謠", "溫暖", "English"),
+                new LyricsRequest("　雨 後 ", " 民謠", "溫暖\t", " English "));
     }
 
     @ParameterizedTest
