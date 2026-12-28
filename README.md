@@ -39,4 +39,12 @@ Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，�
 
 ## 測試與建置
 
-在 backend 執行 `.\mvnw.cmd clean test`，在已安裝相依套件的 frontend 執行 `npm run build`。後端目前只測試 Spring Context 載入。正式部署時需另外設定 /api 轉送。
+在 backend 執行 `.\mvnw.cmd clean test`，預設檢查 Spring Context 與歌詞 API，使用本機模擬服務，不需要啟動 Ollama。在已安裝相依套件的 frontend 執行 `npm run build`。正式部署時需另外設定 /api 轉送。
+
+如需實測三語生成，先確認本機 Ollama 已有 qwen3:4b-instruct，再於 backend 的新 PowerShell 終端機執行以下指令。測試會呼叫模型三次，完整輸出可在 target/surefire-reports 的 LiveLyricsTest XML 以 UTF-8 閱讀，下次 clean 會清除報告。
+
+~~~powershell
+$env:RUN_LIVE_LYRICS = 'true'
+try { .\mvnw.cmd test "-Dtest=LiveLyricsTest" }
+finally { Remove-Item Env:RUN_LIVE_LYRICS }
+~~~

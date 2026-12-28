@@ -1,5 +1,15 @@
 # 學習紀錄
 
+## 2026-12-28 · M03-01 · 分開驗證 API 與生成品質
+
+LyricsApiTest 使用隨機連接埠和 DynamicPropertySource 將真實 Client 導向 JDK HttpServer。比直接模擬 Service 多涵蓋 JSON 解析、HTTP 狀態及恢復流程，代價是啟動伺服器。LiveLyricsTest 透過環境變數選跑，固定前三欄並切換語言，避免日常測試依賴 GPU。模型回應有隨機性，逐字比對容易誤判，結構與語意應分開評估。
+
+首筆包含冷啟動。比較模型或提示詞前應先暖機、固定條件並多次取樣，保留冷啟動數據供使用者體驗評估。
+
+1. 若只模擬 Service，哪些 JSON 解析錯誤會漏測？
+2. 為何不能從這次耗時推論日文生成一定較快？
+3. 日文有五段各四句，如何進一步檢查副歌是否重複？
+
 ## 2026-12-28 · DOC-01 · 從請求追蹤到 AI 評估
 
 第一堂的 Vue 表單透過 lyricsApi.js 向 Spring Boot 送出 JSON。第二堂的 OllamaClient 將模型回應映射為 Java record。第三堂將探討如何控制提示詞與評估生成品質。
