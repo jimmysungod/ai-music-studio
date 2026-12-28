@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-26 · 固定三語案例與評分表
+
+新增[評估指南](LYRICS_EVALUATION.md)、[空白評分表](LYRICS_SCORECARD.csv)、固定案例與離線和實機測試。mvn clean test 共 185 項，177 通過、8 略過。既有 88 份樣本雜湊一致。npm run build 成功，Node API 測試 3 項通過。
+
+另跑 LiveLyricsEvaluationTest 九例全數通過。runId e4fc0187-805e-44e0-a4ed-963193bb5504，核對九個 JSON 與 CSV 案例 ID、模板 ID、版本 1.0.0 及六項參數。九例 truncated 均為 false。本機該輪另存已填識別欄位的 scorecard.csv，未提交生成資料。未執行結構自動驗證、人工品質評分、瀏覽器或其餘實機實驗。下一項提案為 M03-27 歌名、段落及句數驗證。
+
 ## 2026-12-28 · M03-25 · 模板完整性與回歸測試
 
 三語 1.0.0 加入固定 system 和 user 全文基準，補測空字串、特殊符號、語言名稱及版本字串誤用為 ID。未修改正式程式或提示詞。mvn clean test 共 183 項，176 通過、7 略過，包含 Builder 12 項及模板 22 項。88 份實驗樣本還原後雜湊一致。npm run build 成功，Node API 測試 3 項通過。

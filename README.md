@@ -6,6 +6,8 @@ Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，�
 
 ## 專案文件
 
+- 執行九組固定歌詞案例，請讀[三語評估指南](docs/LYRICS_EVALUATION.md)並複製[評分表](docs/LYRICS_SCORECARD.csv)。
+
 - 了解產品範圍與開發順序，請讀[產品規格](docs/PRODUCT_SPEC.md)和[路線圖](docs/ROADMAP.md)。
 - 接手工作前，請讀[開發規範](AGENTS.md)、[最新進度](docs/PROGRESS.md)和[任務清單](docs/TASKS.md)。
 - 查詢 API、模組分工及設計理由，請讀[系統架構](docs/ARCHITECTURE.md)和[技術決策](docs/DECISIONS.md)。

@@ -1,5 +1,15 @@
 # 學習紀錄
 
+## 2026-12-28 · M03-26 · 固定輸入與分項評估
+
+LyricsEvaluationCases 以三組情境搭配三語言，固定抽樣、種子和詞元預算。LiveLyricsEvaluationTest 記錄實際輸入、模板與回應，便於成對比較。環境變數控制是否呼叫真實模型，離線測試可驗證案例完整性。
+
+固定案例容易重跑，隨機案例可補充長尾情境。格式指標與人工量表分開記錄，避免一個平均分掩蓋句長問題。缺值和失敗另報，不能以零分代替尚未評分。
+
+1. 為何不能將 rain 與 stage 的差異只歸因於曲風？
+2. 固定種子後還要保存哪些資料，才能解釋兩次生成的差異？
+3. 若副歌相同但每段只有三行，評分表要如何記錄？
+
 ## 2026-12-28 · M03-25 · 版本化提示詞回歸測試
 
 LyricsPromptBuilderTest.matchesVersionedPrompt 使用固定的多行輸入，核對 TemplateRef 及兩個角色的完整文字。%s、${genre}、{{theme}} 應原樣保留在 user。LyricsApiTest 在四個必填欄位逐一送出空字串，確認 HTTP 400 且未呼叫模型。LyricsPromptTemplateTest 驗證語言標籤與 ID@版本不可代替 ID。

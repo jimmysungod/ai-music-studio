@@ -1,0 +1,64 @@
+# 三語歌詞評估指南
+
+## 固定案例 lyrics-baseline-v1
+
+[案例定義](../backend/src/test/java/com/aimusic/backend/LyricsEvaluationCases.java)每組使用相同的中文輸入，僅切換輸出語言與對應模板。ID 後綴 zh-Hant、en、ja 對應繁體中文、英文、日文。三組情境的主題、曲風與情緒同時改變，不能拿組間差異推論單一變因的影響。
+
+| ID 前綴 | 主題 | 曲風 | 情緒 | 人工觀察重點 |
+|---|---|---|---|---|
+| rain | 雨後的希望 | 流行音樂 | 溫暖、充滿盼望 | 雨後景象如何帶出希望，副歌能否凝聚主題 |
+| station | 在末班車站與老朋友道別 | 民謠 | 不捨、平靜 | 場景與友情是否具體，敘事口吻是否自然 |
+| stage | 演出失敗後再次走上舞台 | 搖滾 | 緊張、堅定 | 失敗與重返舞台的轉折，動詞和節奏的力度 |
+
+固定 qwen3:4b-instruct，temperature 0.7、topK 20、topP 0.8、seed 42、numPredict 512、numCtx 4096。這組設定沿用平衡模式與先前實驗條件。相同種子仍可能因模型檔或執行環境不同產生差異。變更案例或基準參數時更新套件識別碼，保留原始紀錄。
+
+## 重跑與保存
+
+在 backend 目錄執行離線檢查。第二段需先啟動本機 Ollama 並備妥模型，會發出九次生成請求。
+
+```powershell
+.\mvnw.cmd test "-Dtest=LyricsEvaluationCasesTest"
+```
+
+```powershell
+$env:RUN_LYRICS_EVALUATION = 'true'
+try { .\mvnw.cmd test "-Dtest=LiveLyricsEvaluationTest" }
+finally { Remove-Item Env:RUN_LYRICS_EVALUATION }
+```
+
+每輪產生 `target/lyrics-evaluation-study/<runId>/<caseId>.json`，保存案例集、完整請求、模板 ID 與版本、回傳模型、歌詞及生成統計。每輪複製一份[空白評分表](LYRICS_SCORECARD.csv)，將資料夾名填入 runId，從 template 複製 id、version，從 result.generation 讀取 truncated。每位評審使用獨立副本。執行 clean 前將整輪輸出和評分表另存至 target 外的本機資料夾，避免提交含個資的作品。
+
+## 評分規則
+
+每首一列。空白表示尚未評分，無法判定或不適用填 NA。失敗時在 evidence 記錄原因，保留該列。截斷片段標明 true，另列統計。生成測試只驗證回應與紀錄流程。以下結構指標先由人工核對，M03-27 再實作自動檢查。
+
+| 欄位 | 判定方式 |
+|---|---|
+| title | 首個非空行由「歌名：」、英文 Title 後接半形冒號或「曲名：」開頭，且有非空歌名 |
+| sections | 去除行首尾空白後，五個獨立標題與下表完全相符且順序一致，不多不少 |
+| lineCounts | 填入各段非空歌詞行數，以斜線分隔。合格為 4/4/4/4/4。無法辨識段落填 NA |
+| chorus | 第二與第四段均有四行，去除行首尾空白後逐行相同，保留標點及內部空格 |
+| language | 人工核對歌名、標題及歌詞是否使用指定語言，專名可保留原文。繁中另檢查簡體混用 |
+| hanInRange、hanTotal | 僅繁中填寫。分子為含 8 至 12 個漢字的行數，分母為所有非空歌詞行數，含重唱副歌，排除歌名和標題。按 Unicode Han 字符計，排除標點 |
+
+title、sections、chorus、language 通過填 1，未通過填 0。英日文音節與拍數可在 evidence 註記疑點，不套用中文字數規則。
+
+| 語言 | 標題順序 |
+|---|---|
+| 繁中 | 主歌一 → 副歌 → 主歌二 → 副歌 → 橋段 |
+| 英文 | Verse 1 → Chorus → Verse 2 → Chorus → Bridge |
+| 日文 | Aメロ1 → サビ → Aメロ2 → サビ → Cメロ |
+
+## 人工品質量表
+
+每項 1 至 5 分，2 和 4 表示相鄰描述之間。先讀輸入和歌詞，再評分。evidence 至少寫一個段落位置與具體理由。可唱性僅評估文字朗讀與換氣，尚未搭配旋律。
+
+| 欄位 | 1 分 | 3 分 | 5 分 |
+|---|---|---|---|
+| theme | 偏離主題 | 提到主題但缺乏發展 | 具體場景與轉折貫穿全曲 |
+| genre | 語氣與曲風衝突 | 部分段落有曲風特徵 | 用詞、句型與節奏一致支撐曲風 |
+| mood | 情緒相反 | 主要靠直述情緒 | 動作、意象及轉折自然傳遞情緒 |
+| naturalness | 語意難懂或頻繁誤用 | 可理解但偶有生硬語序 | 語意連貫、用語自然 |
+| singability | 多處難以斷句 | 個別長句需調整 | 重音、停頓與呼吸位置自然 |
+
+分語言報告成功件數／預定件數、截斷件數、各結構指標通過件數／有效件數。繁中句長用分子合計除以分母合計。人工各項分開報告平均與有效樣本數。分母為零填 NA，另列缺值數及原因。每種語言只有三例，結果用於發現問題，無法代表整體模型品質。
