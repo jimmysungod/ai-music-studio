@@ -1,6 +1,6 @@
 # AI Music Studio
 
-後端已提供 [結構化歌詞 API](docs/M04_LYRICS_CONTRACT.md)。POST `/api/lyrics/generate/structured` 接受與純文字端點相同的請求，成功時 lyrics 包含 title 與 sections。Vue 目前沿用純文字端點。詳見[三語實機結果與重跑方式](docs/M04_LIVE_REPORT.md)。
+「歌詞格式」預設為純文字。選擇「結構化」後按「生成歌詞」，可分開檢視歌名與五段歌詞。段落標題依送出時的歌曲語言顯示。切換格式、取消或失敗會保留上次結果，重新整理頁面會清除。詳見[結構化歌詞 API](docs/M04_LYRICS_CONTRACT.md)與[三語實機報告](docs/M04_LIVE_REPORT.md)。
 
 Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，後端再呼叫本機 Ollama 生成歌詞。
 

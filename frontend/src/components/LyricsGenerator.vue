@@ -1,13 +1,15 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
-import { generateLyrics } from '@/api/lyricsApi'
+import { generateLyrics, generateStructuredLyrics } from '@/api/lyricsApi'
+import StructuredLyrics from './StructuredLyrics.vue'
 import LyricsOptionsPanel from './LyricsOptionsPanel.vue'
 
 const theme = ref('')
 const genre = ref('敬拜詩歌')
 const mood = ref('溫暖、充滿盼望')
 const lang = ref('繁體中文')
+const format = ref('plain')
 const generationSettings = ref({ options: {}, error: '' })
 const inputError = computed(() => {
   if (Array.from(theme.value.trim()).length > 200) return '歌曲主題最多 200 字'
@@ -42,7 +44,7 @@ async function handleGenerate() {
 
   error.value = ''
   notice.value = ''
-  const request = { controller: new AbortController() }
+  const request = { controller: new AbortController(), language: lang.value, format: format.value }
   active.value = request
   request.timer = setTimeout(() => {
     if (active.value !== request) return
@@ -51,14 +53,17 @@ async function handleGenerate() {
   }, generationTimeoutMs)
 
   try {
-    const response = await generateLyrics({
+    const generate = request.format === 'structured' ? generateStructuredLyrics : generateLyrics
+    const response = await generate({
       theme: theme.value,
       genre: genre.value,
       mood: mood.value,
-      language: lang.value,
+      language: request.language,
       ...generationSettings.value.options
     }, request.controller.signal)
-    if (active.value === request) result.value = response
+    if (active.value === request) {
+      result.value = { ...response, format: request.format, language: request.language }
+    }
   } catch (err) {
     if (active.value === request) error.value = err.message
   } finally {
@@ -117,6 +122,12 @@ async function handleGenerate() {
         日本語
       </label>
 
+      <label for="lyrics-format">歌詞格式</label>
+      <select id="lyrics-format" v-model="format">
+        <option value="plain">純文字</option>
+        <option value="structured">結構化（歌名與五段歌詞）</option>
+      </select>
+
       <p v-if="inputError" class="error" role="alert">{{ inputError }}</p>
       <button
         type="submit"
@@ -145,7 +156,12 @@ async function handleGenerate() {
       <p>使用模型：{{ result.model }}</p>
       <p v-if="result.generation?.truncated" role="status">已達生成長度上限，以下歌詞可能不完整。</p>
 
-      <div class="lyrics">
+      <StructuredLyrics
+        v-if="result.format === 'structured'"
+        :song="result.lyrics"
+        :language="result.language"
+      />
+      <div v-else class="lyrics">
         {{ result.lyrics }}
       </div>
 

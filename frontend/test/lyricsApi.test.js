@@ -1,8 +1,49 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { generateLyrics } from '../src/api/lyricsApi.js'
+import { readFileSync } from 'node:fs'
+import { generateLyrics, generateStructuredLyrics } from '../src/api/lyricsApi.js'
 
 const song = { model: 'mock', lyrics: 'sample' }
+
+const fixture = new URL('../../backend/src/test/resources/lyrics-v1/en.json', import.meta.url)
+const structured = { model: 'mock', schemaVersion: '1.0.0', lyrics: JSON.parse(readFileSync(fixture, 'utf8')) }
+
+test('routes structured requests separately and preserves options and signal', async t => {
+  const input = { theme: 'Paper City', language: 'English', genre: 'folk', mood: 'happy',
+    temperature: 0, topK: 20, topP: 0.8, seed: 0, numPredict: 512, numCtx: 4096 }
+  const { signal } = new AbortController()
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(structured))
+  assert.deepEqual(await generateStructuredLyrics(input, signal), structured)
+  const [url, options] = fetch.mock.calls[0].arguments
+  assert.equal(url, '/api/lyrics/generate/structured')
+  assert.equal(options.method, 'POST')
+  assert.equal(options.signal, signal)
+  assert.deepEqual(JSON.parse(options.body), input)
+  await assert.rejects(generateLyrics(input), /生成結果/)
+})
+
+test('rejects incompatible structured responses and recovers', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(structured))
+  for (const change of [
+    r => { r.lyrics = 'plain' },
+    r => { r.schemaVersion = '2.0.0' },
+    r => { r.generation = { truncated: true } },
+    r => { r.generation = { doneReason: 'length' } },
+    r => { r.lyrics.title = ' ' },
+    r => { r.lyrics.sections.pop() },
+    r => { r.lyrics.sections.reverse() },
+    r => { r.lyrics.sections[0] = null },
+    r => { r.lyrics.sections[0].lines.pop() },
+    r => { r.lyrics.sections[0].lines[1] = 'two\nlines' },
+    r => { r.lyrics.sections[3].lines[0] = 'different' }
+  ]) {
+    const response = structuredClone(structured)
+    change(response)
+    fetch.mock.mockImplementationOnce(async () => Response.json(response))
+    await assert.rejects(generateStructuredLyrics({}), /生成結果/)
+  }
+  assert.deepEqual(await generateStructuredLyrics({}), structured)
+})
 
 for (const status of [400, 500, 502, 503, 504]) {
   test('recovers after HTTP ' + status, async t => {

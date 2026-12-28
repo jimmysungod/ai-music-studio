@@ -9,10 +9,12 @@ import { promisify } from 'node:util'
 function installChecks() {
   const requests = []
   window.fetch = (url, options) => {
-    if (url !== '/api/lyrics/generate') return Promise.resolve(Response.json({}))
+    if (!['/api/lyrics/generate', '/api/lyrics/generate/structured'].includes(url)) {
+      return Promise.resolve(Response.json({}))
+    }
     // Keep aborted requests pending so the test can deliver late responses.
     return new Promise((resolve, reject) => requests.push({
-      resolve, reject, signal: options.signal, body: JSON.parse(options.body)
+      url, resolve, reject, signal: options.signal, body: JSON.parse(options.body)
     }))
   }
   window.addEventListener('load', async () => {
@@ -51,6 +53,7 @@ function installChecks() {
       }
       check(!panel.open && fields.length === keys.length && mode.value === 'custom', 'panel defaults')
       const initial = await start()
+      check(initial.url === '/api/lyrics/generate', 'plain default')
       const base = initial.body
       check(Object.keys(base).sort().join() === 'genre,language,mood,theme', 'four-field request')
       initial.resolve(success('original'))
@@ -102,6 +105,70 @@ function installChecks() {
       await verify({}, 'reset payload')
     }
 
+    async function checkStructured() {
+      const select = (field, value) => {
+        field.value = value
+        field.dispatchEvent(new Event('change'))
+      }
+      const format = find('#lyrics-format')
+      select(format, 'structured')
+      select(find('.lyrics-card details select'), 'balanced')
+      const fields = document.querySelectorAll('.lyrics-card details input')
+      for (const [index, value] of [0, 512, 4096].entries()) {
+        fields[index + 3].value = value
+        fields[index + 3].dispatchEvent(new Event('input'))
+      }
+      const response = title => Response.json({
+        model: 'mock', schemaVersion: '1.0.0',
+        lyrics: { title, sections: ['verse', 'chorus', 'verse', 'chorus', 'bridge'].map(type =>
+          ({ type, lines: ['<b>text</b>', 'two', 'three', 'four'] })) }
+      })
+      const title = () => find('.structured-lyrics h4')?.textContent
+      for (const [language, headings] of [
+        ['繁體中文', '主歌一,副歌,主歌二,副歌,橋段'],
+        ['English', 'Verse 1,Chorus,Verse 2,Chorus,Bridge'],
+        ['日本語', 'Aメロ1,サビ,Aメロ2,サビ,Cメロ']
+      ]) {
+        find('input[value="' + language + '"]').click()
+        await tick()
+        const request = await start()
+        check(request.url === '/api/lyrics/generate/structured' && request.body.language === language &&
+          request.body.temperature === 0.7 && request.body.topK === 20 && request.body.topP === 0.8 &&
+          request.body.seed === 0 && request.body.numPredict === 512 && request.body.numCtx === 4096 &&
+          Object.keys(request.body).length === 10, 'structured payload')
+        find('input[value="繁體中文"]').click()
+        select(format, 'plain')
+        request.resolve(response(language))
+        await tick()
+        const article = find('.structured-lyrics')
+        check(title() === language && article.querySelectorAll('p').length === 20 &&
+          !article.querySelector('b') && article.querySelector('p').textContent === '<b>text</b>' &&
+          [...article.querySelectorAll('h5')].map(h => h.textContent).join() === headings, 'layout ' + language)
+        select(format, 'structured')
+      }
+      for (const failed of [new Response('', { status: 502 }), success('invalid')]) {
+        const attempt = await start()
+        attempt.resolve(failed)
+        await tick()
+        check(alert() && title() === '日本語', 'preserve structured result')
+      }
+      const stale = await start()
+      cancel().click()
+      await tick()
+      check(stale.signal.aborted && title() === '日本語', 'structured cancel')
+      const retry = await start()
+      retry.resolve(response('retry'))
+      await tick()
+      check(!alert() && title() === 'retry', 'structured retry')
+      select(format, 'plain')
+      const plain = await start()
+      plain.resolve(success('plain again'))
+      await tick()
+      stale.resolve(response('late'))
+      await tick()
+      check(plain.url === '/api/lyrics/generate' && !title() && lyrics() === 'plain again', 'cross-format recovery')
+    }
+
     try {
       find('#theme').value = 'recovery'
       find('#theme').dispatchEvent(new Event('input'))
@@ -149,6 +216,7 @@ function installChecks() {
       timed.resolve(success('expired'))
       await tick()
       check(!alert() && !cancel() && lyrics() === 'recovered', 'recovery')
+      await checkStructured()
       document.title = 'PASS'
     } catch (error) {
       document.title = 'FAIL ' + error.message
@@ -160,7 +228,7 @@ const dist = new URL('../dist/', import.meta.url)
 const page = readFileSync(new URL('index.html', dist), 'utf8')
   .replace('<head>', () => '<head><script>(' + installChecks + ')()</script>')
 const server = createServer((req, res) => {
-  if (req.url === '/') return res.end(page)
+  if (req.url === '/') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page)
   if (!/^\/assets\/[\w-]+\.(js|css)$/.test(req.url)) return res.writeHead(404).end()
   res.setHeader('Content-Type', req.url.endsWith('.js') ? 'text/javascript' : 'text/css')
   res.end(readFileSync(new URL(req.url.slice(1), dist)))
@@ -177,7 +245,7 @@ try {
   ], { timeout: 20000, windowsHide: true })
   const title = stdout.match(/<title>(.*?)<\/title>/)?.[1]
   if (title !== 'PASS') throw new Error(title || 'Browser test did not finish')
-  console.log('PASS 64 option combinations, four modes, reset and lyrics recovery')
+  console.log('PASS 64 option combinations, presets, three languages and cross-format recovery')
 } finally {
   server.close()
   if (dirname(profile) === temp && realpathSync(profile) === profile) {
