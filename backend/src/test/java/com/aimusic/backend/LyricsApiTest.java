@@ -314,6 +314,43 @@ class LyricsApiTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1024, 2048, 4096, 8192, 16384})
+    void forwardsContextAndReturnsTimings(int context) {
+        var request = withTemperature(null);
+        request.put("numCtx", context);
+        var mapper = JsonMapper.builder().build();
+        try {
+            reply = """
+                    {"model":"test","response":"歌詞","done":true,"prompt_eval_count":215,
+                     "prompt_eval_duration":12345678,"load_duration":4000000000}
+                    """;
+            var stats = post(request).body(LyricsResponse.class).generation();
+            assertEquals(mapper.valueToTree(Map.of("num_ctx", context)), mapper.readTree(requestBody).get("options"));
+            assertEquals(215, stats.promptEvalCount());
+            assertEquals(12345678L, stats.promptEvalDurationNs());
+            assertEquals(4000000000L, stats.loadDurationNs());
+            request.put("numPredict", 512);
+            post(request).toBodilessEntity();
+            assertEquals(mapper.valueToTree(Map.of("num_ctx", context, "num_predict", 512)),
+                    mapper.readTree(requestBody).get("options"));
+        } finally {
+            reply = OK;
+        }
+    }
+
+    @Test
+    void omitsNullContextAndRejectsInvalidValuesBeforeInference() {
+        var request = withTemperature(null);
+        request.put("numCtx", null);
+        assertNull(post(request).body(LyricsResponse.class).generation());
+        assertFalse(JsonMapper.builder().build().readTree(requestBody).has("options"));
+        for (Object invalid : new Object[]{1023, 16385, 4096.5, "2048", true, Map.of()}) {
+            request.put("numCtx", invalid);
+            assertRejected(request);
+        }
+    }
+
     private Map<String, Object> withTemperature(Object temperature) {
         var request = new HashMap<String, Object>(Map.of(
                 "theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", "繁體中文"));

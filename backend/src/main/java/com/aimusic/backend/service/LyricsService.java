@@ -31,7 +31,7 @@ public class LyricsService {
         return new LyricsResponse(
                 response.model(),
                 response.response(),
-                request.numPredict() != null || "length".equals(response.doneReason())
+                request.numPredict() != null || request.numCtx() != null || "length".equals(response.doneReason())
                         ? GenerationStats.from(response) : null
         );
     }

@@ -1,5 +1,17 @@
 # 學習紀錄
 
+## 2026-12-28 · M03-14 · 上下文視窗與記憶體
+
+Transformer 的自注意力讓模型在生成下一個 Token 時參考前文。推論時可保留前面各位置的 Key 和 Value，稱為 KV Cache，減少每一步的重複計算。較大的視窗可能需要更多快取空間。顯存還包含模型權重與運算緩衝區，不能把整體差額全算成快取。
+
+numCtx 設定上下文容量，numPredict 限制輸出量。輸入、模板與生成內容都要使用上下文空間。若只增加 numCtx 而提示詞沒變，實際輸入 Token 數不一定增加。測試相同短提示詞能比較容量成本，若要驗證長文理解還需另外設計長輸入任務。
+
+LyricsOptionsMapper 傳送 num_ctx。LiveContextTest 透過 [Ollama 執行中模型 API](https://docs.ollama.com/api/ps) 檢查 context_length、size_vram 和 size，並用 [生成統計](https://docs.ollama.com/api/generate) 區分載入、提示詞處理及輸出時間。每次生成後取樣容易重跑，但瞬間峰值需連續監控才可判斷。
+
+1. 同樣是 215 個輸入 Token，為什麼視窗擴大後顯存仍可能增加？
+2. 為什麼應把首次載入與第二次相同請求分開比較？
+3. 若 numCtx 設為 1024、numPredict 也設為 1024，為何仍須考慮提示詞長度？
+
 ## 2026-12-28 · M03-13 · 輸出上限與截斷
 
 numPredict 限制生成 Token 數，模型可以提早停止。Token 不等同中文字或歌詞行。done 只表示本次生成結束，不能單靠計數與上限相等推斷截斷。GenerationStats 依 done_reason 判斷，未知原因保留 null。回傳非空片段讓使用者決定是否重試，自動重試則會增加資源消耗。

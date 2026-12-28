@@ -48,12 +48,23 @@ POST `/api/lyrics/generate` 可在原四欄之外任意組合下列選填參數�
 | topP | 數字，大於 0 且不超過 1 |
 | seed | 整數，0 至 2147483647。0 會明確送出，省略時不傳種子 |
 | numPredict | 整數，1 至 1024，限制生成 Token 數 |
+| numCtx | 整數，1024 至 16384，要求模型使用的上下文視窗容量 |
 
 ~~~json
-{"theme":"雨後的希望","genre":"流行音樂","mood":"溫暖、充滿盼望","language":"繁體中文","temperature":1.0,"topK":20,"topP":0.5,"seed":42,"numPredict":256}
+{"theme":"雨後的希望","genre":"流行音樂","mood":"溫暖、充滿盼望","language":"繁體中文","temperature":1.0,"topK":20,"topP":0.5,"seed":42,"numPredict":256,"numCtx":4096}
 ~~~
 
-指定 numPredict 或模型回報 length 時，回應在 model、lyrics 外附加 generation，包含 doneReason、truncated、evalCount、evalDurationNs 與 tokensPerSecond。缺少資料時對應指標可能為 null。截斷時仍回傳非空白片段，Vue 會提示歌詞可能不完整。
+指定 numPredict、numCtx 任一欄或模型回報 length 時，回應在 model、lyrics 外附加 generation，包含 doneReason、truncated、evalCount、evalDurationNs、tokensPerSecond、promptEvalCount、promptEvalDurationNs 與 loadDurationNs。時間欄位以奈秒計。缺少資料時對應指標可能為 null。截斷時仍回傳非空白片段，Vue 會提示歌詞可能不完整。
+
+在 backend 的新 PowerShell 終端機重跑視窗實驗，需本機 Ollama、qwen3:4b-instruct 和可執行的 nvidia-smi。由 1024 至 16384 各跑兩次，可能重新載入模型。結果寫入 target/context-study，重跑覆寫同名檔案，clean 會清除。顯卡 0 和全系統 RAM 在生成結束後取樣。若 Ollama 已載入較大的視窗，請以 actual 欄解讀結果。
+
+~~~powershell
+$env:RUN_CONTEXT_STUDY = 'true'
+try {
+    .\mvnw.cmd test "-Dtest=LiveContextTest"
+    if ($LASTEXITCODE -eq 0) { node scripts/analyze-context.mjs }
+} finally { Remove-Item Env:RUN_CONTEXT_STUDY }
+~~~
 
 在 backend 的新 PowerShell 終端機重跑長度實驗。暖機後透過歌詞 API 生成 18 份 JSON，存入 target/num-predict-study。重跑會覆寫同名樣本，clean 會清除。
 
