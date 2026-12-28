@@ -47,8 +47,8 @@ public class OllamaClient {
 
         if (response == null
                 || !response.done()
-                || response.response() == null
-                || response.response().isBlank()) {
+                || isBlank(response.model())
+                || isBlank(response.response())) {
 
             throw new IllegalStateException(
                     "Ollama 未回傳完整的生成結果"
@@ -56,6 +56,11 @@ public class OllamaClient {
         }
 
         return response;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.codePoints().allMatch(cp ->
+                Character.isWhitespace(cp) || Character.isSpaceChar(cp) || cp == 0xFEFF);
     }
 }
 

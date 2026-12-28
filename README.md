@@ -6,6 +6,20 @@ Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，�
 
 ## 專案文件
 
+### 異常與恢復測試
+
+在 backend 執行 `.\mvnw.cmd test "-Dtest=LyricsTransportTest,LyricsApiTest"`。測試只使用本機模擬服務，會驗證連線失敗、讀取逾時、錯誤狀態、無效回應與後續成功請求。測試專用讀取逾時為 500 毫秒，正式值仍為 180 秒。
+
+在 frontend 執行以下指令。最後一項用無頭 Edge 載入 dist 並模擬 fetch。若 Edge 位於其他路徑，可指定環境變數 EDGE_PATH。測試使用暫存設定檔，將前端 200 秒計時器加速為 50 毫秒，不會中斷本機 Ollama。
+
+```powershell
+node --test test/lyricsApi.test.js
+npm.cmd run build
+node scripts/check-lyrics-recovery.mjs
+```
+
+### 文件索引
+
 - 執行九組固定歌詞案例，請讀[三語評估指南](docs/LYRICS_EVALUATION.md)並複製[評分表](docs/LYRICS_SCORECARD.csv)。
 
 - 了解產品範圍與開發順序，請讀[產品規格](docs/PRODUCT_SPEC.md)和[路線圖](docs/ROADMAP.md)。

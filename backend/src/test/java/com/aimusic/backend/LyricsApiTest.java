@@ -47,6 +47,7 @@ class LyricsApiTest {
     private static final AtomicInteger calls = new AtomicInteger();
     private static HttpServer upstream;
     private static volatile String reply = OK;
+    private static volatile int upstreamStatus = 200;
     private static volatile byte[] requestBody;
 
     @Value("${local.server.port}")
@@ -61,7 +62,7 @@ class LyricsApiTest {
                 requestBody = exchange.getRequestBody().readAllBytes();
                 byte[] bytes = reply.getBytes(UTF_8);
                 exchange.getResponseHeaders().set("Content-Type", "application/json");
-                exchange.sendResponseHeaders(bytes.length == 0 ? 503 : 200, bytes.length);
+                exchange.sendResponseHeaders(upstreamStatus, bytes.length);
                 exchange.getResponseBody().write(bytes);
             }
         });
@@ -546,15 +547,37 @@ class LyricsApiTest {
     }
 
     @ParameterizedTest
+    @ValueSource(ints = {400, 500, 502, 503, 504})
+    void mapsUpstreamErrorsToBadGatewayThenRecovers(int status) {
+        verifyRecovery(status, OK);
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"", "invalid-json", "null",
-            "{\"done\":false,\"response\":\"partial\"}", "{\"done\":true,\"response\":\" \"}"})
+            "{\"model\":\"test\",\"done\":true,\"response\":\"\u00a0\uFEFF\"}",
+            "{\"model\":\"test\",\"response\":\"text\"}",
+            "{\"model\":\"test\",\"done\":true}",
+            "{\"model\":\"test\",\"done\":false,\"response\":\"partial\"}",
+            "{\"model\":\"test\",\"done\":true,\"response\":\" \"}",
+            "{\"model\":\"test\",\"done\":true,\"response\":null}",
+            "{\"done\":true,\"response\":\"text\"}",
+            "{\"model\":\" \",\"done\":true,\"response\":\"text\"}",
+            "{\"model\":123,\"done\":true,\"response\":\"text\"}",
+            "{\"model\":\"test\",\"done\":\"true\",\"response\":\"text\"}",
+            "{\"model\":\"test\",\"done\":true,\"response\":123}"})
     void reportsBadGatewayThenRecovers(String failure) {
+        verifyRecovery(200, failure);
+    }
+
+    private void verifyRecovery(int status, String failure) {
         try {
+            upstreamStatus = status;
             reply = failure;
             var error = assertThrows(RestClientResponseException.class,
                     () -> generate("雨後", "民謠", "溫暖").toBodilessEntity());
             assertEquals(502, error.getStatusCode().value());
         } finally {
+            upstreamStatus = 200;
             reply = OK;
         }
         var result = generate("雨後", "民謠", "溫暖").toEntity(LyricsResponse.class);

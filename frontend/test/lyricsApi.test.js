@@ -4,6 +4,29 @@ import { generateLyrics } from '../src/api/lyricsApi.js'
 
 const song = { model: 'mock', lyrics: 'sample' }
 
+for (const status of [400, 500, 502, 503, 504]) {
+  test('recovers after HTTP ' + status, async t => {
+    const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(song))
+    fetch.mock.mockImplementationOnce(async () => new Response('internal details', { status }))
+    await assert.rejects(generateLyrics({}), error => {
+      assert.match(error.message, new RegExp('HTTP ' + status))
+      assert.doesNotMatch(error.message, /internal details/)
+      return true
+    })
+    assert.deepEqual(await generateLyrics({}), song)
+  })
+}
+
+test('recovers from connection failure and interrupted body transfer', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(song))
+  const offline = async () => { throw new TypeError('offline') }
+  for (const failure of [offline, async () => ({ ok: true, text: offline })]) {
+    fetch.mock.mockImplementationOnce(failure)
+    await assert.rejects(generateLyrics({}), /無法連線或傳輸中斷/)
+    assert.deepEqual(await generateLyrics({}), song)
+  }
+})
+
 test('accepts missing statistics and unknown stop reasons', async (t) => {
   for (const generation of [undefined, { truncated: null }, { truncated: true }]) {
     const result = generation ? { ...song, generation } : song
