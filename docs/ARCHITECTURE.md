@@ -1,5 +1,7 @@
 # 系統架構
 
+M04 擬以獨立端點提供結構化歌詞，詳見[契約與驗收案例](M04_LYRICS_CONTRACT.md)。目前僅有純文字流程。
+
 ## 現行歌詞流程
 
 LiveLyricsPerformanceTest 單獨啟用時在 HTTP 計時前查詢 Ollama 模型載入狀態。每輪保存首筆、九例與末筆的請求、版本、時間及 GenerationStats，不保存作品。lyrics-performance.mjs 依指標排除缺值，另列缺值數。詳見[效能報告](LYRICS_PERFORMANCE_REPORT.md)。
