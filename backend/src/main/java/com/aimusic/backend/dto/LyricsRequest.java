@@ -1,23 +1,17 @@
 package com.aimusic.backend.dto;
 
-import java.util.Set;
-
 public record LyricsRequest(
         String theme,
         String genre,
         String mood,
         String language) {
 
-    private static final Set<String> LANGUAGES = Set.of("繁體中文", "English", "日本語");
-
     public LyricsRequest {
         theme = requiredText(theme, 200);
         genre = requiredText(genre, 50);
         mood = requiredText(mood, 100);
         language = normalize(language);
-        if (!LANGUAGES.contains(language)) {
-            throw new IllegalArgumentException("不支援的歌曲語言");
-        }
+        SongLanguage.fromLabel(language);
     }
 
     private static String requiredText(String value, int limit) {

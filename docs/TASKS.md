@@ -6,7 +6,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 
 ## M03
 
-01–06 為基準與提示詞，07–15 為模型參數，16–21 為前端，22–25 為模板，26–32 為評估及驗收。下一項建議為 M03-05。
+01–06 為基準與提示詞，07–15 為模型參數，16–21 為前端，22–25 為模板，26–32 為評估及驗收。下一項建議為 M03-06。
 
 | ID | 優先級 | 狀態 | 工作 | 驗收條件 |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M03-02 | P0 | DONE | 輸入驗證 | 空白、未知語言及超長輸入有對應錯誤測試 |
 | M03-03 | P0 | DONE | LyricsPromptBuilder | Service 委派提示詞組合，既有 API 不變 |
 | M03-04 | P0 | DONE | 分離 System 與 User | 檢查送出內容，固定規則與輸入資料分欄 |
-| M03-05 | P0 | PROPOSED | 多語規則 | 繁中、英文、日文各有合適的長度及段落規則 |
+| M03-05 | P0 | DONE | 多語規則 | 繁中、英文、日文各有合適的長度及段落規則 |
 | M03-06 | P0 | PROPOSED | Builder 單元測試 | 不啟動 Ollama 即可驗證三種語言 |
 | M03-07 | P0 | PROPOSED | OllamaOptions | 定義六個選填欄位及型別 |
 | M03-08 | P0 | PROPOSED | 擴充 OllamaRequest | 驗證 system、options 序列化，保留舊請求相容性 |

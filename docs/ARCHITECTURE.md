@@ -5,7 +5,7 @@
 1. Vue 3 的 LyricsGenerator.vue 用 ref 管理表單與結果。送出時鎖定按鈕並清空舊結果，失敗時舊歌詞無法復原。
 2. frontend/src/api/lyricsApi.js 使用 fetch 呼叫 POST /api/lyrics/generate。開發時 Vite 在 5173 將 /api 轉送至 8080。正式部署須另設轉送。
 3. Spring 反序列化時由 LyricsRequest 的精簡建構子去除首尾空白。四欄必填，theme、genre、mood 分別最多 200、50、100 個 Unicode 碼點。language 僅接受繁體中文、English、日本語（區分大小寫）。建構失敗回傳 400，不進入 LyricsController。Vue 也會提示主題與情緒超長。
-4. LyricsService 呼叫 LyricsPromptBuilder.build(request) 取得 GenerationPrompt。system 保存固定角色與規則，user 保存主題、曲風、情緒及歌曲語言。現有華語角色及每句字數規則仍套用於英文和日文。
+4. LyricsService 呼叫 LyricsPromptBuilder.build(request) 取得 GenerationPrompt。SongLanguage 以既有字串辨識語言，Builder 用 switch 選取該語言固定的 system 模板。user 仍保存四欄條件。三語均要求純文字、五段各四行，第二與第四段重複相同副歌。
 5. OllamaClient 將 GenerationPrompt.system 映射到 system、user 映射到 prompt，加上 model 和 stream=false。透過 OllamaConfig 建立的 RestClient 向 localhost:11434 的 POST /api/generate 送出 JSON。預設 qwen3:4b-instruct，連線逾時 5 秒，讀取逾時 180 秒。
 6. Client 檢查回應存在、done 為真且 response 非空白。Service 轉成 LyricsResponse（model、lyrics）。Controller 將 RestClientException 和 IllegalStateException 映射為 502。尚無歌詞內容驗證。
 
@@ -19,4 +19,10 @@ App.vue 載入時呼叫 GET /api/system/status 和 GET /api/system/info。兩者
 
 ## 規劃邊界
 
-M03 後續將調整多語規則及生成參數。M04 再加入結構化輸出。PostgreSQL、ABCJS、ABC 與 MIDI 尚未整合。
+| 語言 | 段落順序 | 每行創作目標 |
+|---|---|---|
+| 繁體中文 | 主歌一、副歌、主歌二、副歌、橋段 | 8–12 個中文字，不計標點 |
+| English | Verse 1、Chorus、Verse 2、Chorus、Bridge | 6–10 個音節，重音自然 |
+| 日本語 | Aメロ1、サビ、Aメロ2、サビ、Cメロ | 8–14 拍（モーラ），自然斷句 |
+
+上述規則由提示詞引導，Java 尚未驗證輸出段落或句長。M03 後續將加入生成參數，M04 再加入結構化輸出。PostgreSQL、ABCJS、ABC 與 MIDI 尚未整合。

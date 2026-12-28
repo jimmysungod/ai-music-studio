@@ -1,5 +1,15 @@
 # 開發進度
 
+## 2026-12-28 · M03-05 · 三語提示詞
+
+從 ad50936 建立 feature/multilingual-lyrics-prompts。保留四欄請求，改以 SongLanguage 選取本地化角色、段落及句長規則。HTTP 測試確認三語 JSON，而且同語言下更換素材不會改寫 system。
+
+沿用「雨後的希望」案例，LiveLyricsTest 共四輪，每輪三語皆回 200 且有歌詞。前兩輪英文曾在副歌重複同一句或多出一段，調整為四句不同、副歌僅在第二與第四段。最後兩輪使用相同版本，未固定種子。
+
+末輪繁中 2383 ms，五段各四句但均為七字。英文 1570 ms，段落與副歌順序正確，無 Markdown，部分句子偏短。日文 1984 ms，已用日文標題與段落名，Cメロ 有五行。未逐句核驗音節或拍數。結果顯示仍需 M03-27 的輸出檢查。
+
+mvn clean test 共 20 項，19 通過，獨立執行的實機測試預設略過。npm run build 成功。未測瀏覽器。建議 M03-06 補上獨立 Builder 單元測試。
+
 ## 2026-12-28 · M03-04 · 分離固定規則與歌曲條件
 
 從 9b2e6b9 建立 feature/separate-lyrics-prompts。保留前端四欄 API。模擬上游收到的 JSON 顯示含指令、引號與換行的主題只進入 prompt，system 保持相同，stream 為 false。
