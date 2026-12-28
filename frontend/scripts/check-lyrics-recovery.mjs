@@ -11,7 +11,9 @@ function installChecks() {
   window.fetch = (url, options) => {
     if (url !== '/api/lyrics/generate') return Promise.resolve(Response.json({}))
     // Keep aborted requests pending so the test can deliver late responses.
-    return new Promise((resolve, reject) => requests.push({ resolve, reject, signal: options.signal }))
+    return new Promise((resolve, reject) => requests.push({
+      resolve, reject, signal: options.signal, body: JSON.parse(options.body)
+    }))
   }
   window.addEventListener('load', async () => {
     const find = selector => document.querySelector(selector)
@@ -32,10 +34,79 @@ function installChecks() {
       return requests.shift()
     }
 
+    async function checkOptions() {
+      const panel = find('.lyrics-card details')
+      const fields = [...panel.querySelectorAll('input')]
+      const mode = panel.querySelector('select')
+      const keys = ['temperature', 'topK', 'topP', 'seed', 'numPredict', 'numCtx']
+      const values = [0, 100, 0.9, 0, 512, 4096]
+      const set = (index, value) => {
+        fields[index].value = value
+        fields[index].dispatchEvent(new Event('input'))
+      }
+      async function choose(value) {
+        mode.value = value
+        mode.dispatchEvent(new Event('change'))
+        await tick()
+      }
+      check(!panel.open && fields.length === keys.length && mode.value === 'custom', 'panel defaults')
+      const initial = await start()
+      const base = initial.body
+      check(Object.keys(base).sort().join() === 'genre,language,mood,theme', 'four-field request')
+      initial.resolve(success('original'))
+      await tick()
+      async function verify(options, message) {
+        const request = await start()
+        const expected = { ...base, ...options }
+        check(Object.keys(request.body).length === Object.keys(expected).length &&
+          Object.entries(expected).every(([key, value]) => request.body[key] === value), message)
+        request.resolve(success('verified'))
+        await tick()
+      }
+      panel.open = true
+      for (let mask = 0; mask < 64; mask++) {
+        const options = {}
+        keys.forEach((key, i) => {
+          if (mask & (1 << i)) options[key] = values[i]
+          set(i, options[key] ?? '')
+        })
+        await tick()
+        await verify(options, 'option mask ' + mask)
+      }
+      for (const [name, temperature] of [['stable', 0.3], ['balanced', 0.7], ['creative', 1]]) {
+        await choose(name)
+        check(fields.map(input => input.value).join() === [temperature, 20, 0.8, 0, 512, 4096].join(), name)
+        panel.open = false
+        await verify({ temperature, topK: 20, topP: 0.8, seed: 0, numPredict: 512, numCtx: 4096 }, name)
+        panel.open = true
+      }
+      await choose('custom')
+      await verify({ temperature: 1, topK: 20, topP: 0.8, seed: 0, numPredict: 512, numCtx: 4096 }, 'custom')
+      for (const [index, value] of [3, 1.5, 0, -1, 1025, 1023].entries()) {
+        await choose('balanced')
+        set(index, value)
+        panel.open = false
+        await tick()
+        check(mode.value === 'custom' && find('.lyrics-card button[type=submit]').disabled &&
+          fields[index].getAttribute('aria-invalid') === 'true', 'blocked ' + keys[index])
+        panel.open = true
+        set(index, values[index])
+      }
+      set(3, -1)
+      await tick()
+      panel.querySelector('button').click()
+      await tick()
+      check(!requests.length && lyrics() === 'verified' && mode.value === 'custom' &&
+        fields.every(input => input.value === ''), 'reset')
+      panel.open = false
+      await verify({}, 'reset payload')
+    }
+
     try {
       find('#theme').value = 'recovery'
       find('#theme').dispatchEvent(new Event('input'))
       await tick()
+      await checkOptions()
       const initial = await start()
       initial.resolve(success('previous', true))
       await tick()
@@ -102,11 +173,11 @@ try {
   const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
   const { stdout } = await promisify(execFile)(edge, [
     '--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + profile,
-    '--virtual-time-budget=5000', '--dump-dom', 'http://127.0.0.1:' + server.address().port
+    '--virtual-time-budget=12000', '--dump-dom', 'http://127.0.0.1:' + server.address().port
   ], { timeout: 20000, windowsHide: true })
   const title = stdout.match(/<title>(.*?)<\/title>/)?.[1]
   if (title !== 'PASS') throw new Error(title || 'Browser test did not finish')
-  console.log('PASS lyrics recovery')
+  console.log('PASS 64 option combinations, four modes, reset and lyrics recovery')
 } finally {
   server.close()
   if (dirname(profile) === temp && realpathSync(profile) === profile) {

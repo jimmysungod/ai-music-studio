@@ -43,7 +43,7 @@ App.vue 載入時呼叫 GET /api/system/status 和 GET /api/system/info。兩者
 
 M03-08 已將 OllamaOptions 接入 OllamaRequest。後端呼叫 OllamaClient.generate(prompt, options) 可在原有四欄之外傳送巢狀 options。temperature、topP 使用 Double，topK、seed、numPredict、numCtx 使用 Integer。JSON 欄名依序對應 temperature、top_p、top_k、seed、num_predict、num_ctx。未指定或六欄全為 null 時省略整個 options，部分指定時只傳有值的欄位，包含零值。
 
-LyricsRequest 支援頂層選填 temperature（0 到 2）、topK（1 到 100 的整數）、topP（大於 0 且不超過 1）、seed（0 到 2147483647 的整數）、numPredict（1 到 1024 的整數）及 numCtx（1024 到 16384 的整數）。LyricsOptionsMapper 映射至 options 的 temperature、top_k、top_p、seed、num_predict 和 num_ctx。未填或 null 的欄位不傳送，零值保留，全空時 LyricsService 呼叫 generate(prompt)。Prompt 內容不受影響。Vue 仍使用四欄。
+LyricsRequest 支援頂層選填 temperature（0 到 2）、topK（1 到 100 的整數）、topP（大於 0 且不超過 1）、seed（0 到 2147483647 的整數）、numPredict（1 到 1024 的整數）及 numCtx（1024 到 16384 的整數）。LyricsOptionsMapper 映射至 options 的 temperature、top_k、top_p、seed、num_predict 和 num_ctx。未填或 null 的欄位不傳送，零值保留，全空時 LyricsService 呼叫 generate(prompt)。Prompt 內容不受影響。Vue 依進階設定送出四至十個欄位。
 
 GenerationStats 轉換 prompt_eval_count、prompt_eval_duration、load_duration，缺漏或負值以 null 表示。實機測試另讀本機 /api/ps、nvidia-smi 與 JVM 作業系統資訊，這些記憶體資料不會公開於歌詞 API。
 
@@ -53,4 +53,4 @@ GenerationStats 轉換 prompt_eval_count、prompt_eval_duration、load_duration�
 | English | Verse 1、Chorus、Verse 2、Chorus、Bridge | 6–10 個音節，重音自然 |
 | 日本語 | Aメロ1、サビ、Aメロ2、サビ、Cメロ | 8–14 拍（モーラ），自然斷句 |
 
-上述規則由提示詞引導，Java 尚未驗證輸出段落或句長。M03 後續將加入生成參數，M04 再加入結構化輸出。PostgreSQL、ABCJS、ABC 與 MIDI 尚未整合。
+上述規則由提示詞引導。Java 離線驗證段落與繁中句長，線上仍回傳純文字歌詞。結構化輸出列入 M04 規劃。PostgreSQL、ABCJS、ABC 與 MIDI 尚未整合。
