@@ -2,6 +2,15 @@
 
 Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，後端再呼叫本機 Ollama 生成歌詞。
 
+目前可從表單指定主題、曲風、情緒，選擇繁體中文、英文或日文。生成品質仍需人工確認。和弦、旋律、樂譜、歌曲儲存與 MIDI 匯出列入 V1 後續規劃。
+
+## 專案文件
+
+- 了解產品範圍與開發順序，請讀[產品規格](docs/PRODUCT_SPEC.md)和[路線圖](docs/ROADMAP.md)。
+- 接手工作前，請讀[開發規範](AGENTS.md)、[最新進度](docs/PROGRESS.md)和[任務清單](docs/TASKS.md)。
+- 查詢 API、模組分工及設計理由，請讀[系統架構](docs/ARCHITECTURE.md)和[技術決策](docs/DECISIONS.md)。
+- 課程重點與練習收錄在[學習紀錄](docs/LEARNING_LOG.md)。
+
 ## 本機啟動
 
 準備 JDK 21、Node.js（^22.18.0 或 >=24.12.0）、npm 和 Ollama。以下 PowerShell 指令都從專案根目錄開始，各服務請使用獨立終端機。

@@ -1,5 +1,15 @@
 # AI Music Studio - AGENTS.md
 
+## 專案交接與任務流程
+
+1. 開發前先讀本檔及 README.md，再讀 docs/ 下的 PRODUCT_SPEC.md、ROADMAP.md、PROGRESS.md 與 TASKS.md。依任務查閱 ARCHITECTURE.md、DECISIONS.md 及 LEARNING_LOG.md 的相關章節與最新紀錄。
+2. 依下方 Git 規範確認分支與工作區。以實際程式及測試核對進度，若紀錄有落差，指出差異。
+3. 只執行使用者已核准的範圍。說明計畫與影響，將已核准的工作標為 IN_PROGRESS。新提案先列為 PROPOSED。唯讀任務不寫入文件。
+4. 採用 SOLID、單一職責及英文程式識別名稱。分離 Controller、Service、Client、DTO 與 Prompt Builder。新增相依前說明必要性，未經核准不更換框架、升降版本或部署。
+5. AI 負責創作，Java 驗證輸入及模型回應，使用者決定是否採用。處理空值、逾時、API 錯誤及格式異常。
+6. 完成實作後執行相關測試與下方基準檢查，修正本次引入的問題。提交前同步更新 TASKS.md 的狀態和 PROGRESS.md 的日期、範圍、驗證結果、未測項目與下一步。架構或決策變動時更新對應文件，需求或里程碑變動時同步規格與路線圖。
+7. 在 LEARNING_LOG.md 記錄 AI 觀念、關鍵程式用途、設計取捨、替代方案與三題測驗。依下方規範檢查差異及提交，回報實際結果，不得將未測項目列為通過。
+
 ## 基本開發規範
 
 - 所有開發說明使用繁體中文。
