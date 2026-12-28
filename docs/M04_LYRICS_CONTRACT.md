@@ -8,7 +8,16 @@ Java 已實作內層歌詞解析與驗證。[模型輸出 Schema](../backend/src
 
 ## M04-04 模擬上游
 
-在 backend 執行 `mvn "-Dtest=StructuredLyricsServiceTest" test`。11 項測試涵蓋請求、截斷、異常、恢復與舊流程。服務層已實作，尚未接入 HTTP 端點及 UI，實機支援程度待驗證。
+在 backend 執行 `mvn "-Dtest=StructuredLyricsServiceTest" test`。11 項測試涵蓋請求、截斷、異常、恢復與舊流程。尚待實機與 UI 驗證。
+
+## M04-05 HTTP 整合
+
+執行 `mvn "-Dtest=LyricsApiTest" test`。本機 Spring Boot 使用模擬 Ollama。成功回應附加 X-Lyrics-Template-Id 與 X-Lyrics-Template-Version。缺欄與參數異常回 400，上游或歌詞驗證失敗回 502。以下為請求範例。
+
+    POST /api/lyrics/generate/structured
+    Content-Type: application/json
+
+    {"theme":"末班船","genre":"民謠","mood":"溫暖","language":"繁體中文"}
 
 ## 模型回應範例
 
@@ -30,8 +39,8 @@ Java 已實作內層歌詞解析與驗證。[模型輸出 Schema](../backend/src
 ## API 邊界
 
 - 保留 POST /api/lyrics/generate、原提示詞與 LyricsResponse。lyrics 仍為字串，沿用 generation 的省略條件和截斷提示。既有 Vue 預設流程不切換。
-- 擬新增 POST /api/lyrics/generate/structured。沿用 LyricsRequest 的 theme、genre、mood、language 與可選 temperature、topK、topP、seed、numPredict、numCtx，沿用範圍、空值與省略規則。使用獨立結構化模板，將 Schema 物件傳入 format，維持 stream=false。
-- 成功回 200。建議 Java record 為 StructuredLyricsResponse(String model, String schemaVersion, StructuredLyrics lyrics, GenerationStats generation)、StructuredLyrics(String title, List<LyricSection> sections)、LyricSection(String type, List<String> lines)。lyrics 直接放上述物件。model 取自已驗證的外層回應，schemaVersion 由 Java 固定為 "1.0.0"，generation 沿用原條件並省略 null。模型無權填寫這三個欄位。模板版本獨立管理。
+- POST /api/lyrics/generate/structured。沿用 LyricsRequest 的 theme、genre、mood、language 與可選 temperature、topK、topP、seed、numPredict、numCtx，沿用範圍、空值與省略規則。使用獨立結構化模板，將 Schema 物件傳入 format，維持 stream=false。
+- 成功回 200。Java record 為 StructuredLyricsResponse(String model, String schemaVersion, StructuredLyrics lyrics, GenerationStats generation)、StructuredLyrics(String title, List<LyricSection> sections)、LyricSection(String type, List<String> lines)。lyrics 直接放上述物件。model 取自已驗證的外層回應，schemaVersion 由 Java 固定為 "1.0.0"，generation 沿用原條件並省略 null。模型無權填寫這三個欄位。模板版本獨立管理。
 - 三語共用英文段落代碼，顯示端依送出時的 language 和主歌出現次序產生標題。保留陣列順序與重複副歌。破壞性變更另訂新版契約。
 
 ## 驗證順序與驗收案例

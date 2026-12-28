@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-28 · M04-05 · 結構化歌詞 HTTP 端點
+
+新增 StructuredLyricsController。LyricsApiTest 以本機 Spring Boot HTTP 與模擬 Ollama 驗證 165 項，含新增 14 項。暫存副本 mvn clean test 共 287 項，275 通過、12 跳過。前端 npm run build 通過。未執行真實模型、瀏覽器或新端點實際逾時測試。下一步提案 M04-06 三語實機驗收。
+
 ## 2026-12-28 · M04-04 · Ollama 結構化請求與回應
 
 11 項模擬服務測試通過。缺少 done 時由 Spring 包裝反序列化錯誤，與 done=false 分開測試。暫存副本 mvn clean test 共 273 項，261 通過、12 跳過。前端 npm run build 通過。未執行實機模型、瀏覽器或新端點測試。下一步提案 M04-05。

@@ -2,9 +2,9 @@
 
 StructuredLyricsService 透過 StructuredLyricsPromptBuilder 建立 lyrics-structured 1.0.0 模板與四欄 user，沿用 LyricsOptionsMapper。OllamaClient 以 stream=false 呼叫 /api/generate，結構化請求另帶 LyricsSchema.definition() 物件。服務拒絕 length 後才解析內層歌詞。StructuredLyricsResponse 使用上游 model、Java 指定的 schemaVersion 及驗證後的 lyrics。指定 numPredict 或 numCtx 時才附加 generation。舊流程省略 format，仍可顯示截斷片段。
 
-StructuredLyricsParser 使用獨立 JsonMapper 拒絕重複鍵與尾隨內容。StructuredLyricsValidator 先以 networknt 驗證 [Schema](../backend/src/main/resources/schema/lyrics-v1.schema.json)，解析器再映射不可變 DTO，交回驗證器檢查空白、段序及副歌。InvalidLyricsException 只帶固定原因代碼。兩個元件由 Spring 管理，尚未接入 HTTP。
+StructuredLyricsParser 使用獨立 JsonMapper 拒絕重複鍵與尾隨內容。StructuredLyricsValidator 先以 networknt 驗證 [Schema](../backend/src/main/resources/schema/lyrics-v1.schema.json)，解析器再映射不可變 DTO，交回驗證器檢查空白、段序及副歌。InvalidLyricsException 只帶固定原因代碼。兩個元件由 Spring 管理。
 
-M04 擬以獨立端點提供結構化歌詞，詳見[契約與驗收案例](M04_LYRICS_CONTRACT.md)。目前僅有純文字流程。
+StructuredLyricsController 提供 POST /api/lyrics/generate/structured，詳見[契約與驗收案例](M04_LYRICS_CONTRACT.md)。Vue 仍呼叫純文字端點。
 
 ## 現行歌詞流程
 
@@ -59,4 +59,4 @@ GenerationStats 轉換 prompt_eval_count、prompt_eval_duration、load_duration�
 | English | Verse 1、Chorus、Verse 2、Chorus、Bridge | 6–10 個音節，重音自然 |
 | 日本語 | Aメロ1、サビ、Aメロ2、サビ、Cメロ | 8–14 拍（モーラ），自然斷句 |
 
-上述規則由提示詞引導。Java 離線驗證段落與繁中句長，線上仍回傳純文字歌詞。結構化輸出列入 M04 規劃。PostgreSQL、ABCJS、ABC 與 MIDI 尚未整合。
+上述規則由提示詞引導。Java 離線驗證段落與繁中句長，純文字端點保留原行為。PostgreSQL、ABCJS、ABC 與 MIDI 尚未整合。

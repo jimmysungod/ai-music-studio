@@ -499,9 +499,102 @@ class LyricsApiTest {
     }
 
     private RestClient.ResponseSpec post(Map<String, ?> request) {
-        return RestClient.create("http://127.0.0.1:" + port).post().uri("/api/lyrics/generate")
+        return post("/api/lyrics/generate", request);
+    }
+
+    private RestClient.ResponseSpec post(String path, Map<String, ?> request) {
+        return RestClient.create("http://127.0.0.1:" + port).post().uri(path)
                 .body(request)
                 .retrieve();
+    }
+
+    private static final String STRUCTURED = "/api/lyrics/generate/structured";
+    private static final Map<String, String> SONG = Map.of(
+            "theme", "Paper City", "genre", "folk", "mood", "happy", "language", "English");
+
+    private JsonNode exampleSong() {
+        return JsonMapper.shared().readTree(getClass().getResourceAsStream("/lyrics-v1/en.json"));
+    }
+
+    private String envelope(String text, String reason) {
+        return JsonMapper.shared().createObjectNode().put("model", "test").put("done", true)
+                .put("response", text).put("done_reason", reason).put("eval_count", 42).toString();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void servesStructuredLyricsWithoutChangingPlainText(boolean options) {
+        var mapper = JsonMapper.shared();
+        var request = new HashMap<String, Object>(SONG);
+        if (options) OPTIONS.forEach(option -> request.put(option.field(), option.value()));
+        var song = exampleSong();
+        try {
+            reply = envelope(song.toString(), "stop");
+            var entity = post(STRUCTURED, request).toEntity(JsonNode.class);
+            assertEquals(200, entity.getStatusCode().value());
+            assertEquals(new TemplateRef("lyrics-structured", "1.0.0"), EvaluationSample.templateOf(entity));
+            var body = entity.getBody();
+            assertEquals("test", body.get("model").asString());
+            assertEquals("1.0.0", body.get("schemaVersion").asString());
+            assertEquals(song, body.get("lyrics"));
+            assertEquals(options, body.has("generation"));
+            if (options) assertEquals(42, body.at("/generation/evalCount").asInt());
+            var upstreamBody = mapper.readTree(requestBody);
+            assertTrue(upstreamBody.get("format").isObject());
+            assertEquals(options, upstreamBody.has("options"));
+        } finally {
+            reply = OK;
+        }
+        var plain = post(SONG).toEntity(JsonNode.class);
+        assertEquals("歌詞", plain.getBody().get("lyrics").asString());
+        assertEquals("lyrics-en", EvaluationSample.templateOf(plain).id());
+        assertFalse(mapper.readTree(requestBody).has("format"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"theme", "genre", "mood", "language", "topK", "seed"})
+    void rejectsBadStructuredRequestsLocally(String field) {
+        var request = new HashMap<String, Object>(SONG);
+        if (field.equals("topK")) request.put(field, 101);
+        else if (field.equals("seed")) request.put(field, "0");
+        else request.remove(field);
+        int before = calls.get();
+        var error = assertThrows(RestClientResponseException.class,
+                () -> post(STRUCTURED, request).toBodilessEntity());
+        assertEquals(400, error.getStatusCode().value());
+        assertEquals(before, calls.get());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http", "envelope", "length", "json", "schema", "order"})
+    void hidesStructuredFailuresAndRecovers(String failure) {
+        var song = exampleSong().asObject();
+        song.put("title", "private-marker");
+        int before = calls.get();
+        try {
+            upstreamStatus = failure.equals("http") ? 503 : 200;
+            reply = switch (failure) {
+                case "http", "envelope" -> "private-marker";
+                case "length" -> envelope(song.toString(), "length");
+                case "json" -> envelope("private-marker", "stop");
+                case "schema" -> envelope("{\"title\":\"private-marker\"}", "stop");
+                case "order" -> envelope(song.toString().replace("bridge", "verse"), "stop");
+                default -> throw new AssertionError(failure);
+            };
+            var error = assertThrows(RestClientResponseException.class,
+                    () -> post(STRUCTURED, SONG).toBodilessEntity());
+            assertEquals(502, error.getStatusCode().value());
+            assertEquals(before + 1, calls.get());
+            assertFalse(error.getResponseBodyAsString().contains("private-marker"));
+            assertNull(error.getResponseHeaders().getFirst("X-Lyrics-Template-Id"));
+            assertNull(error.getResponseHeaders().getFirst("X-Lyrics-Template-Version"));
+            upstreamStatus = 200;
+            reply = envelope(exampleSong().toString(), "stop");
+            assertEquals(200, post(STRUCTURED, SONG).toBodilessEntity().getStatusCode().value());
+        } finally {
+            upstreamStatus = 200;
+            reply = OK;
+        }
     }
 
     private void assertRejected(Map<String, ?> request) {

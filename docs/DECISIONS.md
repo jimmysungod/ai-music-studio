@@ -1,5 +1,9 @@
 # 技術決策紀錄
 
+## ADR-031 · M04-05 HTTP 邊界
+
+獨立 StructuredLyricsController 沿用 LyricsRequest 與既有模板標頭。輸入綁定失敗由 Spring 回 400。上游呼叫、截斷及歌詞驗證錯誤統一回 502，避免回傳模型原文。相較全域例外處理，局部映射可維持舊端點的錯誤行為。
+
 ## ADR-030 · M04-04 結構化請求
 
 共用 OllamaClient，以可省略的 format 傳送 [Ollama 支援的 Schema 物件](https://docs.ollama.com/api/generate)。LyricsSchema 從 classpath 載入一次，對外提供深拷貝，避免請求修改共用定義。獨立服務隔離截斷政策，省去複製 HTTP 設定。缺漏或未知原因仍須通過內層驗證。禁止自動回退純文字或重試。
