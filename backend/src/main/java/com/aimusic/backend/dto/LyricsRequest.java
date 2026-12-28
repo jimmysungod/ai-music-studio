@@ -12,14 +12,15 @@ public record LyricsRequest(
         String mood,
         String language,
         @JsonDeserialize(using = JsonNumber.class) Double temperature,
-        @JsonDeserialize(using = IntegerTopK.class) Integer topK,
-        @JsonDeserialize(using = JsonNumber.class) Double topP) {
+        @JsonDeserialize(using = JsonInteger.class) Integer topK,
+        @JsonDeserialize(using = JsonNumber.class) Double topP,
+        @JsonDeserialize(using = JsonInteger.class) Integer seed) {
 
-    static final class IntegerTopK extends ValueDeserializer<Integer> {
+    static final class JsonInteger extends ValueDeserializer<Integer> {
         @Override
         public Integer deserialize(JsonParser parser, DeserializationContext context) {
             if (parser.currentToken() != JsonToken.VALUE_NUMBER_INT) {
-                return context.reportInputMismatch(Integer.class, "Top-K 必須是 JSON 整數");
+                return context.reportInputMismatch(Integer.class, "此抽樣參數必須是 JSON 整數");
             }
             return parser.getIntValue();
         }
@@ -47,12 +48,20 @@ public record LyricsRequest(
         this(theme, genre, mood, language, temperature, topK, null);
     }
 
+    public LyricsRequest(String theme, String genre, String mood, String language,
+                         Double temperature, Integer topK, Double topP) {
+        this(theme, genre, mood, language, temperature, topK, topP, null);
+    }
+
     public LyricsRequest {
         theme = requiredText(theme, 200);
         genre = requiredText(genre, 50);
         mood = requiredText(mood, 100);
         language = normalize(language);
         SongLanguage.fromLabel(language);
+        if (seed != null && seed < 0) {
+            throw new IllegalArgumentException("Seed 必須為非負整數");
+        }
         if (temperature != null && (!Double.isFinite(temperature) || temperature < 0 || temperature > 2)) {
             throw new IllegalArgumentException("Temperature 必須介於 0 與 2 之間");
         }

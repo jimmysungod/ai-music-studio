@@ -8,9 +8,10 @@ final class LyricsOptionsMapper {
     }
 
     static OllamaOptions from(LyricsRequest request) {
-        if (request.temperature() == null && request.topK() == null && request.topP() == null) {
+        if (request.temperature() == null && request.topK() == null
+                && request.topP() == null && request.seed() == null) {
             return null;
         }
-        return new OllamaOptions(request.temperature(), request.topK(), request.topP(), null, null, null);
+        return new OllamaOptions(request.temperature(), request.topK(), request.topP(), request.seed(), null, null);
     }
 }

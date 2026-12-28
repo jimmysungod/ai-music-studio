@@ -213,6 +213,49 @@ class LyricsApiTest {
                 () -> new LyricsRequest("雨後", "民謠", "溫暖", "繁體中文", null, null, Double.NaN));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, 42, Integer.MAX_VALUE})
+    void forwardsSeedAloneAndWithSamplingOptions(int seed) {
+        var request = withTemperature(null);
+        request.remove("temperature");
+        request.put("seed", seed);
+        post(request).toBodilessEntity();
+        var mapper = JsonMapper.builder().build();
+        assertEquals(mapper.valueToTree(Map.of("seed", seed)), mapper.readTree(requestBody).get("options"));
+
+        request.put("temperature", 1.0);
+        request.put("topK", 20);
+        request.put("topP", 0.5);
+        post(request).toBodilessEntity();
+        assertEquals(mapper.valueToTree(Map.of("temperature", 1.0, "top_k", 20, "top_p", 0.5, "seed", seed)),
+                mapper.readTree(requestBody).get("options"));
+
+        request.remove("seed");
+        post(request).toBodilessEntity();
+        assertFalse(mapper.readTree(requestBody).get("options").has("seed"));
+    }
+
+    @Test
+    void nullSeedIsOmitted() {
+        var request = withTemperature(null);
+        request.put("seed", null);
+        var mapper = JsonMapper.builder().build();
+        post(request).toBodilessEntity();
+        assertFalse(mapper.readTree(requestBody).has("options"));
+        request.put("temperature", 0.0);
+        post(request).toBodilessEntity();
+        assertEquals(mapper.readTree("{\"temperature\":0.0}"), mapper.readTree(requestBody).get("options"));
+    }
+
+    @Test
+    void rejectsInvalidSeedsBeforeInference() {
+        var request = withTemperature(1.0);
+        for (Object invalid : new Object[]{-1, 2147483648L, 1.0, 3.5, "42", "", true, Map.of()}) {
+            request.put("seed", invalid);
+            assertRejected(request);
+        }
+    }
+
     private Map<String, Object> withTemperature(Object temperature) {
         var request = new HashMap<String, Object>(Map.of(
                 "theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", "繁體中文"));

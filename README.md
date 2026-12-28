@@ -39,10 +39,17 @@ Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，�
 
 ## 測試與建置
 
-POST `/api/lyrics/generate` 可在原四欄之外選填 `temperature`（0 至 2 的 JSON 數字）、`topK`（1 至 100 的 JSON 整數）及 `topP`（大於 0 且不超過 1 的 JSON 數字）。三者可任意組合。省略或 null 沿用模型設定，temperature 的 0 會明確送出。字串、越界值及 topK 的小數格式（包含 5.0）回傳 400。Vue 目前仍用四欄。
+POST `/api/lyrics/generate` 可在原四欄之外任意組合下列選填參數。省略或 null 沿用模型設定。字串、越界值及整數欄位的小數格式（包含 5.0）回傳 400。Vue 目前仍用四欄。
+
+| 參數 | JSON 格式與範圍 |
+|---|---|
+| temperature | 數字，0 至 2 |
+| topK | 整數，1 至 100 |
+| topP | 數字，大於 0 且不超過 1 |
+| seed | 整數，0 至 2147483647。0 會明確送出，省略時不傳種子 |
 
 ~~~json
-{"theme":"雨後的希望","genre":"流行音樂","mood":"溫暖、充滿盼望","language":"繁體中文","temperature":0.7,"topK":20,"topP":0.9}
+{"theme":"雨後的希望","genre":"流行音樂","mood":"溫暖、充滿盼望","language":"繁體中文","temperature":1.0,"topK":20,"topP":0.5,"seed":42}
 ~~~
 
 要重跑[溫度實驗](docs/PROGRESS.md)，請在 backend 的新 PowerShell 終端機使用下列指令。測試直接透過 OllamaClient 進行一次暖機及 15 次本機生成。樣本存放於 target/temperature-study，檔名為溫度與種子。重跑會覆寫同名樣本，clean 會清除樣本。
@@ -71,6 +78,14 @@ try {
     .\mvnw.cmd test "-Dtest=LiveTopPTest"
     if ($LASTEXITCODE -eq 0) { node scripts/analyze-top-p.mjs }
 } finally { Remove-Item Env:RUN_TOP_P_STUDY }
+~~~
+
+在 backend 的新 PowerShell 終端機重跑 Seed 實驗。測試透過本機歌詞 API 送出 15 筆請求，印出各組不同文本數，將歌詞寫入 target/seed-study。重跑會覆寫同名檔案，clean 會清除。實驗條件見[進度](docs/PROGRESS.md)。
+
+~~~powershell
+$env:RUN_SEED_STUDY = 'true'
+try { .\mvnw.cmd test "-Dtest=LiveSeedTest" }
+finally { Remove-Item Env:RUN_SEED_STUDY }
 ~~~
 
 只修改歌詞提示詞時，可先在 backend 執行 `.\mvnw.cmd test "-Dtest=LyricsPromptBuilderTest"`。這組測試直接建立 Builder，檢查三語規則與輸入隔離，不啟動 Spring 或 Ollama。

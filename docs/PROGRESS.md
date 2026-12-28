@@ -1,5 +1,21 @@
 # 開發進度
 
+## 2026-12-28 · M03-12 · Seed
+
+從 9c4e2cf 建立 feature/lyrics-seed。模擬 HTTP 驗證 seed 單獨指定、組合、零值、最大值、連續請求不殘留、null 省略與非法值攔截。mvn clean test 共 62 項，57 通過，5 項實機測試預設略過。另跑 LiveLyricsTest、LiveSeedTest 均通過。npm run build 成功。未重跑前三個抽樣實驗或操作瀏覽器。
+
+LiveSeedTest 經本機歌詞 API 呼叫 qwen3:4b-instruct。繁中「雨後的希望」、流行音樂、溫暖且充滿盼望，固定 topK 20、topP 0.5。未指定 num_predict 或 num_ctx。每組按表列順序送出三次，直接比較完整歌詞字串（含空白）。[重跑方式](../README.md)。
+
+| 檔名前綴 | Seed | Temperature | 不同文本數 |
+|---|---|---|---:|
+| fixed | 42 | 1.0 | 1/3 |
+| different | 42、123、2026 | 1.0 | 3/3 |
+| automatic | 省略 | 1.0 | 3/3 |
+| temperature | 42 | 0.3、1.0、1.3 | 3/3 |
+| zero | 0 | 1.0 | 1/3 |
+
+跨組 seed 42、溫度 1.0 的五筆完全相同。測試只要求模型名稱正確和歌詞非空，重現性為本次觀察。未比較不同版本、硬體或模型。下一項提案為 M03-13 Num Predict。
+
 ## 2026-12-28 · M03-11 · Top-P
 
 從 e0f4f24 建立 feature/lyrics-top-p。新增選填 topP 與 LyricsOptionsMapper，模擬 HTTP 測試確認單獨及組合參數、null、上下界、型別與無效請求攔截。mvn clean test 共 56 項，52 通過，4 項實機測試預設略過。另跑 LiveLyricsTest 和 LiveTopPTest 均通過。npm run build 成功。未重跑溫度與 Top-K 生成或操作瀏覽器。
