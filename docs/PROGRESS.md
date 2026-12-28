@@ -1,5 +1,13 @@
 # 開發進度
 
+## 2026-12-28 · M03-15 · 六項生成參數驗收
+
+從 ec1dd22 建立 feature/lyrics-options-acceptance。只更新測試及文件。LyricsApiTest 新增 73 個測試案例，包含 64 種選填組合、兩組邊界、六欄錯誤型別與一筆破損 JSON。每種組合以四欄請求為基準，比較省略及明確傳 null 的實際 HTTP 內容與回應。模擬上游驗證 options 欄名、數值、零值保留、提示詞與統計欄位。既有單欄測試涵蓋越界值。非法請求回傳 400，未呼叫上游。
+
+程式碼審查保留 LyricsRequest 的型別、範圍與空白檢查。LyricsOptionsMapper 只轉換欄位，OllamaRequest 處理空選項，現階段無須另增依賴。未來若出現跨欄位規則，可評估獨立驗證器。numCtx 與 numPredict 單欄合法不保證提示詞及輸出都能容納。
+
+mvn clean test 共 152 項，145 通過、0 失敗、7 項實機測試依設定略過。另跑 LiveLyricsTest 通過，繁中、英文、日文均回傳 200、預期模型及非空歌詞。npm run build 成功，先前 88 份樣本還原核對完成。未重跑其餘六項實機實驗、瀏覽器互動或歌詞品質評分。第二階段已驗收，下一項提案為 M03-16 Vue 參數元件。
+
 ## 2026-12-28 · M03-14 · Context Window
 
 從 6d56037 建立 feature/lyrics-context-window。mvn clean test 共 79 項，72 通過，7 項實機測試預設略過。另跑 LiveContextTest 通過，耗時 454.2 秒。npm run build 與 analyze-context.mjs 成功。未重跑其餘六項實機測試、長文壓力測試或瀏覽器操作。下一項建議 M03-15 參數整體驗證。

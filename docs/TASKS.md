@@ -6,7 +6,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 
 ## M03
 
-01–06 為基準與提示詞，07–15 為模型參數，16–21 為前端，22–25 為模板，26–32 為評估及驗收。下一項建議為 M03-15。
+01–06 為基準與提示詞，07–15 為模型參數，16–21 為前端，22–25 為模板，26–32 為評估及驗收。下一項建議為 M03-16。
 
 | ID | 優先級 | 狀態 | 工作 | 驗收條件 |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M03-12 | P1 | DONE | Seed | 區分指定 seed 與自動抽樣 |
 | M03-13 | P1 | DONE | Num Predict | 驗證 num_predict 傳送及截斷情境 |
 | M03-14 | P1 | DONE | Context Window | 驗證 num_ctx 並記錄本機記憶體用量 |
-| M03-15 | P0 | PROPOSED | 參數測試 | 覆蓋預設、邊界、越界與 JSON 欄位 |
+| M03-15 | P0 | DONE | 參數測試 | 覆蓋預設、邊界、越界與 JSON 欄位 |
 | M03-16 | P1 | PROPOSED | Vue 參數元件 | 收合進階設定仍可用預設值生成 |
 | M03-17 | P1 | PROPOSED | 抽樣控制 | 送出溫度、Top-K、Top-P 與畫面一致 |
 | M03-18 | P1 | PROPOSED | 資源及種子控制 | 送出 seed、生成上限與上下文設定 |

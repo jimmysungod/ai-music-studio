@@ -10,21 +10,26 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
@@ -63,6 +68,87 @@ class LyricsApiTest {
     @AfterAll
     static void stop() {
         upstream.stop(0);
+    }
+
+    private record Option(String field, String wireName, Number value) {}
+
+    private static final List<Option> OPTIONS = List.of(
+            new Option("temperature", "temperature", 0.0),
+            new Option("topK", "top_k", 100),
+            new Option("topP", "top_p", 0.9),
+            new Option("seed", "seed", 0),
+            new Option("numPredict", "num_predict", 512),
+            new Option("numCtx", "num_ctx", 4096));
+
+    static IntStream optionMasks() {
+        return IntStream.range(0, 1 << OPTIONS.size());
+    }
+
+    @ParameterizedTest(name = "選填組合 {0}")
+    @MethodSource("optionMasks")
+    void verifiesOptionCombinations(int mask) {
+        var mapper = JsonMapper.builder().build();
+        var request = new HashMap<String, Object>(Map.of(
+                "theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", "繁體中文"));
+        var legacy = post(request).body(JsonNode.class);
+        assertEquals(mapper.valueToTree(Map.of("model", "test", "lyrics", "歌詞")), legacy);
+        var expected = mapper.readTree(requestBody).asObject();
+        assertFalse(expected.has("options"));
+        var options = new HashMap<String, Number>();
+        for (int i = 0; i < OPTIONS.size(); i++) {
+            if ((mask & (1 << i)) == 0) continue;
+            var option = OPTIONS.get(i);
+            request.put(option.field(), option.value());
+            options.put(option.wireName(), option.value());
+        }
+        if (!options.isEmpty()) expected.set("options", mapper.valueToTree(options));
+        var result = post(request).body(JsonNode.class);
+        assertEquals(expected, mapper.readTree(requestBody), "省略未設定欄位");
+        assertEquals(legacy.get("model"), result.get("model"));
+        assertEquals(legacy.get("lyrics"), result.get("lyrics"));
+        assertEquals(request.containsKey("numPredict") || request.containsKey("numCtx"),
+                result.has("generation"));
+
+        for (var option : OPTIONS) request.putIfAbsent(option.field(), null);
+        assertEquals(result, post(request).body(JsonNode.class));
+        assertEquals(expected, mapper.readTree(requestBody), "未設定欄位明確傳 null");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0.0,1,0.001,0,1,1024", "2.0,100,1.0,2147483647,1024,16384"})
+    void acceptsCombinedBoundaries(double temperature, int topK, double topP, int seed,
+                                   int numPredict, int numCtx) {
+        var request = withTemperature(temperature);
+        request.putAll(Map.of("topK", topK, "topP", topP, "seed", seed,
+                "numPredict", numPredict, "numCtx", numCtx));
+        post(request).toBodilessEntity();
+        var mapper = JsonMapper.builder().build();
+        assertEquals(mapper.valueToTree(Map.of("temperature", temperature, "top_k", topK,
+                        "top_p", topP, "seed", seed, "num_predict", numPredict, "num_ctx", numCtx)),
+                mapper.readTree(requestBody).get("options"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"temperature", "topK", "topP", "seed", "numPredict", "numCtx"})
+    void rejectsWrongTypesEvenAlongsideValidOptions(String field) {
+        var request = withTemperature(1.0);
+        for (var option : OPTIONS) request.put(option.field(), option.value());
+        for (Object invalid : List.of("1", true, List.of(1), Map.of("value", 1))) {
+            request.put(field, invalid);
+            assertRejected(request);
+        }
+    }
+
+    @Test
+    void rejectsMalformedJsonBeforeInference() {
+        int before = calls.get();
+        var error = assertThrows(RestClientResponseException.class, () ->
+                RestClient.create("http://127.0.0.1:" + port).post().uri("/api/lyrics/generate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"theme\":\"雨後\",\"genre\":\"民謠\",\"mood\":\"溫暖\",\"language\":\"繁體中文\",\"seed\":")
+                        .retrieve().toBodilessEntity());
+        assertEquals(400, error.getStatusCode().value());
+        assertEquals(before, calls.get());
     }
 
     @Test

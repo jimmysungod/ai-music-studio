@@ -39,6 +39,8 @@ Vue 3 歌詞創作工具。前端透過 Vite 將 /api 轉送至 Spring Boot，�
 
 ## 測試與建置
 
+若要單獨驗證六項參數的 64 種有無組合，在 backend 執行 `.\mvnw.cmd test "-Dtest=LyricsApiTest#verifiesOptionCombinations"`。這組測試會啟動本機 Spring Boot 和模擬 Ollama HTTP 服務，無須載入模型。完整 LyricsApiTest 另含型別、範圍、錯誤與恢復測試。
+
 POST `/api/lyrics/generate` 可在原四欄之外任意組合下列選填參數。省略或 null 沿用模型設定。字串、越界值及整數欄位的小數格式（包含 5.0）回傳 400。Vue 目前仍用四欄。
 
 | 參數 | JSON 格式與範圍 |
