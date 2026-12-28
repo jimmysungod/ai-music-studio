@@ -1,5 +1,11 @@
 # 開發進度
 
+## 2026-12-28 · M03-03 · 提示詞組裝
+
+從 ce2f915 建立 refactor/lyrics-prompt-builder。LyricsService 委派 LyricsPromptBuilder.build，沿用原提示詞、DTO 與 API。LyricsServiceTest 在重構前後以相同英文請求比對送至模擬 Client 的完整文字與回傳映射，兩次均通過。
+
+mvn clean test 共 16 項，15 通過，實機生成依設定略過。npm run build 成功。未測瀏覽器或實機生成品質。下一步建議 M03-04 分離 system 與 prompt，屆時需同步調整單一提示詞的測試預期。
+
 ## 2026-12-28 · M03-02 · 請求驗證
 
 從 9ec9d01 建立 feature/lyrics-input-validation。LyricsRequest 集中驗證四欄，Controller 移除重複檢查，Vue 即時提示超長輸入。保留自訂曲風。上限暫按主題、曲風、情緒的描述需求設為 200、50、100 碼點，詳見[架構](ARCHITECTURE.md)。

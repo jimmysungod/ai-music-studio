@@ -11,4 +11,4 @@
 | ADR-005 | 已採用 | RestClient 直接映射 Ollama 請求，方便觀察欄位 | Spring AI 提供抽象，需額外相依及相容性驗證 |
 | ADR-006 | 已核准原則 | AI 創作、Java 驗證、使用者決定。內容檢查仍待開發 | 只用提示詞約束無法攔截違規輸出 |
 | ADR-007 | 已核准範圍 | V1 聚焦歌曲資料、樂譜播放與 MIDI | 人聲與混音會引入額外音訊製作流程 |
-| ADR-008 | 提案 | 獨立 LyricsPromptBuilder 可單獨測試多語規則 | 內嵌文字區塊簡單，但每次改規則都會改到 Service |
+| ADR-008 | 已採用（M03-03） | 無狀態的 LyricsPromptBuilder 集中組裝提示詞，可獨立測試 | 在 Service 內嵌文字區塊較簡單，但每次改規則都會改到 Service |
