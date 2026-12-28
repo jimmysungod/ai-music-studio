@@ -1,6 +1,7 @@
 package com.aimusic.backend.dto;
 
 import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.annotation.JsonDeserialize;
@@ -10,7 +11,18 @@ public record LyricsRequest(
         String genre,
         String mood,
         String language,
-        @JsonDeserialize(using = NumericTemperature.class) Double temperature) {
+        @JsonDeserialize(using = NumericTemperature.class) Double temperature,
+        @JsonDeserialize(using = IntegerTopK.class) Integer topK) {
+
+    static final class IntegerTopK extends ValueDeserializer<Integer> {
+        @Override
+        public Integer deserialize(JsonParser parser, DeserializationContext context) {
+            if (parser.currentToken() != JsonToken.VALUE_NUMBER_INT) {
+                return context.reportInputMismatch(Integer.class, "Top-K 必須是 JSON 整數");
+            }
+            return parser.getIntValue();
+        }
+    }
 
     static final class NumericTemperature extends ValueDeserializer<Double> {
         @Override
@@ -26,6 +38,10 @@ public record LyricsRequest(
         this(theme, genre, mood, language, null);
     }
 
+    public LyricsRequest(String theme, String genre, String mood, String language, Double temperature) {
+        this(theme, genre, mood, language, temperature, null);
+    }
+
     public LyricsRequest {
         theme = requiredText(theme, 200);
         genre = requiredText(genre, 50);
@@ -34,6 +50,9 @@ public record LyricsRequest(
         SongLanguage.fromLabel(language);
         if (temperature != null && (!Double.isFinite(temperature) || temperature < 0 || temperature > 2)) {
             throw new IllegalArgumentException("Temperature 必須介於 0 與 2 之間");
+        }
+        if (topK != null && (topK < 1 || topK > 100)) {
+            throw new IllegalArgumentException("Top-K 必須介於 1 與 100 之間");
         }
     }
 

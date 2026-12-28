@@ -1,5 +1,21 @@
 # 開發進度
 
+## 2026-12-28 · M03-10 · Top-K
+
+從 480ec3e 建立 feature/lyrics-top-k。歌詞 API 可單獨傳 topK 或合併 temperature。模擬 HTTP 測試驗證整數映射、null、邊界、錯誤型別及越界拒絕。mvn clean test 共 47 項，44 通過、3 項實機測試預設略過。另跑 LiveLyricsTest 和 LiveTopKTest 均通過。未重跑溫度實驗或瀏覽器互動。npm run build 成功。
+
+LiveTopKTest 暖機後透過 Client 固定 qwen3:4b-instruct、繁中「雨後的希望」、流行音樂、溫暖且充滿盼望。每組使用 seed 42、123、2026，temperature=1.0、top_p=1.0、num_predict=512、num_ctx=4096。重跑方式見 [README](../README.md)。
+
+| K | 不同文本 | 五段順序及各四行符合 | 8–12 漢字行數 | 額外重複行 | 不同詞數 / 總詞數 |
+|---|---:|---:|---:|---:|---:|
+| 1 | 1/3 | 3/3 | 3/60 | 0 | 62/207 |
+| 5 | 3/3 | 3/3 | 24/60 | 0 | 157/233 |
+| 20 | 3/3 | 3/3 | 31/60 | 0 | 168/239 |
+| 40 | 3/3 | 1/3 | 13/68 | 6 | 169/260 |
+| 100 | 3/3 | 1/3 | 18/72 | 11 | 166/284 |
+
+句長計入全部歌詞行。重複與分詞排除完全相同的第二次副歌，逐首計算額外重複行，合併每組三首以 Intl.Segmenter 分詞。K=40、100 各兩首多出副歌。詞數比例受長度及斷詞影響，單一主題不足以選定預設值。下一項提案為 M03-11 Top-P。
+
 ## 2026-12-28 · M03-09 · Temperature
 
 從 d5cea60 建立 feature/lyrics-temperature。歌詞 API 選填 temperature，範圍見[使用說明](../README.md)。模擬 HTTP 驗證省略、null、0、2、中間值與無效輸入，無效值在呼叫模型前被拒絕。mvn clean test 共 39 項，37 通過，兩項實機測試另行執行均通過。npm run build 成功。未測瀏覽器。

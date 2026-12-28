@@ -136,6 +136,43 @@ class LyricsApiTest {
         return post(Map.of("theme", theme, "genre", genre, "mood", mood, "language", "繁體中文"));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 5, 20, 40, 100})
+    void forwardsTopKAsInteger(int topK) {
+        var request = withTemperature(null);
+        request.remove("temperature");
+        request.put("topK", topK);
+        post(request).toBodilessEntity();
+        var mapper = JsonMapper.builder().build();
+        assertEquals(mapper.valueToTree(Map.of("top_k", topK)), mapper.readTree(requestBody).get("options"));
+
+        request.put("temperature", 0.0);
+        post(request).toBodilessEntity();
+        assertEquals(mapper.valueToTree(Map.of("top_k", topK, "temperature", 0.0)),
+                mapper.readTree(requestBody).get("options"));
+    }
+
+    @Test
+    void nullTopKPreservesTemperatureAndLegacyBehavior() {
+        var request = withTemperature(null);
+        request.put("topK", null);
+        post(request).toBodilessEntity();
+        var mapper = JsonMapper.builder().build();
+        assertFalse(mapper.readTree(requestBody).has("options"));
+        request.put("temperature", 0.7);
+        post(request).toBodilessEntity();
+        assertEquals(mapper.readTree("{\"temperature\":0.7}"), mapper.readTree(requestBody).get("options"));
+    }
+
+    @Test
+    void rejectsInvalidTopKBeforeInference() {
+        var request = withTemperature(0.7);
+        for (Object invalid : new Object[]{-1, 0, 101, Long.MAX_VALUE, 5.5, 5.0, "5", true, Map.of()}) {
+            request.put("topK", invalid);
+            assertRejected(request);
+        }
+    }
+
     private Map<String, Object> withTemperature(Object temperature) {
         var request = new HashMap<String, Object>(Map.of(
                 "theme", "雨後", "genre", "民謠", "mood", "溫暖", "language", "繁體中文"));

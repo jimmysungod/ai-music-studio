@@ -6,7 +6,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 
 ## M03
 
-01–06 為基準與提示詞，07–15 為模型參數，16–21 為前端，22–25 為模板，26–32 為評估及驗收。下一項建議為 M03-10。
+01–06 為基準與提示詞，07–15 為模型參數，16–21 為前端，22–25 為模板，26–32 為評估及驗收。下一項建議為 M03-11。
 
 | ID | 優先級 | 狀態 | 工作 | 驗收條件 |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M03-07 | P0 | DONE | OllamaOptions | 定義六個選填欄位及型別 |
 | M03-08 | P0 | DONE | 擴充 OllamaRequest | 驗證 system、options 序列化，保留舊請求相容性 |
 | M03-09 | P0 | DONE | Temperature | 驗證 temperature 指定值及省略行為 |
-| M03-10 | P1 | PROPOSED | Top-K | 驗證 top_k 整數映射 |
+| M03-10 | P1 | DONE | Top-K | 驗證 top_k 整數映射 |
 | M03-11 | P1 | PROPOSED | Top-P | 驗證 top_p 小數映射 |
 | M03-12 | P1 | PROPOSED | Seed | 區分指定 seed 與自動抽樣 |
 | M03-13 | P1 | PROPOSED | Num Predict | 驗證 num_predict 傳送及截斷情境 |

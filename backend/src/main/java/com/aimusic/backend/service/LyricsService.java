@@ -23,9 +23,10 @@ public class LyricsService {
     public LyricsResponse generate(LyricsRequest request) {
 
         var prompt = promptBuilder.build(request);
-        OllamaResponse response = request.temperature() == null
+        OllamaResponse response = request.temperature() == null && request.topK() == null
                 ? ollamaClient.generate(prompt)
-                : ollamaClient.generate(prompt, new OllamaOptions(request.temperature(), null, null, null, null, null));
+                : ollamaClient.generate(prompt, new OllamaOptions(
+                        request.temperature(), request.topK(), null, null, null, null));
 
         return new LyricsResponse(
                 response.model(),
