@@ -81,4 +81,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M06-05 · DONE · 和弦 REST API，驗證輸入、映射錯誤及測試 HTTP 契約。
 - M06-06 · DONE · [本機 Ollama 實測](M06_LIVE_CHORDS.md) 經 M06-07 改善後兩輪複驗通過。
 - M06-07 · DONE · 分別改善音名 Schema 相容性與小節時值提示，保留驗證規則並重跑實機案例。
-- M06-08 · PROPOSED · Vue 和弦創作介面，串接生成 API、逐小節顯示結果與調外警告，失敗時保留原稿。
+- M06-08 · DONE · Vue 和弦創作介面，串接生成 API、逐小節顯示結果與調外警告，失敗時保留原稿。
+- M06-09 · PROPOSED · 從瀏覽器經 Vite、Spring Boot 到本機 Ollama 進行端到端驗收，核對顯示與回應、失敗恢復及歌詞原稿保留。

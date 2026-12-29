@@ -130,3 +130,9 @@ ChordGenerationService.generate 接收已驗證的 ChordRequest，每次呼叫�
 ```json
 {"code":"MEASURE_UNDERFULL","path":"/measures/1/chords","expected":4,"actual":3}
 ```
+
+## 9. M06-08 瀏覽器呈現
+
+預設 C 大調、4/4、4 小節。提供 21 種主音拼寫、大調與自然小調、2/4、3/4、4/4、5/4、6/8、7/8、9/8、12/8 及 1 至 8 小節。時值直接顯示 units / 拍號分母，例如 6/8 的三個單位為 3/8 全音符。以 Am/C 表示 A 小三和弦第一轉位。警告位置按零起算的 JSON Pointer 對應和弦，畫面小節編號從 1 起算。
+
+在 frontend 依序執行 `node --test`、`npm run build` 和 `node scripts/check-lyrics-recovery.mjs`。最後一項使用 Edge 和模擬 fetch 測試兩個工作區，不需啟動模型。

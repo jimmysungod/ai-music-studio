@@ -1,5 +1,7 @@
 # AI Music Studio
 
+首頁預設開啟歌詞創作。切換到「和弦創作」，選擇主音、調式、拍號和 1 至 8 小節，按「生成和弦」。每個小節會顯示和弦符號、轉位與時值，調外音以文字標記。切換工作區會保留本頁草稿，重新整理後會清除。「系統資訊」可查看原有狀態與專案資料。
+
 M06 的 `POST /api/chords/generate` 接受 JSON 調性、拍號與小節數。請參閱[請求範例及錯誤契約](docs/M06_CHORD_CONTRACT.md)。[本機 Qwen3 兩輪複驗](docs/M06_LIVE_CHORDS.md)通過，部分結果含調外和弦警告。
 
 M05 已通過[音高、時值、音樂事件、拍號、單聲部小節、調性、三和弦與速度模型驗收](docs/M05_MUSIC_DOMAIN.md)。在 backend 執行 `mvn "-Dtest=PitchTest,PitchClassTest,NoteDurationTest,MusicalEventTest,TimeSignatureTest,MeasureTest,MusicalKeyTest,ChordTest,TempoTest,MusicDomainAcceptanceTest" test` 可驗證音樂領域模型。

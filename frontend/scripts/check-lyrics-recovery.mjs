@@ -9,7 +9,7 @@ import { promisify } from 'node:util'
 function installChecks() {
   const requests = []
   window.fetch = (url, options) => {
-    if (!['/api/lyrics/generate', '/api/lyrics/generate/structured'].includes(url)) {
+    if (!['/api/lyrics/generate', '/api/lyrics/generate/structured', '/api/chords/generate'].includes(url)) {
       return Promise.resolve(Response.json({}))
     }
     // Keep aborted requests pending so the test can deliver late responses.
@@ -34,6 +34,85 @@ function installChecks() {
       await tick()
       check(requests.length === 1 && cancel(), 'generation did not start')
       return requests.shift()
+    }
+
+    async function checkChords() {
+      const switchTo = async id => {
+        find('nav [aria-controls="' + id + '"]').click()
+        await tick()
+      }
+      const choose = (selector, value) => {
+        find(selector).value = value
+        find(selector).dispatchEvent(new Event('change'))
+      }
+      const startChord = async () => {
+        find('#chords button[type=submit]').click()
+        await tick()
+        check(requests.length === 1 && find('#chords fieldset').disabled, 'chord loading')
+        return requests.shift()
+      }
+      const valid = () => Response.json({
+        model: 'mock', schemaVersion: '1.0.0',
+        progression: { measures: [{ chords: [
+          { root: 'A', quality: 'MINOR', bass: 'C', units: 3 },
+          { root: 'D', quality: 'MAJOR', bass: 'A', units: 3 }
+        ] }] },
+        warnings: [{ code: 'OUT_OF_KEY', path: '/measures/0/chords/1' }]
+      })
+      const before = find('.lyrics-card').textContent
+      await switchTo('chords')
+      choose('#tonic', 'A')
+      choose('#mode', 'NATURAL_MINOR')
+      choose('#meter', '6/8')
+      choose('#measure-count', '1')
+      const first = await startChord()
+      check(first.url === '/api/chords/generate' && first.body.key.tonic === 'A' &&
+        first.body.key.mode === 'NATURAL_MINOR' && first.body.meter.numerator === 6 &&
+        first.body.meter.denominator === 8 && first.body.measureCount === 1, 'chord request')
+      first.resolve(valid())
+      await tick()
+      const draft = () => find('#chords article').textContent
+      const original = draft()
+      check(original.includes('Am/C') && original.includes('第一轉位') && original.includes('第二轉位') &&
+        original.includes('3/8') && find('#chords mark').parentElement.textContent.includes('D/A'), 'chord layout')
+      await switchTo('lyrics')
+      check(find('.lyrics-card').textContent === before, 'lyrics lost after page switch')
+      await switchTo('chords')
+      choose('#meter', '4/4')
+      const failed = await startChord()
+      failed.resolve(Response.json({ code: 'TRUNCATED' }, { status: 502 }))
+      await tick()
+      check(draft() === original && find('#chords [role=alert]').textContent.includes('截斷'), 'draft loss')
+      choose('#meter', '6/8')
+      const old = await startChord()
+      find('#chords button[type=button]').click()
+      await tick()
+      check(old.signal.aborted && draft() === original, 'chord cancel')
+      const schedule = window.setTimeout
+      window.setTimeout = (fn, ms, ...args) => schedule(fn, ms === 200000 ? 50 : ms, ...args)
+      const timed = await startChord()
+      window.setTimeout = schedule
+      await new Promise(resolve => schedule(resolve, 80))
+      check(timed.signal.aborted && find('#chords [role=alert]') && draft() === original, 'chord timeout')
+      const retry = await startChord()
+      old.reject(new Error('stale'))
+      timed.resolve(Response.json({}))
+      await tick()
+      check(find('#chords fieldset').disabled && !find('#chords [role=alert]'), 'late chord response')
+      retry.resolve(valid())
+      await tick()
+      check(!find('#chords fieldset').disabled && draft() === original && !find('#chords [role=alert]'), 'chord retry')
+      const long = await startChord()
+      const entry = { root: 'F#', quality: 'MINOR', bass: 'C#', units: 3 }
+      long.resolve(Response.json({
+        model: 'mock', schemaVersion: '1.0.0', warnings: [],
+        progression: { measures: [{ chords: [entry, entry] }] }
+      }))
+      await tick()
+      check(draft().includes('F#m/C#') && !find('#chords mark'), 'replace warning on success')
+      check(document.documentElement.scrollWidth <= window.innerWidth &&
+        [...document.querySelectorAll('#chords .entry, #chords li, #chords fieldset')].every(
+          el => el.scrollWidth <= el.clientWidth + 1), 'chord layout overflow at ' + window.innerWidth)
     }
 
     async function checkOptions() {
@@ -217,6 +296,7 @@ function installChecks() {
       await tick()
       check(!alert() && !cancel() && lyrics() === 'recovered', 'recovery')
       await checkStructured()
+      await checkChords()
       document.title = 'PASS'
     } catch (error) {
       document.title = 'FAIL ' + error.message
@@ -239,13 +319,16 @@ const profile = mkdtempSync(join(temp, 'lyrics-recovery-'))
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
-  const { stdout } = await promisify(execFile)(edge, [
-    '--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + profile,
-    '--virtual-time-budget=12000', '--dump-dom', 'http://127.0.0.1:' + server.address().port
-  ], { timeout: 20000, windowsHide: true })
-  const title = stdout.match(/<title>(.*?)<\/title>/)?.[1]
-  if (title !== 'PASS') throw new Error(title || 'Browser test did not finish')
-  console.log('PASS 64 option combinations, presets, three languages and cross-format recovery')
+  for (const width of [390, 1280]) {
+    const { stdout } = await promisify(execFile)(edge, [
+      '--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + profile,
+      '--window-size=' + width + ',900', '--virtual-time-budget=12000',
+      '--dump-dom', 'http://127.0.0.1:' + server.address().port
+    ], { timeout: 20000, windowsHide: true })
+    const title = stdout.match(/<title>(.*?)<\/title>/)?.[1]
+    if (title !== 'PASS') throw new Error(title || 'Browser test did not finish')
+    console.log('PASS', width, 'lyrics options, languages, cross-format recovery, chord layout, navigation and recovery')
+  }
 } finally {
   server.close()
   if (dirname(profile) === temp && realpathSync(profile) === profile) {

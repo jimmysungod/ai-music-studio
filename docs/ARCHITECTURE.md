@@ -2,6 +2,8 @@
 
 ## M06 和弦生成服務
 
+App.vue 使用 v-show 切換歌詞、和弦與系統資訊，元件持續掛載。ChordGenerator.vue 保存輸入、進行中的工作與上次驗證成功的結果。chordApi.js 經 Vite 代理呼叫 POST /api/chords/generate，核對回應結構與小節容量，依低音相對根音的半音距顯示轉位。調外標記取自 Java 回傳的 warnings。畫面保留送出當時的設定，只接受目前工作的結果。
+
 ChordUnitPatterns 依拍號分子產生合法時值組合，同一份清單供提示與 ChordSchema.forGeneration 使用。生成格式在獨立副本固定小節數及每個和弦的 units。回應解析仍使用通用 v1 契約和獨立語意檢查。
 
 ChordController 接收 POST /api/chords/generate，將原始 JSON 交由 ChordProgressionParser.parseRequest 驗證，依錯誤來源選擇 HTTP 狀態碼與 ChordApiError。
