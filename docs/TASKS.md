@@ -82,4 +82,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M06-06 · DONE · [本機 Ollama 實測](M06_LIVE_CHORDS.md) 經 M06-07 改善後兩輪複驗通過。
 - M06-07 · DONE · 分別改善音名 Schema 相容性與小節時值提示，保留驗證規則並重跑實機案例。
 - M06-08 · DONE · Vue 和弦創作介面，串接生成 API、逐小節顯示結果與調外警告，失敗時保留原稿。
-- M06-09 · PROPOSED · 從瀏覽器經 Vite、Spring Boot 到本機 Ollama 進行端到端驗收，核對顯示與回應、失敗恢復及歌詞原稿保留。
+- M06-09 · DONE · 從瀏覽器經 Vite、Spring Boot 到本機 Ollama 進行端到端驗收，核對顯示與回應、失敗恢復及歌詞原稿保留。
+- M06-10 · PROPOSED · 以固定案例比較調內和弦提示、調外警告與轉位多樣性，保留現有 Java 驗證和使用者選擇。

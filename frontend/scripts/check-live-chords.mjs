@@ -1,0 +1,202 @@
+// Run from frontend with the local backend on :8080. Uses real model requests.
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { createServer } from 'vite'
+
+// Executed only in this test's isolated browser page.
+async function checkPage(reportUrl) {
+  const find = selector => document.querySelector(selector)
+  const check = (ok, message) => { if (!ok) throw new Error(message) }
+  const wait = async condition => {
+    const start = performance.now()
+    while (!condition()) {
+      check(performance.now() - start < 205000, 'UI timeout')
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+  }
+  const choose = (selector, value) => {
+    const field = find(selector)
+    field.value = value
+    field.dispatchEvent(new Event('change'))
+  }
+  const send = window.fetch.bind(window)
+  const report = message => send(reportUrl, { method: 'POST', body: message })
+  let reply
+  let injectFailure = false
+  window.fetch = async (url, options) => {
+    if (!['/api/lyrics/generate', '/api/chords/generate'].includes(url)) return send(url, options)
+    const request = JSON.parse(options.body)
+    if (injectFailure && url === '/api/chords/generate') {
+      request.measureCount = 9
+      options = { ...options, body: JSON.stringify(request) }
+    }
+    const start = performance.now()
+    const response = await send(url, options)
+    reply = { request, status: response.status, data: await response.clone().json(),
+      ms: Math.round(performance.now() - start) }
+    return response
+  }
+  async function submit(panel) {
+    reply = null
+    const button = find(panel + ' button[type=submit]')
+    check(button && !button.disabled, 'submit unavailable ' + panel)
+    button.click()
+    await wait(() => reply && !button.disabled)
+    return reply
+  }
+  const navigate = async id => {
+    find('nav [aria-controls="' + id + '"]').click()
+    await wait(() => find('#' + id).getClientRects().length)
+  }
+  function pitch(name) {
+    return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[name[0]] +
+      (name.endsWith('#') ? 1 : name.endsWith('b') ? -1 : 0)
+  }
+  let observedInversions = 0
+  async function generate(tonic, mode, meter, count) {
+    choose('#tonic', tonic)
+    choose('#mode', mode)
+    choose('#meter', meter)
+    choose('#measure-count', count)
+    await Promise.resolve()
+    const { request, status, data, ms } = await submit('#chords')
+    const label = [tonic, mode, meter, count].join(' ')
+    check(status === 200, label + ' HTTP ' + status + ' ' + data.code)
+    check(!find('#chords [role=alert]'), 'unexpected alert')
+    const [n, d] = meter.split('/').map(Number)
+    check(request.key.tonic === tonic && request.key.mode === mode && request.measureCount === count &&
+      request.meter.numerator === n && request.meter.denominator === d, 'request mismatch')
+    const bars = document.querySelectorAll('#chords .bars li')
+    const summary = find('#chords .summary').textContent
+    check(summary.includes(tonic) && summary.includes(meter) &&
+      summary.includes(mode === 'MAJOR' ? '大調' : '自然小調'), 'incorrect summary')
+    check(data.model === 'qwen3:4b-instruct' && find('#chords small').textContent.includes(data.model) &&
+      data.schemaVersion === '1.0.0' && bars.length === count && data.progression.measures.length === count,
+      'model, version or measure mismatch')
+    const warnings = new Set(data.warnings.map(w => w.path))
+    let inversions = 0
+    let total = 0
+    data.progression.measures.forEach(({ chords }, i) => {
+      const cells = bars[i].querySelectorAll('.entry')
+      check(cells.length === chords.length && chords.reduce((sum, c) => sum + c.units, 0) === n, 'bar ' + i)
+      chords.forEach(({ root, quality, bass, units }, j) => {
+        total++
+        const minor = quality === 'MINOR'
+        const offset = (pitch(bass) - pitch(root) + 24) % 12
+        const position = { 0: '原位', [minor ? 3 : 4]: '第一轉位', 7: '第二轉位' }[offset]
+        const symbol = root + (minor ? 'm' : '') + (root === bass ? '' : '/' + bass)
+        const cell = cells[j]
+        if (offset) inversions++
+        check(position && cell.querySelector('strong').textContent === symbol &&
+          cell.textContent.includes(position) && cell.textContent.includes('時值 ' + units + '/' + d),
+          'wrong chord at ' + i + '/' + j)
+        check(!!cell.querySelector('mark') === warnings.delete('/measures/' + i + '/chords/' + j),
+          'warning location ' + i + '/' + j)
+      })
+    })
+    check(!warnings.size && document.querySelectorAll('#chords mark').length === data.warnings.length,
+      'warning count')
+    observedInversions += inversions
+    await report(label + ' 200 ms=' + ms + ' chords=' + total + ' inversions=' + inversions +
+      ' warnings=' + data.warnings.length)
+  }
+
+  try {
+    await wait(() => find('#theme'))
+    const theme = '清晨的港口與第一班渡輪'
+    find('#theme').value = theme
+    find('#theme').dispatchEvent(new Event('input'))
+    await Promise.resolve()
+    const song = await submit('#lyrics')
+    check(song.status === 200 && song.data.model === 'qwen3:4b-instruct', 'lyrics HTTP ' + song.status)
+    const lyrics = find('.lyrics').textContent.trim()
+    check(lyrics && lyrics === song.data.lyrics.trim(), 'lyrics mismatch')
+    await report('lyrics 200 ms=' + song.ms)
+    await navigate('chords')
+    await generate('C', 'MAJOR', '4/4', 1)
+    await generate('A', 'NATURAL_MINOR', '3/4', 2)
+    await generate('Db', 'MAJOR', '6/8', 4)
+    await generate('F#', 'NATURAL_MINOR', '4/4', 8)
+    // The model may prefer root position. Bound additional coverage probes.
+    for (const probe of [['G', 'MAJOR', '3/4', 4], ['Bb', 'MAJOR', '4/4', 4], ['D', 'NATURAL_MINOR', '6/8', 4]]) {
+      if (observedInversions) break
+      await generate(...probe)
+    }
+    const draft = find('#chords article').textContent
+    injectFailure = true
+    const failure = await submit('#chords')
+    injectFailure = false
+    check(failure.status === 400 && failure.data.path === '/measureCount' &&
+      find('#chords [role=alert]') && find('#chords article').textContent === draft, '400 draft preservation')
+    await report('400 invalid measureCount, draft preserved')
+    await generate('C', 'MAJOR', '4/4', 1)
+    await navigate('lyrics')
+    check(find('#theme').value === theme && find('.lyrics').textContent.trim() === lyrics, 'lost lyrics')
+    await navigate('chords')
+    check(find('#chords .bars').children.length === 1, 'lost recovered draft')
+    if (!observedInversions) await report('Coverage: root position only, use the fixture suite for inversions')
+    await report('PASS')
+  } catch (err) {
+    await report('FAIL ' + err.message)
+  } finally {
+    window.fetch = send
+  }
+}
+
+const token = crypto.randomUUID()
+const reportUrl = '/__check/' + token
+const result = Promise.withResolvers()
+const vite = await createServer({
+  server: { host: '127.0.0.1', strictPort: true, open: false, hmr: false },
+  plugins: [{
+    name: 'live-chord-check',
+    transformIndexHtml(html, ctx) {
+      if (ctx.originalUrl !== '/?check=' + token) return html
+      return [{ tag: 'script', injectTo: 'body', children:
+        'window.addEventListener("load", () => (' + checkPage + ')(' + JSON.stringify(reportUrl) + '))' }]
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url !== reportUrl || req.method !== 'POST') return next()
+        let line = ''
+        req.setEncoding('utf8')
+        req.on('data', chunk => { line = (line + chunk).slice(0, 256) })
+        req.on('end', () => {
+          res.end()
+          console.log(line)
+          if (line === 'PASS') result.resolve()
+          if (line.startsWith('FAIL ')) result.reject(new Error(line))
+        })
+      })
+    }
+  }]
+})
+const temp = realpathSync(tmpdir())
+const profile = mkdtempSync(join(temp, 'studio-e2e-'))
+let browser
+let timer
+try {
+  await vite.listen()
+  const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+  browser = spawn(edge, ['--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + profile,
+    'http://127.0.0.1:' + vite.httpServer.address().port + '/?check=' + token],
+  { windowsHide: true, stdio: 'ignore' })
+  browser.on('error', result.reject)
+  browser.on('exit', () => result.reject(new Error('Edge exited before completion')))
+  timer = setTimeout(() => result.reject(new Error('Live check timed out')), 600000)
+  await result.promise
+} finally {
+  clearTimeout(timer)
+  if (browser?.pid && browser.exitCode === null && browser.signalCode === null) {
+    const closed = once(browser, 'close')
+    browser.kill()
+    await closed
+  }
+  await vite.close()
+  if (dirname(profile) === temp && realpathSync(profile) === profile) {
+    rmSync(profile, { recursive: true, maxRetries: 8, retryDelay: 250 })
+  }
+}

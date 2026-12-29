@@ -1,5 +1,7 @@
 # AI Music Studio
 
+和弦功能已完成[兩輪瀏覽器端到端驗收](docs/M06_BROWSER_ACCEPTANCE.md)。本機後端與 Ollama 啟動後，可在 frontend 執行 `node scripts/check-live-chords.mjs` 重新驗收。腳本自行啟動 Vite，需保留 5173 埠。
+
 首頁預設開啟歌詞創作。切換到「和弦創作」，選擇主音、調式、拍號和 1 至 8 小節，按「生成和弦」。每個小節會顯示和弦符號、轉位與時值，調外音以文字標記。切換工作區會保留本頁草稿，重新整理後會清除。「系統資訊」可查看原有狀態與專案資料。
 
 M06 的 `POST /api/chords/generate` 接受 JSON 調性、拍號與小節數。請參閱[請求範例及錯誤契約](docs/M06_CHORD_CONTRACT.md)。[本機 Qwen3 兩輪複驗](docs/M06_LIVE_CHORDS.md)通過，部分結果含調外和弦警告。
