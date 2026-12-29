@@ -1,8 +1,8 @@
 # 系統架構
 
-## M06 和弦進行（設計中）
+## M06 和弦進行（離線驗證）
 
-[資料契約](M06_CHORD_CONTRACT.md) 將和聲與旋律分開儲存，按小節對齊。Java 保存請求條件、驗證結構及和弦關係，另回傳可供使用者判斷的調外音警告。目前只有設計文件與範例，未新增執行路徑。
+[資料契約](M06_CHORD_CONTRACT.md) 將和聲與旋律分開，按小節對齊。ChordProgressionParser 以 Jackson 嚴格解析，再用 NetworkNT 載入 classpath 下兩份 v1 Schema。請求轉成調性、拍號與小節數，回應轉成不可變的和弦清單。ChordProgressionValidator 檢查小節數、轉位、容量與調內音，失敗回報首個 ChordDiagnostic，成功回傳進行與警告。尚無和弦 API 或 Ollama 呼叫。
 
 ## M05 音樂領域
 

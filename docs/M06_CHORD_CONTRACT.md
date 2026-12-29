@@ -1,6 +1,6 @@
-# M06-01 · 和弦進行資料契約草案 v1
+# M06 · 和弦進行資料契約 v1
 
-本文件和 [JSON Schema](chord-progression-v1.schema.json) 供後續實作與測試。尚未註冊 API 或接入 Ollama。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
+M06-02 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/schema/chord-request-v1.schema.json) 與[和弦進行 Schema](../backend/src/main/resources/schema/chord-progression-v1.schema.json)。尚未註冊 API 或接入 Ollama。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
 
 ## 1. 請求與責任
 
@@ -89,4 +89,6 @@ static boolean needsWarning(MusicalKey key, PitchClass root, ChordQuality qualit
 
 ## 5. 交接
 
-下一步建議先以固定 JSON 驗證 DTO、嚴格解析、診斷位置及上述案例，再評估 Ollama format 相容性和輸出長度。正式接線時應維護單一 Schema 來源，避免文件與執行版本分歧。
+ChordProgressionParser.parseRequest 將外部音名轉成 MusicalKey，回傳供內部使用的 ChordRequest。parse 接收模型內層 JSON 和已驗證請求，成功回傳 ValidatedProgression，失敗拋出 InvalidChordException。diagnostic() 提供首個問題，INVALID_JSON 的根路徑為空字串，INVALID_SCHEMA 使用驗證器回報的實例位置，INVALID_METER 指向分母。缺欄位可定位到父物件。整數欄位另拒絕 2.0 等浮點表示，避免隱式轉型。
+
+於 backend 執行 `mvn "-Dtest=ChordProgressionContractTest" test` 可重跑文件範例。下一步建議設計 Prompt Builder 與 Ollama format 契約測試，實機相容性仍待驗證。

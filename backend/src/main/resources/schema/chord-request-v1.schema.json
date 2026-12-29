@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["key", "meter", "measureCount"],
+  "properties": {
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tonic", "mode"],
+      "properties": {
+        "tonic": { "type": "string", "pattern": "^[A-G][#b]?(?![\\s\\S])", "maxLength": 2 },
+        "mode": { "type": "string", "enum": ["MAJOR", "NATURAL_MINOR"] }
+      }
+    },
+    "meter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+        "denominator": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
+      }
+    },
+    "measureCount": { "type": "integer", "minimum": 1, "maximum": 8 }
+  }
+}

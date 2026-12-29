@@ -22,9 +22,9 @@
               "additionalProperties": false,
               "required": ["root", "quality", "bass", "units"],
               "properties": {
-                "root": { "type": "string", "pattern": "^[A-G][#b]?$", "maxLength": 2 },
+                "root": { "type": "string", "pattern": "^[A-G][#b]?(?![\\s\\S])", "maxLength": 2 },
                 "quality": { "type": "string", "enum": ["MAJOR", "MINOR"] },
-                "bass": { "type": "string", "pattern": "^[A-G][#b]?$", "maxLength": 2 },
+                "bass": { "type": "string", "pattern": "^[A-G][#b]?(?![\\s\\S])", "maxLength": 2 },
                 "units": { "type": "integer", "minimum": 1, "maximum": 2147483647 }
               }
             }
