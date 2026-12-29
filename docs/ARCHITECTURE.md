@@ -1,5 +1,9 @@
 # 系統架構
 
+## M08 音樂驗證引擎（設計中）
+
+[契約草案](M08_VALIDATION_CONTRACT.md)規劃讓 M06 與 M07 透過相容映射共用診斷、位置與容量規則。保留 M05 分數時值及草稿報告。HTTP 分類仍由 Controller 和 Service 處理。拼寫建議暫限內部，既有 API 與前端格式不變。
+
 ## M07 單聲部旋律驗證
 
 ChordGenerator 持有最近成功的和弦稿。chordApi.readProgression 分開保存顯示資料及 request、progression 副本。MelodyGenerator 使用 useMelody 管理音域與請求，melodyApi 將快照送到 POST /api/melodies/generate，檢查回應版本、事件、時值、音域與警告位置後才更新畫面。和弦及旋律的等待時限均為 200 秒。取消等待不保證終止後端推論。

@@ -1,5 +1,7 @@
 # AI Music Studio
 
+[M08 音樂驗證契約草案](docs/M08_VALIDATION_CONTRACT.md)整理現有規則、診斷位置、相容性要求與後續測試計畫。共用引擎尚未實作。
+
 [旋律調性比較](docs/M07_MELODY_KEY_STUDY.md)記錄五個大調的 25 次本機推論、警告率與重跑方式。
 
 [同音異名提示對照](docs/M07_TONE_ALIASES.md)記錄 50 次 A/B 推論。正式提示維持 1.2.0。
