@@ -70,4 +70,8 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M05-08 | P1 | DONE | Mode 與 MusicalKey 調性模型 | 使用 PitchClass 表示主音，定義大調及自然小調音程，測試調內半音位置與跨八度循環 |
 | M05-09 | P1 | DONE | ChordQuality 與 Chord 三和弦模型 | 定義大、小三和弦，保留根音與低音，驗證組成音、轉位與跨八度循環 |
 | M05-10 | P1 | DONE | Tempo 速度模型 | 以正整數 QPM 表示速度，驗證音符、休止符及小節的時間換算與精度 |
-| M05-11 | P1 | PROPOSED | M05 最終驗收 | 跨模型測試、文件核對及 M06 前置條件檢查 |
+| M05-11 | P1 | DONE | M05 最終驗收 | 跨模型測試、文件核對及 M06 前置條件檢查 |
+
+## M06 · AI 和弦產生器
+
+- M06-01 · PROPOSED · 設計和弦進行資料契約，釐清時間位置、支援的和弦、JSON Schema 與 Java 驗證範例。

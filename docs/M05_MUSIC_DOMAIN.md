@@ -202,11 +202,11 @@ D 在 C 大調內，卻不屬於 C 大三和弦。現階段 C/D 不屬於允許�
 
 120 QPM 下，6/8 即使分為兩組附點四分音符，`capacitySeconds` 仍為 6 × 0.25 = 1.5 秒。`elapsedSeconds` 取小節驗證結果的實際總時值，空白為零，未滿不補拍，超量不截斷。分數加總後才用 DECIMAL128 做一次除法。
 
-## 二、Java 模型與候選設計
+## 二、Java 模型與後續設計
 
-建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
+下表整理 com.aimusic.backend.music 套件已實作的型別。核心不依賴 Spring、Ollama、Jackson 或前端。對外 JSON 格式待設計。
 
-| 候選型別 | 表示與責任 |
+| 領域型別 | 表示與責任 |
 |---|---|
 | NoteName、Accidental | enum 表示固定集合。音名保存自然半音偏移，升降初版涵蓋 FLAT、NATURAL、SHARP |
 | Pitch(NoteName name, Accidental accidental, int octave) | record 保存拼寫與八度。先用 int，若八度日後需要獨立運算再引入 Octave |
@@ -259,6 +259,16 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 - 若結果非整數，例如 1/28 全音符在 PPQ 480 下，先調整解析度或回報無法精確表示，避免逐音捨入累積誤差。
 - MIDI 編號無法還原同音異名。匯出驗收比較音高編號、事件起訖、速度與小節邊界。拼寫與歌詞關係以領域資料為準。
 
-## 六、後續順序
+## 六、M05-11 驗收與 M06 前置條件
 
-速度模型已完成，建議接續 M05 最終驗收。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+[MusicDomainAcceptanceTest](../backend/src/test/java/com/aimusic/backend/music/MusicDomainAcceptanceTest.java) 的三項案例均通過。
+
+| 案例 | 驗收結果 |
+|---|---|
+| 案例 A 配 C/E | C、D、E 均在 C 大調內。D 可作旋律音，作為 C 大三和弦轉位低音則被拒絕。120 QPM 下完整小節為 2 秒。 |
+| A 自然小調的 Am/C | C3 與 C4 相距 12 半音，移除八度後均對應第一轉位的低音。 |
+| 6/8 草稿編輯 | 120 QPM 下依序為 0.75、1.5、1.75 秒。第三個事件超量 1/8，容量仍為 1.5 秒。 |
+
+M06 可沿用 MusicalKey、Chord、TimeSignature 與 NoteDuration。現有 Chord 支援大小三和弦及轉位，未定義七和弦、減三和弦或和聲時間軸。Measure 只累加單聲部事件，不能直接承載同步和聲。
+
+建議 M06-01 先決定每小節和弦數量、起點與時值表示法、可接受的和弦種類及調外音提示策略，再定義 JSON Schema、Java 驗證及錯誤位置。此提案尚未實作。
