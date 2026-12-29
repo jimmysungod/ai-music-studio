@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M06-04 · 和弦生成服務
+
+串接提示、OllamaClient 與驗證器，新增回應 DTO 和錯誤分類。首輪發現空物件解碼失敗分類錯誤，修正後暫存副本 mvn clean test 共 461 項，448 通過、13 跳過，零失敗與錯誤。新增服務測試 16 項全過。前端 npm run build 成功。未測真實 Ollama、實際網路逾時、和弦 API 或瀏覽器。下一步提案為 M06-05。
+
 ## 2026-12-29 · M06-03 · 和弦提示與請求組裝
 
 完成 chords-structured 1.0.0、共用 Schema 載入與模擬 HTTP 契約測試。暫存副本 mvn clean test 共 445 項，432 通過、13 跳過、零失敗與錯誤。新增 5 項全過，既有 StructuredLyricsContractTest 37 項、StructuredLyricsServiceTest 11 項全過。前端 npm run build 成功。未測真實 Ollama、和弦 API 或瀏覽器。下一步建議 M06-04 生成服務。

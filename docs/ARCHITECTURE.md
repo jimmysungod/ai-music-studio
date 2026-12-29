@@ -1,8 +1,8 @@
 # 系統架構
 
-## M06 和弦進行（離線驗證及請求組裝）
+## M06 和弦生成服務
 
-ChordPromptBuilder.prepare 將已驗證的 ChordRequest 轉為 GenerationPrompt 和 format。ChordSchema 從 classpath 載入兩份 Schema，提供獨立副本給提示組裝與解析器。模擬 HTTP 測試以現有 OllamaClient 驗證序列化。正式生成服務尚待實作。
+ChordGenerationService.generate 使用 ChordPromptBuilder.prepare 將已驗證的 ChordRequest 轉為 GenerationPrompt 和 format。ChordSchema 從 classpath 載入兩份 Schema，提供獨立副本給提示組裝與解析器。服務透過 OllamaClient 呼叫上游，拒絕截斷結果，再交由 ChordProgressionParser 驗證。ChordGenerationResponse 保存上游模型名稱、本機 Schema 版本、和弦與警告。已用模擬 HTTP 測試，尚未公開和弦端點。
 
 [資料契約](M06_CHORD_CONTRACT.md) 將和聲與旋律分開，按小節對齊。ChordProgressionParser 以 Jackson 嚴格解析，再用 NetworkNT 驗證結構。請求轉成調性、拍號與小節數，回應轉成不可變的和弦清單。ChordProgressionValidator 檢查小節數、轉位、容量與調內音，失敗回報首個 ChordDiagnostic，成功回傳進行與警告。
 

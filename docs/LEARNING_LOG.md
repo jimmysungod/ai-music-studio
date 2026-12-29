@@ -1,5 +1,13 @@
 # 學習紀錄
 
+## 2026-12-29 · M06-04 · 模型停止原因與回應驗證
+
+ChordGenerationService 在解析前檢查 done_reason。length 代表觸及長度限制，即使 JSON 完整仍拒絕。Spring 可能在 Client 取得 DTO 前就因外層格式錯誤拋出解碼例外。模擬 HTTP 能涵蓋這條路徑，直接替換 Client 執行較簡單，但會略過解碼。自動重試可能改善瞬時故障，也可能觸發重複推論，首版不自動重試。
+
+1. 為什麼 done 為 true 仍要檢查 length？
+2. 外層解碼失敗與內層和弦時值不足應如何區分？
+3. 逾時後為何不能假設模型已停止運算？
+
 ## 2026-12-29 · M06-03 · 提示與輸出契約
 
 ChordPromptBuilder.build 保留調性拼寫、拍號與小節數，prepare 再附上輸出 Schema。直接序列化內部 ChordRequest 雖較短，卻會把 tonic 展開成 Java 物件。明確建立 JSON 可維持外部音名格式。MockRestServiceServer 能檢查序列化結果，實際模型是否接受 Schema 及遵循音樂規則仍須實測。

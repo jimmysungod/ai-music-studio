@@ -1,6 +1,6 @@
 # M06 · 和弦進行資料契約 v1
 
-M06-02 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/schema/chord-request-v1.schema.json) 與[和弦進行 Schema](../backend/src/main/resources/schema/chord-progression-v1.schema.json)。尚未註冊 API 或接入 Ollama。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
+M06 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/schema/chord-request-v1.schema.json) 與[和弦進行 Schema](../backend/src/main/resources/schema/chord-progression-v1.schema.json)。生成服務已串接 OllamaClient，尚未開放和弦 API 或實測模型。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
 
 ## 1. 請求與責任
 
@@ -16,7 +16,7 @@ M06-02 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/sch
 
 - 三個欄位及子欄位均必填，拒絕 null、額外欄位和型別轉換。tonic 採下述音名，mode 為 MAJOR 或 NATURAL_MINOR。拍號分子為正 int，分母為 int 範圍內的 2 的非負整數次方。以 MusicalKey、TimeSignature 建立單一調性與拍號。
 - 建議每次 1 至 8 小節，每小節 1 至 2 個連續和弦，限制回應長度。上限是首版設計選擇，尚無模型效能實測。速度不影響譜面時值。
-- Java 保存原請求。成功回應擬含 schemaVersion（Java 指定的字串 "1.0.0"）、model（上游回報）、progression（驗證後的內層物件）和 warnings（可空陣列）。由使用者選擇保留或修改。
+- Java 保存原請求。成功回應包含 schemaVersion（Java 指定的字串 "1.0.0"）、model（上游回報）、progression（驗證後的內層物件）和 warnings（無警告時為空陣列）。由使用者選擇保留或修改。
 
 ## 2. AI 內層輸出
 
@@ -96,3 +96,16 @@ ChordProgressionParser.parseRequest 將外部音名轉成 MusicalKey，回傳供
 ChordPromptBuilder.prepare 接收已驗證的 ChordRequest，回傳提示和獨立的 format JSON 物件。模板 chords-structured 1.0.0 的版本由 Java 保存。system 固定說明和弦、轉位與容量規則，prompt 使用第一節的請求 JSON，format 使用第二節輸出的 Schema。沿用 OllamaClient 的 POST /api/generate，stream 為 false，未提供 options 時省略該欄位。
 
 於 backend 執行 `mvn "-Dtest=ChordProgressionContractTest,ChordPromptBuilderTest" test` 可重跑文件範例及模擬 HTTP 測試。實機對音名正規表示式的支援、生成品質和截斷比例尚待驗證。
+
+## 7. M06-04 生成服務
+
+ChordGenerationService.generate 接收已驗證的 ChordRequest，每次呼叫一次上游。成功回傳 ChordGenerationResponse。失敗時不交付部分和弦、不自動重試。於 backend 執行 `mvn "-Dtest=ChordGenerationServiceTest" test` 可重跑模擬測試。
+
+| 情況 | 處理 |
+|---|---|
+| 連線或讀取逾時 | TIMEOUT |
+| 連線失敗、上游 HTTP 錯誤 | UPSTREAM_FAILURE |
+| 空白、未完成、外層 JSON 解碼失敗 | INVALID_RESPONSE |
+| done_reason 為 length | TRUNCATED，優先於內層解析 |
+| 內層格式或音樂規則錯誤 | 保留 InvalidChordException 的診斷位置與數值 |
+| 有調外音且其餘驗證通過 | 隨完整和弦進行回傳 warnings |
