@@ -6,7 +6,11 @@ import com.aimusic.backend.prompt.MelodyPromptBuilder;
 import com.aimusic.backend.validation.ChordProgressionParser;
 import com.aimusic.backend.validation.MelodyParser;
 import com.aimusic.backend.validation.MelodySchema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.http.MediaType;
 import org.springframework.mock.http.client.MockClientHttpRequest;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -33,7 +37,7 @@ class MelodyPromptBuilderTest {
     @Test
     void keepsRulesSeparateAndResetsChordOffsetsAtEachBar() {
         var prompt = builder.prepare(parser.parseRequest(INPUT)).prompt();
-        assertEquals(new TemplateRef("melody-structured", "1.0.0"), prompt.template());
+        assertEquals(new TemplateRef("melody-structured", "1.1.0"), prompt.template());
         assertTrue(prompt.system().contains("NOTE"));
         assertTrue(prompt.system().contains("REST"));
         assertEquals(JSON.readTree("""
@@ -52,18 +56,69 @@ class MelodyPromptBuilderTest {
         var second = builder.prepare(parser.parseRequest(INPUT.replace("\"denominator\":8", "\"denominator\":4")
                 .replace("\"numerator\":6", "\"numerator\":4").replace("\"units\":4", "\"units\":2")
                 .replace("\"units\":6", "\"units\":4")));
-        assertEquals(first.prompt().system(), second.prompt().system());
+        assertTrue(first.prompt().system().contains("[6, 6]"));
+        assertTrue(second.prompt().system().contains("[8, 8]"));
         var measures = first.format().at("/properties/measures");
         assertEquals(2, measures.get("minItems").intValue());
         assertEquals(2, measures.get("maxItems").intValue());
         String path = "/properties/measures/items/properties/events";
-        assertEquals(12, first.format().at(path + "/maxItems").intValue());
-        for (int i = 0; i < 2; i++) {
-            String max = path + "/items/anyOf/" + i + "/properties/steps/maximum";
-            assertEquals(12, first.format().at(max).intValue());
-            assertEquals(16, second.format().at(max).intValue());
-            assertEquals(24, MelodySchema.definition().at(max).intValue());
+        assertEquals(24, MelodySchema.definition().at(path + "/maxItems").intValue());
+        for (var format : java.util.List.of(first, second)) {
+            int capacity = JSON.readTree(format.prompt().user()).get("stepsPerMeasure").intValue();
+            var patterns = format.format().at(path + "/anyOf");
+            assertTrue(patterns.size() >= 2);
+            for (var pattern : patterns) {
+                int total = 0;
+                var events = pattern.get("prefixItems");
+                assertEquals(events.size(), pattern.get("minItems").intValue());
+                assertEquals(events.size(), pattern.get("maxItems").intValue());
+                for (var event : events) {
+                    int steps = event.at("/anyOf/0/properties/steps/const").intValue();
+                    assertTrue(steps > 0);
+                    for (var option : event.get("anyOf")) {
+                        assertEquals(steps, option.at("/properties/steps/const").intValue());
+                    }
+                    total += steps;
+                }
+                assertEquals(capacity, total);
+            }
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2,4", "3,4", "4,4", "5,4", "6,8", "7,8", "9,8", "12,8"})
+    void allPatternsFillTheMeter(int numerator, int denominator) {
+        String input = """
+                {"context":{"key":{"tonic":"C","mode":"MAJOR"},"meter":{"numerator":%d,"denominator":%d},
+                 "measureCount":1},"progression":{"measures":[{"chords":[
+                 {"root":"C","quality":"MAJOR","bass":"C","units":%d}]}]},"range":{"lowMidi":0,"highMidi":127}}
+                """.formatted(numerator, denominator, numerator);
+        var prepared = builder.prepare(parser.parseRequest(input));
+        var rhythms = prepared.format().at("/properties/measures/items/properties/events/anyOf");
+        assertFalse(rhythms.isEmpty());
+        for (var rhythm : rhythms) {
+            int total = 0;
+            for (var slot : rhythm.get("prefixItems")) {
+                total += slot.at("/anyOf/0/properties/steps/const").intValue();
+            }
+            assertEquals(numerator * 16 / denominator, total);
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0,C,-1,true", "0,B#,-2,true", "60,B#,3,true", "60,B#,4,false",
+            "59,Cb,4,true", "59,Cb,3,false", "127,G,9,true", "127,G#,9,false"})
+    void constrainsWrittenPitchAndExactDurations(int midi, String name, int octave, boolean allowed) {
+        var request = parser.parseRequest(INPUT.replace("55", Integer.toString(midi))
+                .replace("70", Integer.toString(midi)));
+        var schema = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+                .getSchema(builder.prepare(request).format());
+        String bar = """
+                {"events":[{"type":"NOTE","pitchClass":"%s","octave":%d,"steps":6},{"type":"REST","steps":6}]}
+                """.formatted(name, octave);
+        String output = "{\"measures\":[" + bar + "," + bar + "]}";
+        assertEquals(allowed, schema.validate(JSON.readTree(output)).isEmpty());
+        assertFalse(schema.validate(JSON.readTree(output.replace("6}", "7}"))).isEmpty());
     }
 
     @Test

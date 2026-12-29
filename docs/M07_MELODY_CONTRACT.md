@@ -1,6 +1,6 @@
 # M07-01 · 單聲部旋律資料契約 v1 草案
 
-使用 `POST /api/melodies/generate`，Content-Type 為 `application/json`。請求採用第一節範例。第二節範例是成功回應中的 `melody`。目前以模擬 HTTP 驗證，尚未實測模型。
+使用 `POST /api/melodies/generate`，Content-Type 為 `application/json`。請求採用第一節範例。第二節範例是成功回應中的 `melody`。[本機模型驗收](M07_LIVE_MELODIES.md)已通過兩輪複驗。模板 1.1.0 每小節提供四種節奏，每組含 2 至 4 個事件。
 
 ## 1. 從和弦稿建立請求
 

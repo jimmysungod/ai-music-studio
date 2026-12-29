@@ -1,8 +1,11 @@
 package com.aimusic.backend.validation;
 
+import com.aimusic.backend.dto.MelodyRequest;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import java.util.List;
 
 public final class MelodySchema {
     public static final String VERSION = "1.0.0";
@@ -19,16 +22,50 @@ public final class MelodySchema {
         return OUTPUT.deepCopy();
     }
 
-    public static JsonNode forGeneration(int count, int capacity) {
+    public static JsonNode forGeneration(MelodyRequest request, List<List<Integer>> patterns) {
+        int count = request.context().measureCount();
         var format = definition();
         var measures = (ObjectNode) format.at("/properties/measures");
         measures.put("minItems", count).put("maxItems", count);
-        var events = (ObjectNode) measures.at("/items/properties/events");
-        events.put("maxItems", capacity);
-        for (var variant : events.at("/items/anyOf")) {
-            ((ObjectNode) variant.at("/properties/steps")).put("maximum", capacity);
+        var fields = (ObjectNode) measures.at("/items/properties");
+        var choices = pitchChoices(fields.at("/events/items/anyOf"), request.range());
+        var rhythms = fields.putObject("events").putArray("anyOf");
+        for (var pattern : patterns) {
+            var tuple = rhythms.addObject().put("type", "array")
+                    .put("minItems", pattern.size()).put("maxItems", pattern.size()).putArray("prefixItems");
+            for (int steps : pattern) {
+                var event = choices.deepCopy();
+                for (var option : event.get("anyOf")) {
+                    ((ObjectNode) option.get("properties")).putObject("steps").put("const", steps);
+                }
+                tuple.add(event);
+            }
         }
         return format;
+    }
+
+    private static ObjectNode pitchChoices(JsonNode variants, MelodyRequest.Range range) {
+        var result = JsonMapper.shared().createObjectNode();
+        var options = result.putArray("anyOf");
+        var note = variants.get(0);
+        var octaves = note.at("/properties/octave");
+        for (int octave = octaves.get("minimum").intValue(); octave <= octaves.get("maximum").intValue(); octave++) {
+            var option = note.deepCopy();
+            var properties = (ObjectNode) option.get("properties");
+            var names = properties.putObject("pitchClass").put("type", "string").putArray("enum");
+            for (var name : note.at("/properties/pitchClass/enum")) {
+                var pitch = ChordProgressionValidator.pitch(name.asString());
+                // Preserve written octave at B# and Cb instead of reducing modulo 12.
+                int midi = 12 * (octave + 1) + pitch.name().semitones() + pitch.accidental().semitones();
+                if (midi >= range.lowMidi() && midi <= range.highMidi()) names.add(name.asString());
+            }
+            if (!names.isEmpty()) {
+                properties.putObject("octave").put("const", octave);
+                options.add(option);
+            }
+        }
+        options.add(variants.get(1).deepCopy());
+        return result;
     }
 
     private static JsonNode load(String name) {

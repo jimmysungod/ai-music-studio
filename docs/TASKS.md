@@ -92,4 +92,6 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M07-03 · DONE · 設計旋律 Prompt Builder 與 Ollama format 請求組裝，以固定資料驗證和弦及音域提示。
 - M07-04 · DONE · 實作旋律生成 Service，以模擬 HTTP 測試成功、逾時、截斷、空回應及旋律驗證失敗。
 - M07-05 · DONE · 新增旋律 REST API，驗證請求與 400、502、504 錯誤映射。
-- M07-06 · PROPOSED · 以本機 Ollama 實測旋律 API，記錄 Schema 相容性、生成耗時、驗證結果與警告。
+- M07-06 · DONE · [本機旋律 API 驗收](M07_LIVE_MELODIES.md)基準一般生成 0/8，經 M07-07 複驗 8/8。
+- M07-07 · DONE · 分階段限制合法音高組合與小節節奏樣式，沿用 M07-06 測試複驗。
+- M07-08 · PROPOSED · 比較和弦切換位置與節奏樣式，加入對齊候選並評估警告、節奏變化及合格率。
