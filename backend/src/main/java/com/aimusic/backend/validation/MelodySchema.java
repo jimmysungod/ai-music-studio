@@ -1,6 +1,7 @@
 package com.aimusic.backend.validation;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 
 public final class MelodySchema {
@@ -16,6 +17,18 @@ public final class MelodySchema {
 
     public static JsonNode definition() {
         return OUTPUT.deepCopy();
+    }
+
+    public static JsonNode forGeneration(int count, int capacity) {
+        var format = definition();
+        var measures = (ObjectNode) format.at("/properties/measures");
+        measures.put("minItems", count).put("maxItems", count);
+        var events = (ObjectNode) measures.at("/items/properties/events");
+        events.put("maxItems", capacity);
+        for (var variant : events.at("/items/anyOf")) {
+            ((ObjectNode) variant.at("/properties/steps")).put("maximum", capacity);
+        }
+        return format;
     }
 
     private static JsonNode load(String name) {

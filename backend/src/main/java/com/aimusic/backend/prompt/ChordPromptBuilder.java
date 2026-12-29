@@ -35,11 +35,7 @@ public final class ChordPromptBuilder {
 
     private GenerationPrompt build(ChordRequest request, List<List<Integer>> patterns) {
         var key = request.key();
-        var user = JsonMapper.shared().createObjectNode();
-        user.putObject("key").put("tonic", spelling(key.tonic())).put("mode", key.mode().name());
-        user.putObject("meter").put("numerator", request.meter().numerator())
-                .put("denominator", request.meter().denominator());
-        user.put("measureCount", request.measureCount());
+        var user = contextJson(request);
         var system = new StringBuilder(SYSTEM).append("root quality bass\n");
         for (var triad : DiatonicTriads.forKey(key)) {
             system.append(spelling(triad.root())).append(' ').append(triad.quality()).append(' ')
@@ -58,7 +54,17 @@ public final class ChordPromptBuilder {
 
     public record Prepared(GenerationPrompt prompt, JsonNode format) {}
 
-    private String spelling(PitchClass tonic) {
+    static tools.jackson.databind.node.ObjectNode contextJson(ChordRequest request) {
+        var key = request.key();
+        var user = JsonMapper.shared().createObjectNode();
+        user.putObject("key").put("tonic", spelling(key.tonic())).put("mode", key.mode().name());
+        user.putObject("meter").put("numerator", request.meter().numerator())
+                .put("denominator", request.meter().denominator());
+        user.put("measureCount", request.measureCount());
+        return user;
+    }
+
+    private static String spelling(PitchClass tonic) {
         return tonic.name().name() + switch (tonic.accidental()) {
             case NATURAL -> "";
             case FLAT -> "b";
