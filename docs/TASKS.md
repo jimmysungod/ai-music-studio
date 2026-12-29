@@ -68,4 +68,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M05-06 | P1 | DONE | Measure 單聲部小節模型 | 累加音符與休止符，驗證空小節、完整、缺拍、溢位位置與案例 A 至 G |
 | M05-07 | P1 | DONE | PitchClass 音高類別模型 | 保留音名及升降拼寫，驗證無八度的半音位置、同音異名及與 Pitch 的對應 |
 | M05-08 | P1 | DONE | Mode 與 MusicalKey 調性模型 | 使用 PitchClass 表示主音，定義大調及自然小調音程，測試調內半音位置與跨八度循環 |
-| M05-09 | P1 | PROPOSED | ChordQuality 與 Chord 三和弦模型 | 定義大、小三和弦，保留根音與低音，驗證組成音、轉位與跨八度循環 |
+| M05-09 | P1 | DONE | ChordQuality 與 Chord 三和弦模型 | 定義大、小三和弦，保留根音與低音，驗證組成音、轉位與跨八度循環 |
+| M05-10 | P1 | PROPOSED | Tempo 速度模型 | 以正整數 QPM 表示速度，驗證音符、休止符及小節的時間換算與精度 |

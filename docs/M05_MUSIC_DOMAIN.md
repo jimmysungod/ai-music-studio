@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 至 M05-08 已實作音高、音高類別、時值、音符、休止符、拍號、單聲部小節與調性，其餘為設計稿。M04 的歌詞 API 保持原有契約。
+M05-02 至 M05-09 已實作音高、音高類別、時值、音符、休止符、拍號、單聲部小節、調性與三和弦，其餘為設計稿。M04 的歌詞 API 保持原有契約。
 
 ## 一、先讀懂一小節
 
@@ -171,6 +171,31 @@ key.contains(new PitchClass(NoteName.F, Accidental.NATURAL)); // false
 
 [MusicalKeyTest](../backend/src/test/java/com/aimusic/backend/music/MusicalKeyTest.java) 使用相鄰間距累加驗算 42 組主音拼寫與調式，再逐一檢查 21 種候選拼寫，共 882 組調內外判斷。
 
+### M05-09 · 三和弦與轉位
+
+[ChordQuality](../backend/src/main/java/com/aimusic/backend/music/ChordQuality.java) 保存相對根音的半音偏移。大三和弦為 0、4、7，小三和弦為 0、3、7。兩者五音都在根音上方七個半音，三音相差一個半音。Mode 描述音階，ChordQuality 描述單一和弦。
+
+[Chord](../backend/src/main/java/com/aimusic/backend/music/Chord.java) 的兩參數建構式預設原位，第三個參數可指定低音。下例使用 A 小三和弦，半音位置越過 11 後回到 0。
+
+```java
+var a = new PitchClass(NoteName.A, Accidental.NATURAL);
+var c = new PitchClass(NoteName.C, Accidental.NATURAL);
+var chord = new Chord(a, ChordQuality.MINOR, c);
+chord.chordSemitones(); // [9, 0, 4]
+chord.contains(c);      // true
+chord.inversion();      // Chord.Inversion.FIRST
+```
+
+| 和弦 | 低音 | 低音角色 | inversion() |
+|---|---|---|---|
+| Am | A | 根音 | ROOT_POSITION |
+| Am/C | C | 三音 | FIRST |
+| Am/E | E | 五音 | SECOND |
+
+三種情況均保留根音 A，chordSemitones() 依根音、三音、五音回傳同一組位置。它不代表由低到高的實際演奏順序。和弦是否包含候選音只看相對半音位置，拼寫另由 record 保存。例如根音是 Db，低音為同音異名 C#，判定原位，兩種拼寫都保留。
+
+D 在 C 大調內，卻不屬於 C 大三和弦。現階段 C/D 不屬於允許的轉位，會拋出 IllegalArgumentException。缺少必要物件或傳入 null 候選音會拋出 NullPointerException。見 [ChordTest](../backend/src/test/java/com/aimusic/backend/music/ChordTest.java)。
+
 ## 二、Java 模型與候選設計
 
 建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
@@ -230,4 +255,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-音高、音高類別、時值、事件、拍號、單聲部小節及調性已完成。建議接續處理和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+三和弦模型已完成，建議接續處理 Tempo 與時間換算。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。

@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M05-09 · 三和弦模型
+
+新增 ChordQuality、Chord、ChordTest。暫存副本 mvn clean test 共 404 項，391 通過、13 跳過。三和弦 8/8 通過，內含 882 組根音、性質與低音判斷。前端 npm run build 通過。未執行 Ollama、瀏覽器、ABC 或 MIDI 檔案測試。下一步提案 M05-10。
+
 ## 2026-12-29 · M05-08 · 調性模型
 
 新增 Mode、MusicalKey、MusicalKeyTest。暫存副本 mvn clean test 共 396 項，383 通過、13 跳過。調性測試 8/8 通過，內含 882 組調內外判斷。前端 npm run build 通過。未執行 Ollama、瀏覽器、ABC 或 MIDI 檔案測試。下一步提案 M05-09。
