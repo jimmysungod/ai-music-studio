@@ -4,7 +4,9 @@
 
 MusicalEvent 是單聲部的 sealed interface，僅允許 Note 與 Rest。兩個 record 透過 duration() 提供正時值，只有 Note 提供 pitch()。事件不保存起點，依序累加時必須包含休止符。
 
-TimeSignature 保存原始拍號，capacity() 回傳一個完整小節的 NoteDuration。拍號本身不推斷重音或速度。事件總時值與容量的比對留給後續 Measure。
+TimeSignature 保存原始拍號，capacity() 回傳一個完整小節的 NoteDuration。拍號本身不推斷重音或速度。
+
+Measure 保存拍號和不可變的單聲部事件清單。validate() 依序累加全部音符及休止符，產生 Measure.Validation，包含狀態、容量、總時值、差額和第一個超拍事件序號。小節在作品中的位置由未來的上層模型提供。尚未接入 AI、API 或畫面。
 
 NoteDuration 是純 Java record，以 BigInteger 保存全音符的正分數，實作 Comparable。時值與拍號、速度及輸出解析度分離。小節起點可為零，日後需用獨立的位置表示法。
 

@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 至 M05-05 已實作音高、時值、音符、休止符與拍號，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
+M05-02 至 M05-06 已實作音高、時值、音符、休止符、拍號與單聲部小節，其餘為設計稿。M04 的歌詞 API 保持原有契約。
 
 ## 一、先讀懂一小節
 
@@ -93,7 +93,7 @@ var total = events.stream().map(MusicalEvent::duration)
         .reduce(NoteDuration::add).orElseThrow();
 ```
 
-第三個事件從全音符的 3/8 處開始，總時值為 1/1。這裡的清單已知非空，空清單的 reduce 會傳回空 Optional。後續小節驗證需單獨處理空小節，不能用時值零建立休止符。見 [MusicalEventTest](../backend/src/test/java/com/aimusic/backend/music/MusicalEventTest.java)。
+第三個事件從全音符的 3/8 處開始，總時值為 1/1。這裡的清單已知非空，空清單的 reduce 會傳回空 Optional。Measure 單獨處理空小節，不能用時值零建立休止符。見 [MusicalEventTest](../backend/src/test/java/com/aimusic/backend/music/MusicalEventTest.java)。
 
 ### M05-05 · Java 拍號介面
 
@@ -107,6 +107,30 @@ boolean sameLength = threeFour.capacity().equals(sixEight.capacity()); // true
 ```
 
 capacity() 以全音符為單位，4/4 得 1/1，6/8 得 3/4，12/8 得 3/2。寫出拍號時使用 numerator() 和 denominator()。兩個附點四分音符可填滿 6/8，但模型不強制事件分組。參見 [TimeSignatureTest](../backend/src/test/java/com/aimusic/backend/music/TimeSignatureTest.java)。
+
+### M05-06 · Java 單聲部小節
+
+[Measure](../backend/src/main/java/com/aimusic/backend/music/Measure.java) 在建構時透過 List.copyOf 保護事件順序與內容。拍號、清單或個別事件為 null 時拋出 NullPointerException。下例使用案例 C 的節奏。
+
+```java
+var pitch = new Pitch(NoteName.C, Accidental.NATURAL, 4);
+var measure = new Measure(new TimeSignature(3, 4), List.of(
+        new Note(pitch, NoteDuration.HALF),
+        new Note(pitch, NoteDuration.QUARTER),
+        new Note(pitch, NoteDuration.EIGHTH)));
+var result = measure.validate();
+// MEASURE_OVERFLOW，容量 3/4，總時值 7/8，超出 1/8，第 3 個事件首次超拍。
+```
+
+| Validation 欄位 | 語意 |
+|---|---|
+| status() | COMPLETE 對應下表 PASS，另有 MEASURE_UNDERFULL 與 MEASURE_OVERFLOW |
+| capacity() | 拍號規定的完整小節時值 |
+| totalDuration() | 所有事件含休止的總和，只有空清單回傳空 Optional，代表零 |
+| difference() | 缺少或超出的正時值，方向由狀態判定。完整時為空，空小節則缺整個容量 |
+| firstOverflowEvent() | 第一個使累積時值嚴格大於容量的事件，從 1 起算。其餘狀態為空 OptionalInt |
+
+事件序號只在本小節內有效。後續若要顯示完整位置，呼叫端需另提供小節編號。案例 A 至 G 與其他邊界見 [MeasureTest](../backend/src/test/java/com/aimusic/backend/music/MeasureTest.java)。
 
 ## 二、Java 模型與候選設計
 
@@ -167,4 +191,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-音高、時值、事件及拍號已完成。建議接續處理小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+音高、時值、事件、拍號及單聲部小節已完成。建議接續處理調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
