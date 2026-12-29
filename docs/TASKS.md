@@ -61,4 +61,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | ID | 優先級 | 狀態 | 工作 | 驗收條件 |
 |---|---|---|---|---|
 | M05-01 | P1 | DONE | [基礎樂理與音樂資料模型設計](M05_MUSIC_DOMAIN.md) | 定義音高、休止符、時值、拍號及小節範例，釐清歌詞對齊邊界 |
-| M05-02 | P1 | PROPOSED | Java 音高模型與單元測試 | 實作 NoteName、Accidental、Pitch，驗證同音異名、跨八度、空值與 MIDI 上下界 |
+| M05-02 | P1 | DONE | Java 音高模型與單元測試 | 實作 NoteName、Accidental、Pitch，驗證同音異名、跨八度、空值與 MIDI 上下界 |
+| M05-03 | P1 | PROPOSED | NoteDuration 精確時值 | 正分數、約分、相加、比較、附點與三連音驗算及非法輸入測試 |

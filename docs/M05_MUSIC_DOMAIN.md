@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-本文件是設計稿。類別、驗證碼與轉換規則均待實作。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
+M05-02 已實作音高部分，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
 
 ## 一、先讀懂一小節
 
@@ -34,6 +34,20 @@
 | G#9 | 128 | 超出上界 |
 
 Pitch 表示實際拼寫，NATURAL 表示本位音。移調及記譜時另處理調號與小節內臨時記號。C#4 與 Db4 的 record 相等性應為 false，兩者的 MIDI 編號相等。只保存 MIDI 整數會丟失拼寫。只保存音名則無法指定八度。
+
+### M05-02 · Java 音高介面
+
+[Pitch](../backend/src/main/java/com/aimusic/backend/music/Pitch.java) 保留原始拼寫。NoteName.semitones() 表示相對同八度 C 的自然音半音數，Accidental.semitones() 表示額外偏移。以下示例假設已匯入 music 套件的三個型別。
+
+```java
+var sharp = new Pitch(NoteName.C, Accidental.SHARP, 4);
+var flat = new Pitch(NoteName.D, Accidental.FLAT, 4);
+sharp.toMidiNumber();          // 61
+sharp.equals(flat);            // false
+sharp.isEnharmonicWith(flat);  // true
+```
+
+相同拼寫不算異名。只比較發聲音高時可比較兩個 MIDI 編號。音名、升降記號或比較對象為 null 時拋出 NullPointerException。套用升降後越界拋出 IllegalArgumentException。B#-2 是合法的 0，Ab9 是不合法的 128。轉換方向為 Pitch 到編號，未實作反向拼寫或 MIDI 檔案匯出。見 [PitchTest](../backend/src/test/java/com/aimusic/backend/music/PitchTest.java)。
 
 ### 時值、拍號與速度
 
@@ -106,4 +120,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-建議先實作 Pitch 及其列舉、邊界測試，再處理分數時值、事件、拍號與小節。調性及和弦接續建模。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+Pitch 及其列舉、邊界測試已完成。建議接續處理分數時值、事件、拍號與小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。

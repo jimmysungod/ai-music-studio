@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M05-02 · Java 音高模型
+
+新增 NoteName、Accidental、Pitch 和 PitchTest。首輪誤將 Ab9 預期為 127，已修正為越界反例。暫存副本重跑 mvn clean test 共 311 項，298 通過、13 跳過，含音高 23/23 通過，遍歷 128 個 MIDI 編號。前端 npm run build 通過。未執行 Ollama 實機、瀏覽器或 MIDI 檔案測試。下一步提案 M05-03。
+
 ## 2026-12-29 · M05-01 · 基礎樂理與音樂模型
 
 完成[模型設計與驗算案例](M05_MUSIC_DOMAIN.md)。臨時 Node 腳本讀取文件，核對 9 個音高、7 個小節及案例 A 的起點和總秒數。暫存副本 mvn clean test 共 288 項，275 通過、13 跳過。前端 npm run build 通過。未實作或測試 Java 音樂模型、ABC 轉換、MIDI 匯出，未重跑 Ollama 實機及瀏覽器測試。下一步提案 M05-02。

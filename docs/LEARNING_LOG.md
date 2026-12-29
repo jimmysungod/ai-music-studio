@@ -1,5 +1,13 @@
 # 學習紀錄
 
+## 2026-12-29 · M05-02 · 音高、拼寫與邊界
+
+未來 AI 回傳的音高需先驗證欄位再建立 Pitch。enum 固定半音偏移，record 保留拼寫。toMidiNumber 以 long 中間值避免極端八度溢位。僅存 MIDI 編號可簡化比較，卻會丟失升降拼寫。isEnharmonicWith 讓同音異名與物件相等各有清楚語意。尚未串接 AI。
+
+1. C#4 與 Db4 的 equals 和 isEnharmonicWith 各回傳什麼？
+2. 為什麼 B#-2 能通過範圍檢查，Cb-1 卻不能？
+3. 將 int 乘法的結果指派給 long，為什麼仍可能溢位？
+
 ## 2026-12-29 · M05-01 · 從 AI 歌詞到可驗算的音樂資料
 
 StructuredLyrics 只保存文字與段落，AI 建議的音高、節奏與對齊仍需 Java 驗證。Pitch 的拼寫支援同音異名，NoteDuration 精確分數可避免浮點誤差，TimeSignature 保存拍號的分組資訊。單存 MIDI 整數或固定 tick 可簡化播放，但會失去拼寫或限制連音精度。參閱[案例 A 至 G](M05_MUSIC_DOMAIN.md)。

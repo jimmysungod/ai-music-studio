@@ -1,8 +1,8 @@
 # 系統架構
 
-## M05 規劃
+## M05 音樂領域
 
-[音樂領域模型](M05_MUSIC_DOMAIN.md) 預計獨立於歌詞 DTO、AI 服務與輸出格式。歌詞透過版本化對齊關係連到旋律，和聲與旋律各自計時。ABC 和 MIDI 轉換器只在輸出邊界處理記譜與時間解析度。尚未建立程式元件。
+com.aimusic.backend.music 的 NoteName、Accidental 和 Pitch 為純 Java 型別，獨立於歌詞 DTO、Spring 和 Ollama。Pitch 建立時驗證實際音高，提供 MIDI 編號與同音異名判斷。尚未串接 HTTP 或生成流程。[音樂領域模型](M05_MUSIC_DOMAIN.md) 中的歌詞對齊、和聲與旋律時間軸、ABC 和 MIDI 檔案轉換仍待實作。
 
 ## M04 結構化歌詞
 
