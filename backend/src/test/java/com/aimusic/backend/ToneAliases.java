@@ -16,6 +16,14 @@ final class ToneAliases {
     private ToneAliases() {}
 
     static Prepared expand(Prepared original) {
+        return transform(original, false);
+    }
+
+    static Prepared replaceFlats(Prepared original) {
+        return transform(original, true);
+    }
+
+    private static Prepared transform(Prepared original, boolean replaceFlats) {
         var prompt = original.prompt();
         var user = JsonMapper.shared().readTree(prompt.user());
         boolean changed = false;
@@ -25,10 +33,14 @@ final class ToneAliases {
                 int size = tones.size();
                 for (int i = 0; i < size; i++) {
                     String alias = PAIRS.get(tones.get(i).asString());
-                    if (alias != null) {
+                    if (alias == null) continue;
+                    if (replaceFlats) {
+                        if (!alias.endsWith("#")) continue;
+                        tones.set(i, JsonMapper.shared().getNodeFactory().stringNode(alias));
+                    } else {
                         tones.add(alias);
-                        changed = true;
                     }
+                    changed = true;
                 }
             }
         }

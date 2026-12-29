@@ -10,6 +10,28 @@ import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ToneAliasesTest {
+    @Test
+    void replacementPreservesOrderCardinalityAndAllOtherFields() {
+        var original = sample("""
+                {"key":{"tonic":"Gb"},"measures":[{"chords":[
+                  {"root":"Gb","bass":"Bb","tones":["Gb","Bb","Db"]},
+                  {"root":"Db","bass":"Db","tones":["Db","F","Ab"]}]},
+                  {"chords":[{"tones":["Eb","D#","Cb","G","B#"]},{"tones":[]}]}]}
+                """);
+        var result = ToneAliases.replaceFlats(original);
+        var json = JsonMapper.shared();
+        assertEquals(json.readTree("""
+                {"key":{"tonic":"Gb"},"measures":[{"chords":[
+                  {"root":"Gb","bass":"Bb","tones":["F#","A#","C#"]},
+                  {"root":"Db","bass":"Db","tones":["C#","F","G#"]}]},
+                  {"chords":[{"tones":["D#","D#","Cb","G","B#"]},{"tones":[]}]}]}
+                """), json.readTree(result.prompt().user()));
+        assertSame(original.format(), result.format());
+        assertEquals(original.prompt().system(), result.prompt().system());
+        assertEquals(original.prompt().template(), result.prompt().template());
+        assertSame(result, ToneAliases.replaceFlats(result));
+    }
+
     private static Prepared sample(String user) {
         var prompt = new GenerationPrompt("fixed", user, new TemplateRef("melody-structured", "1.2.0"));
         return new Prepared(prompt, MelodySchema.definition());

@@ -10,8 +10,8 @@
 | M04 | Structured Output 與 JSON Schema，拒絕格式錯誤的輸出 | [8 項功能驗收完成](M04_ACCEPTANCE.md)，句長與可唱性仍需獨立評估 |
 | M05 | 建立音符、時值、拍號、小節、和弦與速度模型 | [領域模型驗收通過](M05_MUSIC_DOMAIN.md) |
 | M06 | 產生可檢視的和弦進行 | [端到端驗收](M06_BROWSER_ACCEPTANCE.md)與[調性及轉位比較](M06_CHORD_QUALITY.md)完成，聽感待評估 |
-| M07 | 依和弦及節奏產生旋律 | [旋律 API](M07_MELODY_CONTRACT.md)、[和弦對齊](M07_LIVE_MELODIES.md)及[瀏覽器實測](M07_BROWSER_ACCEPTANCE.md)通過，[調性比較](M07_MELODY_KEY_STUDY.md)與[提示對照](M07_TONE_ALIASES.md)完成，M07-13 等音替換待核准 |
-| M08 | 驗證音樂規則，定位錯誤小節與音符 | 待規劃 |
+| M07 | 依和弦及節奏產生旋律 | [旋律 API](M07_MELODY_CONTRACT.md)、[和弦對齊](M07_LIVE_MELODIES.md)及[瀏覽器實測](M07_BROWSER_ACCEPTANCE.md)通過，[調性比較](M07_MELODY_KEY_STUDY.md)、[並列](M07_TONE_ALIASES.md)與[替換實驗](M07_TONE_REPLACEMENT.md)完成，正式提示維持 1.2.0 |
+| M08 | 驗證音樂規則，定位錯誤小節與音符 | M08-01 既有規則盤點與契約設計待核准 |
 | M09 | 將有效模型轉為 ABC Notation | 待規劃 |
 | M10 | 以 ABCJS 顯示及播放樂譜 | 待規劃 |
 | M11 | 編輯、儲存、版本管理及 MIDI 匯出 | 待規劃 |

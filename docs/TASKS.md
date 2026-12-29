@@ -99,4 +99,8 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M07-10 · DONE · 透過瀏覽器、Vite、Spring Boot 與本機 Ollama 實測和弦到旋律的完整流程，核對快照、警告及換稿。[兩輪報告](M07_BROWSER_ACCEPTANCE.md)
 - M07-11 · DONE · 固定拍號、小節數、音域與和弦功能，比較 Db 與其他調性的旋律警告分布。[實測結果](M07_MELODY_KEY_STUDY.md)
 - M07-12 · DONE · 在測試中比較原始 tones 與並列同音異名的提示，維持模型、輸入及 Schema，評估警告與成功率。[50 筆對照結果](M07_TONE_ALIASES.md)
-- M07-13 · PROPOSED · 測試只替換 Db、Gb 和弦音提示中的降記號為等音升記號，固定候選數量並與原提示比較。
+- M07-13 · DONE · 測試只替換 Db、Gb 和弦音提示中的降記號為等音升記號，固定候選數量並與原提示比較。[32 筆結果](M07_TONE_REPLACEMENT.md)
+
+## M08 · 音樂驗證引擎
+
+- M08-01 · PROPOSED · 盤點 M05 至 M07 已有驗證，設計共用診斷與規則契約，區分硬錯誤、和聲警告與音名拼寫建議。

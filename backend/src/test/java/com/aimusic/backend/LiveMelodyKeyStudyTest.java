@@ -34,7 +34,7 @@ import static org.mockito.Mockito.verify;
         "server.address=127.0.0.1", "ollama.base-url=http://127.0.0.1:11434",
         "ollama.model=qwen3:4b-instruct"
 })
-@EnabledIfEnvironmentVariable(named = "RUN_LIVE_MELODY_KEYS", matches = "true|aliases")
+@EnabledIfEnvironmentVariable(named = "RUN_LIVE_MELODY_KEYS", matches = "true|aliases|replace")
 @Execution(ExecutionMode.SAME_THREAD)
 class LiveMelodyKeyStudyTest {
     private record Key(String tonic, String dominant) {}
@@ -52,10 +52,23 @@ class LiveMelodyKeyStudyTest {
     @MockitoSpyBean
     private MelodyPromptBuilder builder;
 
-    // Every key occupies every position once. Keep all trials, including failures.
+    private static final String MODE = System.getenv("RUN_LIVE_MELODY_KEYS");
+
+    // Each four-round block balances key position and which group goes first.
+    private static Stream<Arguments> replacementTrials() {
+        var keys = List.of(new Key("Db", "Ab"), new Key("Gb", "Db"));
+        return IntStream.range(0, 8 * keys.size()).boxed().flatMap(i -> {
+            int round = i / keys.size();
+            int index = (i + round) % keys.size();
+            var order = (round / 2 + index) % 2 == 0 ? List.of("A", "B") : List.of("B", "A");
+            return order.stream().map(group -> Arguments.of(round + 1, keys.get(index), group));
+        });
+    }
+
     static Stream<Arguments> trials() {
+        if ("replace".equals(MODE)) return replacementTrials();
         int size = KEYS.size();
-        boolean paired = "aliases".equals(System.getenv("RUN_LIVE_MELODY_KEYS"));
+        boolean paired = "aliases".equals(MODE);
         return IntStream.range(0, size * size).boxed().flatMap(i -> {
             int round = i / size;
             int index = (i % size + round) % size;
@@ -86,8 +99,10 @@ class LiveMelodyKeyStudyTest {
     @MethodSource("trials")
     void compare(int round, Key key, String group) {
         if (group.equals("B")) {
-            doAnswer(call -> ToneAliases.expand((MelodyPromptBuilder.Prepared) call.callRealMethod()))
-                    .when(builder).prepare(any());
+            doAnswer(call -> {
+                MelodyPromptBuilder.Prepared original = (MelodyPromptBuilder.Prepared) call.callRealMethod();
+                return "replace".equals(MODE) ? ToneAliases.replaceFlats(original) : ToneAliases.expand(original);
+            }).when(builder).prepare(any());
         }
         var input = input(key);
         var request = parser.parseRequest(input.toString());
@@ -127,7 +142,11 @@ class LiveMelodyKeyStudyTest {
                 startStep += event.steps();
             }
         }
-        String prefix = group.equals("baseline") ? "KEY_ROW" : "KEY_AB," + group;
+        String prefix = switch (MODE) {
+            case "replace" -> "KEY_REPLACE," + group;
+            case "aliases" -> "KEY_AB," + group;
+            default -> "KEY_ROW";
+        };
         System.out.printf("%s,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d%n",
                 prefix, round, key.tonic(), notes, accents, rests, sharps, flats,
                 count(warnings, OUT_OF_KEY), count(warnings, ACCENT_NON_CHORD), count(warnings, HELD_NON_CHORD), ms);
