@@ -2,6 +2,8 @@
 
 ## M05 音樂領域
 
+NoteDuration 是純 Java record，以 BigInteger 保存全音符的正分數，實作 Comparable。時值與拍號、速度及輸出解析度分離。小節起點可為零，日後需用獨立的位置表示法。
+
 com.aimusic.backend.music 的 NoteName、Accidental 和 Pitch 為純 Java 型別，獨立於歌詞 DTO、Spring 和 Ollama。Pitch 建立時驗證實際音高，提供 MIDI 編號與同音異名判斷。尚未串接 HTTP 或生成流程。[音樂領域模型](M05_MUSIC_DOMAIN.md) 中的歌詞對齊、和聲與旋律時間軸、ABC 和 MIDI 檔案轉換仍待實作。
 
 ## M04 結構化歌詞

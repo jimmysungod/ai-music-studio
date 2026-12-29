@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M05-03 · NoteDuration 精確時值
+
+新增 NoteDuration 與 NoteDurationTest。暫存副本 mvn clean test 共 324 項，311 通過、13 跳過，含時值測試 13/13 通過。前端 npm run build 通過。未執行 Ollama、瀏覽器、記譜或 MIDI 檔案測試。下一步提案 M05-04。
+
 ## 2026-12-29 · M05-02 · Java 音高模型
 
 新增 NoteName、Accidental、Pitch 和 PitchTest。首輪誤將 Ab9 預期為 127，已修正為越界反例。暫存副本重跑 mvn clean test 共 311 項，298 通過、13 跳過，含音高 23/23 通過，遍歷 128 個 MIDI 編號。前端 npm run build 通過。未執行 Ollama 實機、瀏覽器或 MIDI 檔案測試。下一步提案 M05-03。

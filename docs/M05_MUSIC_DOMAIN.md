@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 已實作音高部分，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
+M05-02 與 M05-03 已實作音高和時值，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
 
 ## 一、先讀懂一小節
 
@@ -61,6 +61,23 @@ sharp.isEnharmonicWith(flat);  // true
 
 TimeSignature 保留原始分子與分母。只有計算容量時才約分。6/8 常以附點四分音符為一大拍，若每分鐘 80 大拍，換算為每分鐘 120 個四分音符。速度輸入須明示拍單位。內部統一用 QPM，秒數為 `全音符比例 × 4 × 60 ÷ QPM`。
 
+### M05-03 · Java 時值介面
+
+[NoteDuration](../backend/src/main/java/com/aimusic/backend/music/NoteDuration.java) 提供 WHOLE、HALF、QUARTER、EIGHTH、SIXTEENTH。of 接受兩個 long，直接建構時使用 BigInteger。兩者均自動約分。非正值拋出 IllegalArgumentException，null 拋出 NullPointerException。
+
+```java
+var quarter = NoteDuration.of(1, 4);
+var eighth = NoteDuration.EIGHTH;
+var sum = quarter.add(eighth);              // 3/8
+var dotted = quarter.dotted();             // 3/8
+var unit = eighth.triplet();               // 1/12
+var group = unit.add(unit).add(unit);      // 1/4
+boolean equal = sum.equals(dotted);        // true
+boolean shorter = group.compareTo(sum) < 0; // true
+```
+
+運算不改寫原值。dotted() 在目前時值上增加一半，連續兩次會乘以 9/4，無法表示雙附點的 7/4。triplet() 回傳三連音中的單音時值。兩者都只保存結果長度，記譜來源需另存。見 [NoteDurationTest](../backend/src/test/java/com/aimusic/backend/music/NoteDurationTest.java)。
+
 ## 二、候選 Java 模型
 
 建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
@@ -69,7 +86,7 @@ TimeSignature 保留原始分子與分母。只有計算容量時才約分。6/8
 |---|---|
 | NoteName、Accidental | enum 表示固定集合。音名保存自然半音偏移，升降初版涵蓋 FLAT、NATURAL、SHARP |
 | Pitch(NoteName name, Accidental accidental, int octave) | record 保存拼寫與八度。先用 int，若八度日後需要獨立運算再引入 Octave |
-| NoteDuration(numerator, denominator) | 正有理數 record，建議以 BigInteger 精確約分和計算，拒絕非正值。累積位置另允許零 |
+| NoteDuration(numerator, denominator) | 正有理數 record，以 BigInteger 精確約分和計算，拒絕非正值。累積位置另允許零 |
 | MusicalEvent | sealed interface，提供 duration()。Note(Pitch pitch, NoteDuration duration) 和 Rest(NoteDuration duration) 兩個 record 實作 |
 | TimeSignature(int numerator, int denominator) | 分子為正整數，分母先支援 2 的非負整數次方（1、2、4、8、16 等）。分組與容量分開處理 |
 | Tempo(int quarterNotesPerMinute) | 正整數 QPM。輸出格式的精度和範圍另由轉換器檢查 |
@@ -120,4 +137,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-Pitch 及其列舉、邊界測試已完成。建議接續處理分數時值、事件、拍號與小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+Pitch 和 NoteDuration已完成。建議接續處理事件、拍號與小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。

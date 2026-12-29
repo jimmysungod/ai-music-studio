@@ -1,6 +1,6 @@
 # AI Music Studio
 
-M05 已完成[基礎樂理與音樂模型設計](docs/M05_MUSIC_DOMAIN.md)及 Java 音高模型。可在 backend 執行 `mvn "-Dtest=PitchTest" test` 驗證音名、升降記號與 MIDI 編號轉換。
+M05 已完成[音高與精確時值模型](docs/M05_MUSIC_DOMAIN.md)。在 backend 執行 `mvn "-Dtest=PitchTest,NoteDurationTest" test` 可驗證音高、約分、附點及三連音。
 
 M04 已完成[三語瀏覽器與新舊 API 驗收](docs/M04_ACCEPTANCE.md)。歌詞品質限制與未測範圍見報告。
 
