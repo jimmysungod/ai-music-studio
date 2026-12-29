@@ -21,6 +21,10 @@ public record Pitch(NoteName name, Accidental accidental, int octave) {
         return (int) midiNumber(name, accidental, octave);
     }
 
+    public PitchClass toPitchClass() {
+        return new PitchClass(name, accidental);
+    }
+
     /** Same sounding pitch with a different spelling. */
     public boolean isEnharmonicWith(Pitch other) {
         Objects.requireNonNull(other, "other");

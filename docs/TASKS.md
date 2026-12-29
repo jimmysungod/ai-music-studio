@@ -66,4 +66,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M05-04 | P1 | DONE | 音符與休止符 | 實作 MusicalEvent、Note、Rest，驗證共用時值、音高與空值限制 |
 | M05-05 | P1 | DONE | TimeSignature 拍號模型 | 驗證正分子與 2 的冪次分母，保留拍號原值，精確計算容量並區分 3/4 與 6/8 |
 | M05-06 | P1 | DONE | Measure 單聲部小節模型 | 累加音符與休止符，驗證空小節、完整、缺拍、溢位位置與案例 A 至 G |
-| M05-07 | P1 | PROPOSED | PitchClass 音高類別模型 | 保留音名及升降拼寫，驗證無八度的半音位置、同音異名及與 Pitch 的對應 |
+| M05-07 | P1 | DONE | PitchClass 音高類別模型 | 保留音名及升降拼寫，驗證無八度的半音位置、同音異名及與 Pitch 的對應 |
+| M05-08 | P1 | PROPOSED | Mode 與 MusicalKey 調性模型 | 使用 PitchClass 表示主音，定義大調及自然小調音程，測試調內半音位置與跨八度循環 |

@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 至 M05-06 已實作音高、時值、音符、休止符、拍號與單聲部小節，其餘為設計稿。M04 的歌詞 API 保持原有契約。
+M05-02 至 M05-07 已實作音高、音高類別、時值、音符、休止符、拍號與單聲部小節，其餘為設計稿。M04 的歌詞 API 保持原有契約。
 
 ## 一、先讀懂一小節
 
@@ -132,6 +132,22 @@ var result = measure.validate();
 
 事件序號只在本小節內有效。後續若要顯示完整位置，呼叫端需另提供小節編號。案例 A 至 G 與其他邊界見 [MeasureTest](../backend/src/test/java/com/aimusic/backend/music/MeasureTest.java)。
 
+### M05-07 · 無八度的音高類別
+
+[PitchClass](../backend/src/main/java/com/aimusic/backend/music/PitchClass.java) 將七個音名和三種升降記號組成 21 種拼寫，分布於十二個半音位置。位置以 C 為 0，與調內的第幾級無關。C3、C4、C5 移除八度後都得到同一種拼寫。C# 和 Db 位置同為 1，equals 為 false，isEnharmonicWith 為 true。相同拼寫不算異名。
+
+```java
+var bSharp = new PitchClass(NoteName.B, Accidental.SHARP);
+var c = new PitchClass(NoteName.C, Accidental.NATURAL);
+bSharp.semitone();                             // 0
+bSharp.isEnharmonicWith(c);                    // true
+bSharp.atOctave(3).toMidiNumber();             // 60
+bSharp.atOctave(4).toMidiNumber();             // 72
+bSharp.atOctave(3).toPitchClass().equals(bSharp); // true
+```
+
+降 C 的半音位置為 11，Cb4 的 MIDI 編號為 59。toPitchClass() 不保留八度，還原時須自行提供原來的記譜八度。超出 MIDI 範圍時由 Pitch 拒絕。詳見 [PitchClassTest](../backend/src/test/java/com/aimusic/backend/music/PitchClassTest.java)。
+
 ## 二、Java 模型與候選設計
 
 建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
@@ -145,7 +161,7 @@ var result = measure.validate();
 | TimeSignature(int numerator, int denominator) | 分子為正整數，分母先支援 2 的非負整數次方（1、2、4、8、16 等）。分組與容量分開處理 |
 | Tempo(int quarterNotesPerMinute) | 正整數 QPM。輸出格式的精度和範圍另由轉換器檢查 |
 | Measure(TimeSignature meter, List<MusicalEvent> events) | 單一旋律聲部，依序累加決定起點。List.copyOf 防禦性複製，事件本身也須不可變 |
-| PitchClass(NoteName name, Accidental accidental) | 無八度的音級拼寫，供調性、和弦使用 |
+| PitchClass(NoteName name, Accidental accidental) | 保留無八度的拼寫並計算半音位置，供調性與和弦使用 |
 | MusicalKey(PitchClass tonic, Mode mode) | 主音與調式，初版候選 MAJOR、MINOR。調外音先給提示，交由使用者決定 |
 | Chord(PitchClass root, ChordQuality quality, PitchClass bass) | 根音、性質與低音。原位低音等於根音。大三和弦距根音 0、4、7 半音，小三和弦為 0、3、7。實際音域與排列另由配器決定 |
 
@@ -191,4 +207,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-音高、時值、事件、拍號及單聲部小節已完成。建議接續處理調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+音高、音高類別、時值、事件、拍號及單聲部小節已完成。建議接續處理調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
