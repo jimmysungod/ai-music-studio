@@ -22,13 +22,29 @@ public final class MelodySchema {
         return OUTPUT.deepCopy();
     }
 
-    public static JsonNode forGeneration(MelodyRequest request, List<List<Integer>> patterns) {
+    public static JsonNode forGeneration(MelodyRequest request, List<List<List<Integer>>> byMeasure) {
         int count = request.context().measureCount();
         var format = definition();
         var measures = (ObjectNode) format.at("/properties/measures");
         measures.put("minItems", count).put("maxItems", count);
-        var fields = (ObjectNode) measures.at("/items/properties");
-        var choices = pitchChoices(fields.at("/events/items/anyOf"), request.range());
+        var bar = (ObjectNode) measures.get("items");
+        var choices = pitchChoices(bar.at("/properties/events/items/anyOf"), request.range());
+        if (byMeasure.stream().allMatch(byMeasure.getFirst()::equals)) {
+            constrainBar(bar, choices, byMeasure.getFirst());
+        } else {
+            measures.remove("items");
+            var tuple = measures.putArray("prefixItems");
+            for (var patterns : byMeasure) {
+                var copy = bar.deepCopy();
+                constrainBar(copy, choices, patterns);
+                tuple.add(copy);
+            }
+        }
+        return format;
+    }
+
+    private static void constrainBar(ObjectNode bar, ObjectNode choices, List<List<Integer>> patterns) {
+        var fields = (ObjectNode) bar.get("properties");
         var rhythms = fields.putObject("events").putArray("anyOf");
         for (var pattern : patterns) {
             var tuple = rhythms.addObject().put("type", "array")
@@ -41,7 +57,6 @@ public final class MelodySchema {
                 tuple.add(event);
             }
         }
-        return format;
     }
 
     private static ObjectNode pitchChoices(JsonNode variants, MelodyRequest.Range range) {

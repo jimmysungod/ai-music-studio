@@ -37,17 +37,27 @@ class MelodyPromptBuilderTest {
     @Test
     void keepsRulesSeparateAndResetsChordOffsetsAtEachBar() {
         var prompt = builder.prepare(parser.parseRequest(INPUT)).prompt();
-        assertEquals(new TemplateRef("melody-structured", "1.1.0"), prompt.template());
+        assertEquals(new TemplateRef("melody-structured", "1.2.0"), prompt.template());
         assertTrue(prompt.system().contains("NOTE"));
         assertTrue(prompt.system().contains("REST"));
         assertEquals(JSON.readTree("""
                 {"key":{"tonic":"Bb","mode":"MAJOR"},"meter":{"numerator":6,"denominator":8},
                  "measureCount":2,"stepsPerMeasure":12,"range":{"lowMidi":55,"highMidi":70},
-                 "measures":[{"chords":[
-                 {"root":"Bb","quality":"MAJOR","bass":"D","startStep":0,"endStep":4},
-                 {"root":"G","quality":"MINOR","bass":"G","startStep":4,"endStep":12}]},
-                 {"chords":[{"root":"F","quality":"MAJOR","bass":"F","startStep":0,"endStep":12}]}]}
+                 "accentSteps":[0,6],
+                 "measures":[{"allowedSteps":[[4,8],[2,2,8],[4,4,4],[2,2,4,4]],"chords":[
+                 {"root":"Bb","quality":"MAJOR","bass":"D","startStep":0,"endStep":4,"tones":["Bb","D","F"]},
+                 {"root":"G","quality":"MINOR","bass":"G","startStep":4,"endStep":12,"tones":["G","Bb","D"]}]},
+                 {"allowedSteps":[[6,6],[3,3,6],[6,3,3],[3,3,3,3]],"chords":[
+                 {"root":"F","quality":"MAJOR","bass":"F","startStep":0,"endStep":12,"tones":["F","A","C"]}]}]}
                 """), JSON.readTree(prompt.user()));
+    }
+
+    @Test
+    void allowsNonChordTonesWhenNoChordToneFits() {
+        var request = parser.parseRequest(INPUT.replace("55", "60").replace("70", "60"));
+        var user = JSON.readTree(builder.prepare(request).prompt().user());
+        assertEquals(JSON.readTree("[]"), user.at("/measures/0/chords/0/tones"));
+        assertEquals(JSON.readTree("[\"C\"]"), user.at("/measures/1/chords/0/tones"));
     }
 
     @Test
@@ -56,8 +66,7 @@ class MelodyPromptBuilderTest {
         var second = builder.prepare(parser.parseRequest(INPUT.replace("\"denominator\":8", "\"denominator\":4")
                 .replace("\"numerator\":6", "\"numerator\":4").replace("\"units\":4", "\"units\":2")
                 .replace("\"units\":6", "\"units\":4")));
-        assertTrue(first.prompt().system().contains("[6, 6]"));
-        assertTrue(second.prompt().system().contains("[8, 8]"));
+        assertEquals(first.prompt().system(), second.prompt().system());
         var measures = first.format().at("/properties/measures");
         assertEquals(2, measures.get("minItems").intValue());
         assertEquals(2, measures.get("maxItems").intValue());
@@ -65,7 +74,9 @@ class MelodyPromptBuilderTest {
         assertEquals(24, MelodySchema.definition().at(path + "/maxItems").intValue());
         for (var format : java.util.List.of(first, second)) {
             int capacity = JSON.readTree(format.prompt().user()).get("stepsPerMeasure").intValue();
-            var patterns = format.format().at(path + "/anyOf");
+            var patterns = format == first
+                    ? format.format().at("/properties/measures/prefixItems/0/properties/events/anyOf")
+                    : format.format().at(path + "/anyOf");
             assertTrue(patterns.size() >= 2);
             for (var pattern : patterns) {
                 int total = 0;
@@ -116,8 +127,11 @@ class MelodyPromptBuilderTest {
         String bar = """
                 {"events":[{"type":"NOTE","pitchClass":"%s","octave":%d,"steps":6},{"type":"REST","steps":6}]}
                 """.formatted(name, octave);
-        String output = "{\"measures\":[" + bar + "," + bar + "]}";
+        String aligned = bar.replace("\"steps\":6}", "\"steps\":4}").replace("\"REST\",\"steps\":4", "\"REST\",\"steps\":8");
+        String output = "{\"measures\":[" + aligned + "," + bar + "]}";
         assertEquals(allowed, schema.validate(JSON.readTree(output)).isEmpty());
+        assertFalse(schema.validate(JSON.readTree(output.replace(aligned, bar))).isEmpty());
+        assertFalse(schema.validate(JSON.readTree(output.replace(bar, aligned))).isEmpty());
         assertFalse(schema.validate(JSON.readTree(output.replace("6}", "7}"))).isEmpty());
     }
 

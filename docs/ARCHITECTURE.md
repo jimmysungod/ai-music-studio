@@ -2,7 +2,7 @@
 
 ## M07 單聲部旋律驗證
 
-MelodyPromptBuilder.prepare 接受已驗證的 MelodyRequest。模板 melody-structured 1.1.0 將節奏候選放入系統提示，並與 format 共用。MelodySchema 依書寫八度篩選音域，再以固定長度的 prefixItems 限制各事件時值。使用者提示保留 JSON 資料，與和弦提示共用 contextJson。每小節從零起算，將 units 乘以 16 / denominator 得到和弦格數，使用左閉右開的 startStep、endStep。Prepared 封裝 GenerationPrompt 和 MelodySchema.forGeneration 產生的 format，供 OllamaClient.generate 使用。
+MelodyPromptBuilder.prepare 接受已驗證的 MelodyRequest。模板 melody-structured 1.2.0 將逐小節節奏候選 allowedSteps 放入使用者提示，並與 format 共用。accentSteps 沿用 MelodyMeter 的強拍定義，tones 僅列出音域內可用的和弦音。MelodySchema 依書寫八度篩選音域，再以固定長度的 prefixItems 限制各事件時值。使用者提示保留 JSON 資料，與和弦提示共用 contextJson。每小節從零起算，將 units 乘以 16 / denominator 得到和弦格數，使用左閉右開的 startStep、endStep。Prepared 封裝 GenerationPrompt 和 MelodySchema.forGeneration 產生的 format，供 OllamaClient.generate 使用。
 
 [旋律契約](M07_MELODY_CONTRACT.md) 的兩份 Schema 位於 backend/src/main/resources/schema。MelodyParser 與 ChordProgressionParser 共用 StrictMusicJson。前者重用後者驗證和弦稿，保留和弦警告。MelodyValidator 將事件轉成 M05 音樂物件並檢查音域和小節容量。MelodyHarmony 按十六分音符格比對調性與和弦，回傳警告及事件位置。
 

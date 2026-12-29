@@ -1,6 +1,6 @@
 # AI Music Studio
 
-M07 已提供 `POST /api/melodies/generate`。請參閱[旋律請求範例與回應契約](docs/M07_MELODY_CONTRACT.md)。在 backend 執行 `mvn "-Dtest=MelodyContractExamplesTest,MelodyParserTest,MelodyPromptBuilderTest,MelodyGenerationServiceTest,MelodyApiTest" test` 可離線驗證。[本機模型驗收](docs/M07_LIVE_MELODIES.md)已通過兩輪複驗。模板 1.1.0 每小節提供四種節奏，每組含 2 至 4 個事件。
+M07 已提供 `POST /api/melodies/generate`。請參閱[旋律請求範例與回應契約](docs/M07_MELODY_CONTRACT.md)。在 backend 執行 `mvn "-Dtest=MelodyContractExamplesTest,MelodyParserTest,MelodyPromptBuilderTest,MelodyGenerationServiceTest,MelodyApiTest" test` 可離線驗證。[本機模型驗收](docs/M07_LIVE_MELODIES.md)已通過兩輪複驗。模板 1.2.0 每小節提供四種對齊和弦的節奏，每組含 2 至 4 個事件。
 
 和弦模板 1.2.0 提供調內三和弦與低音候選。查看[三版提示比較及複驗結果](docs/M06_CHORD_QUALITY.md)。
 

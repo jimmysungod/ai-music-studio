@@ -1,9 +1,11 @@
 package com.aimusic.backend;
 
 import com.aimusic.backend.client.OllamaClient;
+import com.aimusic.backend.dto.Melody;
 import com.aimusic.backend.dto.OllamaOptions;
 import com.aimusic.backend.dto.OllamaResponse;
 import com.aimusic.backend.validation.ChordProgressionParser;
+import com.aimusic.backend.validation.MelodyMeter;
 import com.aimusic.backend.validation.MelodyParser;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -18,6 +20,8 @@ import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,7 +53,8 @@ class LiveMelodyGenerationTest {
             "four,6,8,4,55,79",
             "eight,4,4,8,48,84",
             "limit,4,4,1,60,72",
-            "recovery,4,4,1,60,72"
+            "recovery,4,4,1,60,72",
+            "mixed,4,4,3,55,79"
     })
     void evaluate(String id, int n, int d, int count, int low, int high) {
         boolean limit = id.equals("limit");
@@ -72,7 +77,7 @@ class LiveMelodyGenerationTest {
         var bars = input.putObject("progression").putArray("measures");
         for (int i = 0; i < count; i++) {
             var chords = bars.addObject().putArray("chords");
-            int split = n / 2;
+            int split = id.equals("mixed") ? i + 1 : n / 2;
             chords.addObject().put("root", "C").put("quality", "MAJOR").put("bass", "C").put("units", split);
             chords.addObject().put("root", "G").put("quality", "MAJOR").put("bass", "G").put("units", n - split);
         }
@@ -108,8 +113,32 @@ class LiveMelodyGenerationTest {
         assertEquals(200, status);
         assertEquals("stop", raw.doneReason());
         var parser = new MelodyParser(new ChordProgressionParser());
-        var valid = parser.parse(raw.response(), parser.parseRequest(input.toString()));
+        var request = parser.parseRequest(input.toString());
+        var valid = parser.parse(raw.response(), request);
         assertEquals(JSON.valueToTree(valid.melody()), body.get("melody"));
         assertEquals(JSON.valueToTree(valid.warnings()), body.get("warnings"));
+        var rhythms = new HashSet<List<Integer>>();
+        int aligned = 0;
+        int events = 0;
+        int notes = 0;
+        int accents = 0;
+        for (int i = 0; i < count; i++) {
+            var bar = valid.melody().measures().get(i);
+            int boundary = request.progression().measures().get(i).chords().getFirst().units() * (16 / d);
+            rhythms.add(bar.events().stream().map(event -> event.steps()).toList());
+            int startStep = 0;
+            for (var event : bar.events()) {
+                if (startStep == boundary) aligned++;
+                if (event instanceof Melody.NoteEvent) {
+                    notes++;
+                    if (MelodyMeter.accented(request.context().meter(), startStep)) accents++;
+                }
+                events++;
+                startStep += event.steps();
+            }
+        }
+        System.out.printf("METRIC %s aligned=%d distinct=%d events=%d notes=%d accents=%d%n",
+                id, aligned, rhythms.size(), events, notes, accents);
+        assertEquals(count, aligned);
     }
 }

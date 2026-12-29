@@ -4,7 +4,7 @@ import com.aimusic.backend.music.TimeSignature;
 import java.util.Map;
 import java.util.Set;
 
-final class MelodyMeter {
+public final class MelodyMeter {
     private static final Map<TimeSignature, Set<Integer>> ACCENTS = Map.of(
             new TimeSignature(2, 4), Set.of(0),
             new TimeSignature(3, 4), Set.of(0),
@@ -21,7 +21,7 @@ final class MelodyMeter {
         return ACCENTS.containsKey(meter);
     }
 
-    static boolean accented(TimeSignature meter, int step) {
+    public static boolean accented(TimeSignature meter, int step) {
         return ACCENTS.get(meter).contains(step);
     }
 }

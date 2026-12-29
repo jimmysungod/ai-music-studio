@@ -14,7 +14,7 @@ import java.util.List;
 
 import static com.aimusic.backend.dto.MelodyDiagnostic.Code.*;
 
-final class MelodyHarmony {
+public final class MelodyHarmony {
     private MelodyHarmony() {}
 
     static List<MelodyDiagnostic> warnings(MelodyRequest request, List<Measure> bars) {
@@ -59,7 +59,7 @@ final class MelodyHarmony {
         return duration.numerator().multiply(BigInteger.valueOf(16)).divide(duration.denominator()).intValueExact();
     }
 
-    private static Chord chord(ChordProgression.Entry entry) {
+    public static Chord chord(ChordProgression.Entry entry) {
         return new Chord(ChordProgressionValidator.pitch(entry.root()), entry.quality(),
                 ChordProgressionValidator.pitch(entry.bass()));
     }

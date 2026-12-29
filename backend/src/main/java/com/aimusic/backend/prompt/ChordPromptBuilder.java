@@ -64,7 +64,7 @@ public final class ChordPromptBuilder {
         return user;
     }
 
-    private static String spelling(PitchClass tonic) {
+    static String spelling(PitchClass tonic) {
         return tonic.name().name() + switch (tonic.accidental()) {
             case NATURAL -> "";
             case FLAT -> "b";

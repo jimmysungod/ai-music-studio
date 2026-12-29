@@ -30,6 +30,11 @@ public final class DiatonicTriads {
         return List.copyOf(candidates);
     }
 
+    public static List<PitchClass> spellTones(Chord chord) {
+        var tones = chord.chordSemitones();
+        return List.of(chord.root(), spell(chord.root(), 2, tones.get(1)), spell(chord.root(), 4, tones.get(2)));
+    }
+
     private static PitchClass spell(PitchClass tonic, int degree, int semitone) {
         var letters = NoteName.values();
         var letter = letters[(tonic.name().ordinal() + degree) % letters.length];
