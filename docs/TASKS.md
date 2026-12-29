@@ -97,4 +97,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M07-08 · DONE · 比較和弦切換位置與節奏樣式，加入對齊候選並評估警告、節奏變化及合格率。
 - M07-09 · DONE · Vue 旋律創作介面，保留和弦原稿與設定快照，提供音域設定、生成、警告定位與過期回應防護。
 - M07-10 · DONE · 透過瀏覽器、Vite、Spring Boot 與本機 Ollama 實測和弦到旋律的完整流程，核對快照、警告及換稿。[兩輪報告](M07_BROWSER_ACCEPTANCE.md)
-- M07-11 · PROPOSED · 固定拍號、小節數、音域與和弦功能，比較 Db 與其他調性的旋律警告分布。
+- M07-11 · DONE · 固定拍號、小節數、音域與和弦功能，比較 Db 與其他調性的旋律警告分布。[實測結果](M07_MELODY_KEY_STUDY.md)
+- M07-12 · PROPOSED · 在測試中比較原始 tones 與並列同音異名的提示，維持模型、輸入及 Schema，評估警告與成功率。
