@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Melody request envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["context", "progression", "range"],
+  "properties": {
+    "context": {
+      "type": "object",
+      "description": "Validate with the existing chord-request-v1 schema and parser."
+    },
+    "progression": {
+      "type": "object",
+      "description": "Validate with chord-progression-v1 and the supplied context."
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lowMidi", "highMidi"],
+      "properties": {
+        "lowMidi": { "type": "integer", "minimum": 0, "maximum": 127 },
+        "highMidi": { "type": "integer", "minimum": 0, "maximum": 127 }
+      }
+    }
+  }
+}

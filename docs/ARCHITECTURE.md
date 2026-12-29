@@ -1,5 +1,9 @@
 # 系統架構
 
+## M07 單聲部旋律（設計中）
+
+[契約草案](M07_MELODY_CONTRACT.md) 將 M06 請求設定、原始和弦進行和音域組成旋律輸入。後續以 M06 解析器重驗和聲，M05 Pitch、NoteDuration、Note、Rest 與 Measure 表示單聲部事件。兩條時間軸按小節與十六分音符格對齊。現階段僅有 docs 下的兩份草案 Schema 和測試，尚無執行期 DTO、Service 或 API。
+
 ## M06 和弦生成服務
 
 DiatonicTriads.forKey 由音階的第 i、i+2、i+4 個音建立候選，跨八度循環取值。ChordPromptBuilder 將根音、性質與三種低音寫進 system。ChordSchema 依 Chord.contains 建立 42 組根音與性質的低音限制，按時值位置深複製。此限制與調性無關，調外音仍可送到驗證器產生警告。

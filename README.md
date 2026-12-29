@@ -1,5 +1,7 @@
 # AI Music Studio
 
+M07 已建立[單聲部旋律契約草案與驗收案例](docs/M07_MELODY_CONTRACT.md)。在 backend 執行 `mvn "-Dtest=MelodyContractExamplesTest" test` 可離線核對文件範例。旋律生成功能尚未接入。
+
 和弦模板 1.2.0 提供調內三和弦與低音候選。查看[三版提示比較及複驗結果](docs/M06_CHORD_QUALITY.md)。
 
 和弦功能已完成[兩輪瀏覽器端到端驗收](docs/M06_BROWSER_ACCEPTANCE.md)。本機後端與 Ollama 啟動後，可在 frontend 執行 `node scripts/check-live-chords.mjs` 重新驗收。腳本自行啟動 Vite，需保留 5173 埠。

@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M07-01 · 旋律契約設計
+
+完成[旋律契約](M07_MELODY_CONTRACT.md)、請求外層與旋律輸出 Schema 草案及離線範例。暫存副本 mvn -o clean test 共 499 項，485 通過、14 跳過，零失敗與錯誤。MelodyContractExamplesTest 12 項全過。前端 node --test 15 項全過，npm run build 成功。未實作正式旋律解析、警告或 API，未執行 Ollama、瀏覽器、ABC、播放與 MIDI 實測。建議接續 M07-02。
+
 ## 2026-12-29 · M06-10 · 調性與轉位品質評估
 
 完成 DiatonicTriads、chords-structured 1.2.0、生成低音限制與[三版瀏覽器比較](M06_CHORD_QUALITY.md)。初版實測曾出現 INVALID_BASS，新增條件約束後六項實機 API 探測通過。定稿兩輪 Edge 複驗 13/13，72 個和弦有 1 個警告，第一／第二轉位為 39／16，兩次 400 後恢復。暫存副本 mvn -o clean test 共 487 項，473 通過、14 跳過，零失敗與錯誤。Node 15 項、前端建置及雙視窗 Edge 模擬回歸通過。未測聽感、其他模型與硬體。既有路由警告仍在。下一步提案為 M07-01。
