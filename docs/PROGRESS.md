@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M07-10 · 和弦到旋律端到端驗收
+
+擴充 check-live-chords.mjs 的 --melodies 模式。[最終兩輪](M07_BROWSER_ACCEPTANCE.md)均通過，10 份畫面旋律與 2 筆延遲回應驗證成功。後端暫存副本 mvn -o clean test 571 項，556 通過、15 略過。前端 node --test 21/21、腳本語法與 npm.cmd run build 通過。實機未觀察到休止符或跨界延音，未驗證聽感。空路由表警告仍存在。下一步提案為 M07-11 固定條件比較調性。
+
 ## 2026-12-29 · M07-09 · Vue 和弦與旋律工作區
 
 完成和弦快照、音域設定、旋律顯示、警告定位、取消與過期回應防護。前端 node --test 21/21、npm.cmd run build 通過。node scripts/check-lyrics-recovery.mjs 使用模擬 fetch，Edge 390 與 1280 視窗設定均通過，另檢查旋律區 280px 內容寬度。後端暫存副本 mvn -o clean test 共 571 項，556 通過、15 略過。未測真實瀏覽器至 Ollama 全流程，列為 M07-10 提案。
