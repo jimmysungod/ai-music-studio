@@ -2,6 +2,7 @@ package com.aimusic.backend;
 
 import com.aimusic.backend.dto.Melody;
 import com.aimusic.backend.dto.MelodyDiagnostic;
+import com.aimusic.backend.prompt.MelodyPromptBuilder;
 import com.aimusic.backend.validation.MelodyMeter;
 import com.aimusic.backend.validation.MelodyParser;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -13,6 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
@@ -24,12 +26,15 @@ import java.util.stream.Stream;
 
 import static com.aimusic.backend.dto.MelodyDiagnostic.Code.*;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "server.address=127.0.0.1", "ollama.base-url=http://127.0.0.1:11434",
         "ollama.model=qwen3:4b-instruct"
 })
-@EnabledIfEnvironmentVariable(named = "RUN_LIVE_MELODY_KEYS", matches = "true")
+@EnabledIfEnvironmentVariable(named = "RUN_LIVE_MELODY_KEYS", matches = "true|aliases")
 @Execution(ExecutionMode.SAME_THREAD)
 class LiveMelodyKeyStudyTest {
     private record Key(String tonic, String dominant) {}
@@ -44,11 +49,21 @@ class LiveMelodyKeyStudyTest {
     @Autowired
     private MelodyParser parser;
 
+    @MockitoSpyBean
+    private MelodyPromptBuilder builder;
+
     // Every key occupies every position once. Keep all trials, including failures.
     static Stream<Arguments> trials() {
         int size = KEYS.size();
-        return IntStream.range(0, size * size).mapToObj(i ->
-                Arguments.of(i / size + 1, KEYS.get((i % size + i / size) % size)));
+        boolean paired = "aliases".equals(System.getenv("RUN_LIVE_MELODY_KEYS"));
+        return IntStream.range(0, size * size).boxed().flatMap(i -> {
+            int round = i / size;
+            int index = (i % size + round) % size;
+            var key = KEYS.get(index);
+            if (!paired) return Stream.of(Arguments.of(round + 1, key, "baseline"));
+            var order = (round + index) % 2 == 0 ? List.of("A", "B") : List.of("B", "A");
+            return order.stream().map(group -> Arguments.of(round + 1, key, group));
+        });
     }
 
     private static JsonNode input(Key key) {
@@ -69,7 +84,11 @@ class LiveMelodyKeyStudyTest {
 
     @ParameterizedTest
     @MethodSource("trials")
-    void compare(int round, Key key) {
+    void compare(int round, Key key, String group) {
+        if (group.equals("B")) {
+            doAnswer(call -> ToneAliases.expand((MelodyPromptBuilder.Prepared) call.callRealMethod()))
+                    .when(builder).prepare(any());
+        }
         var input = input(key);
         var request = parser.parseRequest(input.toString());
         assertTrue(request.chordWarnings().isEmpty());
@@ -79,12 +98,13 @@ class LiveMelodyKeyStudyTest {
         try {
             body = client.post().uri("/api/melodies/generate").body(input).retrieve().body(JsonNode.class);
         } catch (RestClientResponseException error) {
-            System.out.printf("KEY_FAILURE round=%d key=%s status=%d%n", round, key.tonic(),
+            System.out.printf("KEY_FAILURE round=%d key=%s group=%s status=%d%n", round, key.tonic(), group,
                     error.getStatusCode().value());
             fail("Generation failed for " + key.tonic() + " in round " + round);
             return;
         }
         long ms = (System.nanoTime() - start) / 1_000_000;
+        verify(builder).prepare(request);
         assertNotNull(body);
         assertEquals("qwen3:4b-instruct", body.path("model").asString());
         assertEquals("1.0.0", body.path("schemaVersion").asString());
@@ -107,8 +127,9 @@ class LiveMelodyKeyStudyTest {
                 startStep += event.steps();
             }
         }
-        System.out.printf("KEY_ROW,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d%n",
-                round, key.tonic(), notes, accents, rests, sharps, flats,
+        String prefix = group.equals("baseline") ? "KEY_ROW" : "KEY_AB," + group;
+        System.out.printf("%s,%d,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d%n",
+                prefix, round, key.tonic(), notes, accents, rests, sharps, flats,
                 count(warnings, OUT_OF_KEY), count(warnings, ACCENT_NON_CHORD), count(warnings, HELD_NON_CHORD), ms);
     }
 

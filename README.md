@@ -2,6 +2,8 @@
 
 [旋律調性比較](docs/M07_MELODY_KEY_STUDY.md)記錄五個大調的 25 次本機推論、警告率與重跑方式。
 
+[同音異名提示對照](docs/M07_TONE_ALIASES.md)記錄 50 次 A/B 推論。正式提示維持 1.2.0。
+
 和弦到旋律已通過[兩輪瀏覽器實機驗收](docs/M07_BROWSER_ACCEPTANCE.md)。啟動本機後端及 Ollama，保留 5173 埠，在 frontend 執行 `node scripts/check-live-chords.mjs --melodies` 可重跑。
 
 M07 已提供 `POST /api/melodies/generate`。請參閱[旋律請求範例與回應契約](docs/M07_MELODY_CONTRACT.md)。在 backend 執行 `mvn "-Dtest=MelodyContractExamplesTest,MelodyParserTest,MelodyPromptBuilderTest,MelodyGenerationServiceTest,MelodyApiTest" test` 可離線驗證。[本機模型驗收](docs/M07_LIVE_MELODIES.md)已通過兩輪複驗。模板 1.2.0 每小節提供四種對齊和弦的節奏，每組含 2 至 4 個事件。
