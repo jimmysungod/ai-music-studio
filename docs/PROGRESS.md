@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M07-04 · 旋律生成服務
+
+完成 Service、例外分類與模擬 HTTP 測試。暫存副本 mvn -o clean test 共 540 項，526 通過（含新增 16 項）、14 略過、零失敗。前端 node --test 15 項通過，npm.cmd run build 成功。未測真實 Ollama、生成品質、旋律 API 或瀏覽器。下一步提案為 M07-05 REST API。
+
 ## 2026-12-29 · M07-03 · 旋律提示與請求組裝
 
 完成提示分離、和弦位置換算與動態 format。暫存副本執行 mvn -o clean test 共 524 項，510 通過（含新增 3 項）、14 略過、零失敗。前端 node --test 15 項通過，npm.cmd run build 成功。僅模擬 HTTP，未測真實 Ollama、生成品質及瀏覽器。下一步提案為 M07-04 旋律生成服務。

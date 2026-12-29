@@ -1,5 +1,9 @@
 # 技術決策紀錄
 
+## ADR-054 · M07-04 生成失敗分類
+
+沿用 M06 的 TIMEOUT、UPSTREAM_FAILURE、INVALID_RESPONSE、TRUNCATED，不轉送上游錯誤本文。完整回應中的旋律若無效，保留 InvalidMelodyException 的診斷位置與數值。逾時後交由呼叫端決定是否重試，避免重複推論。
+
 ## ADR-053 · M07-03 依拍號縮小模型輸出範圍
 
 每次複製輸出 Schema，固定小節數，以小節容量限制事件數與 NOTE、REST 個別時值。這可保留不同請求的獨立性。音域透過提示傳遞，時值總和與實際音高仍交給 Java 驗證，避免列舉所有節奏與音高組合。

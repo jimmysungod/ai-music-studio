@@ -4,7 +4,9 @@
 
 MelodyPromptBuilder.prepare 接受已驗證的 MelodyRequest。模板 melody-structured 1.0.0 分開固定規則與 JSON 資料，與和弦提示共用 contextJson。每小節從零起算，將 units 乘以 16 / denominator 得到和弦格數，使用左閉右開的 startStep、endStep。Prepared 封裝 GenerationPrompt 和 MelodySchema.forGeneration 產生的 format，供 OllamaClient.generate 使用。
 
-[旋律契約](M07_MELODY_CONTRACT.md) 的兩份 Schema 位於 backend/src/main/resources/schema。MelodyParser 與 ChordProgressionParser 共用 StrictMusicJson。前者重用後者驗證和弦稿，保留和弦警告。MelodyValidator 將事件轉成 M05 音樂物件並檢查音域和小節容量。MelodyHarmony 按十六分音符格比對調性與和弦，回傳警告及事件位置。尚無旋律生成服務與 API。
+[旋律契約](M07_MELODY_CONTRACT.md) 的兩份 Schema 位於 backend/src/main/resources/schema。MelodyParser 與 ChordProgressionParser 共用 StrictMusicJson。前者重用後者驗證和弦稿，保留和弦警告。MelodyValidator 將事件轉成 M05 音樂物件並檢查音域和小節容量。MelodyHarmony 按十六分音符格比對調性與和弦，回傳警告及事件位置。
+
+MelodyGenerationService.generate 接收已驗證的 MelodyRequest，經提示組裝、OllamaClient 呼叫與截斷檢查後，交由 MelodyParser 依原請求驗證。成功回傳實際模型、Java 指定的 Schema 版本、旋律及旋律警告。和弦警告保留在請求快照。尚無旋律 API。
 
 ## M06 和弦生成服務
 

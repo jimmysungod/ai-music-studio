@@ -90,4 +90,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M07-01 · DONE · 設計旋律資料契約，定義和弦時間對齊、音域、音符與休止符規則及驗收案例。
 - M07-02 · DONE · 以固定資料實作旋律 DTO、嚴格解析、音域與小節驗證、和弦邊界及警告定位測試。
 - M07-03 · DONE · 設計旋律 Prompt Builder 與 Ollama format 請求組裝，以固定資料驗證和弦及音域提示。
-- M07-04 · PROPOSED · 實作旋律生成 Service，以模擬 HTTP 測試成功、逾時、截斷、空回應及旋律驗證失敗。
+- M07-04 · DONE · 實作旋律生成 Service，以模擬 HTTP 測試成功、逾時、截斷、空回應及旋律驗證失敗。
+- M07-05 · PROPOSED · 新增旋律 REST API，驗證請求與 400、502、504 錯誤映射。
