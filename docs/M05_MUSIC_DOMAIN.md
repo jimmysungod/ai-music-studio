@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 至 M05-07 已實作音高、音高類別、時值、音符、休止符、拍號與單聲部小節，其餘為設計稿。M04 的歌詞 API 保持原有契約。
+M05-02 至 M05-08 已實作音高、音高類別、時值、音符、休止符、拍號、單聲部小節與調性，其餘為設計稿。M04 的歌詞 API 保持原有契約。
 
 ## 一、先讀懂一小節
 
@@ -148,6 +148,29 @@ bSharp.atOctave(3).toPitchClass().equals(bSharp); // true
 
 降 C 的半音位置為 11，Cb4 的 MIDI 編號為 59。toPitchClass() 不保留八度，還原時須自行提供原來的記譜八度。超出 MIDI 範圍時由 Pitch 拒絕。詳見 [PitchClassTest](../backend/src/test/java/com/aimusic/backend/music/PitchClassTest.java)。
 
+### M05-08 · 主音、調式與調內音
+
+主音是音階的起點。[Mode](../backend/src/main/java/com/aimusic/backend/music/Mode.java) 定義各音與主音相距的半音數。下表的相鄰間距包含第七音回到高八度主音的一步，偏移清單只列七個音。
+
+| 調式 | 相鄰間距（半音） | semitoneOffsets() |
+|---|---|---|
+| MAJOR 大調 | 2、2、1、2、2、2、1 | 0、2、4、5、7、9、11 |
+| NATURAL_MINOR 自然小調 | 2、1、2、2、1、2、2 | 0、2、3、5、7、8、10 |
+
+[MusicalKey](../backend/src/main/java/com/aimusic/backend/music/MusicalKey.java) 的 scaleSemitones() 從主音開始，依音級順序回傳不可修改的清單。C 大調與 A 自然小調是關係大小調，半音位置集合相同，主音和順序不同。C 大調與 C 自然小調共用主音，後者的第三、六、七音各低一個半音。
+
+```java
+var key = new MusicalKey(new PitchClass(NoteName.G, Accidental.NATURAL), Mode.MAJOR);
+key.scaleSemitones(); // [7, 9, 11, 0, 2, 4, 6]
+key.contains(new PitchClass(NoteName.F, Accidental.SHARP));   // true
+key.contains(new PitchClass(NoteName.G, Accidental.FLAT));    // true
+key.contains(new PitchClass(NoteName.F, Accidental.NATURAL)); // false
+```
+
+判斷 C 是否在 G 大調時，Math.floorMod(0 - 7, 12) 得到 5，即第四音的偏移。已知 Pitch 可先呼叫 toPitchClass()。G 大調第七音通常寫作 F♯，G♭ 與它同音，因此也通過半音判定。contains 不負責決定記譜拼寫。調外音可作為創作選擇保留。主音、調式與候選音均不可為 null。
+
+[MusicalKeyTest](../backend/src/test/java/com/aimusic/backend/music/MusicalKeyTest.java) 使用相鄰間距累加驗算 42 組主音拼寫與調式，再逐一檢查 21 種候選拼寫，共 882 組調內外判斷。
+
 ## 二、Java 模型與候選設計
 
 建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
@@ -162,7 +185,7 @@ bSharp.atOctave(3).toPitchClass().equals(bSharp); // true
 | Tempo(int quarterNotesPerMinute) | 正整數 QPM。輸出格式的精度和範圍另由轉換器檢查 |
 | Measure(TimeSignature meter, List<MusicalEvent> events) | 單一旋律聲部，依序累加決定起點。List.copyOf 防禦性複製，事件本身也須不可變 |
 | PitchClass(NoteName name, Accidental accidental) | 保留無八度的拼寫並計算半音位置，供調性與和弦使用 |
-| MusicalKey(PitchClass tonic, Mode mode) | 主音與調式，初版候選 MAJOR、MINOR。調外音先給提示，交由使用者決定 |
+| MusicalKey(PitchClass tonic, Mode mode) | 主音與調式，支援 MAJOR、NATURAL_MINOR。調內判斷只回傳布林值 |
 | Chord(PitchClass root, ChordQuality quality, PitchClass bass) | 根音、性質與低音。原位低音等於根音。大三和弦距根音 0、4、7 半音，小三和弦為 0、3、7。實際音域與排列另由配器決定 |
 
 和弦符號不指定八度。和聲時間軸可用小節、偏移、時值及 Chord 表達，與旋律平行。三個和弦音同時持續四分音符時只佔 1/4，不可把三個音的時值串接。首版範例聚焦單聲部完整小節，弱起、跨小節延音、變拍與複音需要額外規則，尚未定案。
@@ -207,4 +230,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-音高、音高類別、時值、事件、拍號及單聲部小節已完成。建議接續處理調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+音高、音高類別、時值、事件、拍號、單聲部小節及調性已完成。建議接續處理和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。

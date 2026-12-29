@@ -2,7 +2,9 @@
 
 ## M05 音樂領域
 
-PitchClass 保存無八度的音名與升降記號。Pitch.toPitchClass() 移除八度，PitchClass.atOctave(int) 以指定的記譜八度建立 Pitch，沿用 MIDI 範圍驗證。semitone() 提供 0–11 的半音位置，供後續調性與和弦計算。
+Mode 保存相對主音的七個半音偏移。MusicalKey 以主音 PitchClass 與 Mode 表示調性。scaleSemitones() 依音階順序列出相對 C 的位置，contains(PitchClass) 比對半音位置，不驗證音名拼寫或自動修改調外音。尚未接入 AI 或 HTTP。
+
+PitchClass 保存無八度的音名與升降記號。Pitch.toPitchClass() 移除八度，PitchClass.atOctave(int) 以指定的記譜八度建立 Pitch，沿用 MIDI 範圍驗證。semitone() 提供 0–11 的半音位置，供調性與後續和弦計算。
 
 MusicalEvent 是單聲部的 sealed interface，僅允許 Note 與 Rest。兩個 record 透過 duration() 提供正時值，只有 Note 提供 pitch()。事件不保存起點，依序累加時必須包含休止符。
 

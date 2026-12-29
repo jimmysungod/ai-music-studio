@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M05-08 · 調性模型
+
+新增 Mode、MusicalKey、MusicalKeyTest。暫存副本 mvn clean test 共 396 項，383 通過、13 跳過。調性測試 8/8 通過，內含 882 組調內外判斷。前端 npm run build 通過。未執行 Ollama、瀏覽器、ABC 或 MIDI 檔案測試。下一步提案 M05-09。
+
 ## 2026-12-29 · M05-07 · 音高類別
 
 新增 PitchClass、PitchClassTest 及 Pitch.toPitchClass()。暫存副本 mvn clean test 共 388 項，375 通過、13 跳過。音高類別 26/26 通過，涵蓋 21 種拼寫、十二個半音位置、跨八度轉換、同音異名、MIDI 邊界與空值。前端 npm run build 通過。未執行 Ollama、瀏覽器、ABC 或 MIDI 檔案測試。下一步提案 M05-08。
