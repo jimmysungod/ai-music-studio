@@ -1,0 +1,92 @@
+# M06-01 · 和弦進行資料契約草案 v1
+
+本文件和 [JSON Schema](chord-progression-v1.schema.json) 供後續實作與測試。尚未註冊 API 或接入 Ollama。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
+
+## 1. 請求與責任
+
+由 Java 先驗證請求，再把固定條件交給模型。以下為最小輸入範例。
+
+```json
+{
+  "key": { "tonic": "C", "mode": "MAJOR" },
+  "meter": { "numerator": 4, "denominator": 4 },
+  "measureCount": 2
+}
+```
+
+- 三個欄位及子欄位均必填，拒絕 null、額外欄位和型別轉換。tonic 採下述音名，mode 為 MAJOR 或 NATURAL_MINOR。拍號分子為正 int，分母為 int 範圍內的 2 的非負整數次方。以 MusicalKey、TimeSignature 建立單一調性與拍號。
+- 建議每次 1 至 8 小節，每小節 1 至 2 個連續和弦，限制回應長度。上限是首版設計選擇，尚無模型效能實測。速度不影響譜面時值。
+- Java 保存原請求。成功回應擬含 schemaVersion（Java 指定的字串 "1.0.0"）、model（上游回報）、progression（驗證後的內層物件）和 warnings（可空陣列）。由使用者選擇保留或修改。
+
+## 2. AI 內層輸出
+
+```json
+{
+  "measures": [
+    { "chords": [
+      { "root": "C", "quality": "MAJOR", "bass": "E", "units": 2 },
+      { "root": "A", "quality": "MINOR", "bass": "A", "units": 2 }
+    ] },
+    { "chords": [
+      { "root": "G", "quality": "MAJOR", "bass": "G", "units": 4 }
+    ] }
+  ]
+}
+```
+
+root 和 bass 使用 A 至 G，可接單一 ASCII # 或 b，保留拼寫，無八度。quality 只接受 MAJOR 或 MINOR。原位重填根音為低音，轉位填三音或五音。七和弦、減三和弦、非和弦低音均超出首版範圍，不自動替換。
+
+units 為正整數，單位是全音符的 1/denominator。每小節起點歸零，依序先記下累計單位再加 units。零起點用整數 0 保存，NoteDuration 只表示正時值。第一小節 C/E 從 0 開始，Am 從 2/4 開始，各佔 2/4。6/8 可分為 3+3，3/4 可分為 1+2，但無法表達兩個各佔 3/8 的和弦。需要更細分割時可改用有理數，代價是增加欄位與約分驗證。
+
+和聲與旋律共用小節座標，分開儲存。每個和弦只計一次時值。首版不支援空白、重疊或跨小節延續記號。相鄰重複和弦允許保留。
+
+## 3. Java 驗證順序
+
+1. 無效請求在呼叫前拒絕。上游逾時、連線失敗、截斷、空白或格式錯誤沿用 M04 的失敗處理，不交付部分進行。
+2. 嚴格解析單一 JSON，拒絕重複鍵、尾隨內容及隱式轉型。依 Schema 核對欄位、拼寫、整數範圍及陣列大小。另比對 measures.size() 與請求 measureCount。Schema 無法單獨保證符合請求。
+3. 將音名拆為 NoteName 與 Accidental。以 Chord 建構子驗證低音，按半音等價判斷。以 long 累加 units，首次超量立即回報，結尾不足指向該小節。每小節總和必須等於分子。
+4. 比較全部和弦成員與調內半音集合。若有調外音，每個和弦只提醒一次，保留原拼寫與轉位。硬錯誤拒絕整份結果，不補拍或改調。
+
+以下為已解析欄位的 Java 核心示例。呼叫端負責結構檢查、定位及將建構子錯誤映射為 INVALID_BASS。每小節檢查一次容量，每和弦檢查一次調外音。
+
+```java
+static void checkCapacity(TimeSignature meter, List<Integer> units) {
+    long total = 0;
+    for (int value : units) {
+        if (value <= 0) {
+            throw new IllegalArgumentException("INVALID_UNITS");
+        }
+        total += value;
+        if (total > meter.numerator()) {
+            throw new IllegalArgumentException("MEASURE_OVERFLOW");
+        }
+    }
+    if (total != meter.numerator()) {
+        throw new IllegalArgumentException("MEASURE_UNDERFULL");
+    }
+}
+
+static boolean needsWarning(MusicalKey key, PitchClass root, ChordQuality quality, PitchClass bass) {
+    Chord chord = new Chord(root, quality, bass);
+    return !key.scaleSemitones().containsAll(chord.chordSemitones());
+}
+```
+
+## 4. 驗收案例
+
+以下各列獨立修改第二節的輸出範例。診斷包含 code、path（從零起算的 JSON Pointer），數量錯誤另附 expected 與 actual。畫面序號從 1 起算。
+
+| 修改 | 預期處理 | path |
+|---|---|---|
+| 原樣 | 通過，無警告 | — |
+| 移除第二小節 | MEASURE_COUNT_MISMATCH，預期 2、實際 1 | /measures |
+| 第一小節新增第三個和弦 | Schema 拒絕 | /measures/0/chords |
+| 首個 quality 改為 DOMINANT7 | Schema 拒絕 | /measures/0/chords/0/quality |
+| 首個 bass 改為 D | INVALID_BASS | /measures/0/chords/0/bass |
+| 第二個 units 改為 3 | MEASURE_OVERFLOW，預期 4、實際 5 | /measures/0/chords/1/units |
+| 末個 units 改為 3 | MEASURE_UNDERFULL，預期 4、實際 3 | /measures/1/chords |
+| 末個 root 和 bass 同改為 D | OUT_OF_KEY 警告，D 大三和弦含 F#，仍可採用 | /measures/1/chords/0 |
+
+## 5. 交接
+
+下一步建議先以固定 JSON 驗證 DTO、嚴格解析、診斷位置及上述案例，再評估 Ollama format 相容性和輸出長度。正式接線時應維護單一 Schema 來源，避免文件與執行版本分歧。
