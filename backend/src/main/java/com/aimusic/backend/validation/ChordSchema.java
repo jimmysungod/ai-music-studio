@@ -2,8 +2,10 @@ package com.aimusic.backend.validation;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.util.List;
 
 public final class ChordSchema {
     public static final String VERSION = "1.0.0";
@@ -18,6 +20,27 @@ public final class ChordSchema {
 
     public static JsonNode progression() {
         return PROGRESSION.deepCopy();
+    }
+
+    /** Constrain only the outgoing copy. The parser checks the original contract and domain rules. */
+    public static JsonNode forGeneration(int count, List<List<Integer>> patterns) {
+        var format = progression();
+        var bars = (ObjectNode) format.at("/properties/measures");
+        bars.put("minItems", count).put("maxItems", count);
+        var properties = (ObjectNode) bars.at("/items/properties");
+        var entry = (ObjectNode) properties.at("/chords/items");
+        var choices = properties.putObject("chords").putArray("anyOf");
+        for (var pattern : patterns) {
+            var array = choices.addObject().put("type", "array")
+                    .put("minItems", pattern.size()).put("maxItems", pattern.size());
+            var tuple = array.putArray("prefixItems");
+            for (int units : pattern) {
+                var chord = entry.deepCopy();
+                ((ObjectNode) chord.get("properties")).putObject("units").put("const", units);
+                tuple.add(chord);
+            }
+        }
+        return format;
     }
 
     private static JsonNode load(String name) {

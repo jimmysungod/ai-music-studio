@@ -2,6 +2,8 @@
 
 ## M06 和弦生成服務
 
+ChordUnitPatterns 依拍號分子產生合法時值組合，同一份清單供提示與 ChordSchema.forGeneration 使用。生成格式在獨立副本固定小節數及每個和弦的 units。回應解析仍使用通用 v1 契約和獨立語意檢查。
+
 ChordController 接收 POST /api/chords/generate，將原始 JSON 交由 ChordProgressionParser.parseRequest 驗證，依錯誤來源選擇 HTTP 狀態碼與 ChordApiError。
 
 ChordGenerationService.generate 使用 ChordPromptBuilder.prepare 將已驗證的 ChordRequest 轉為 GenerationPrompt 和 format。ChordSchema 從 classpath 載入兩份 Schema，提供獨立副本給提示組裝與解析器。服務透過 OllamaClient 呼叫上游，拒絕截斷結果，再交由 ChordProgressionParser 驗證。ChordGenerationResponse 保存上游模型名稱、本機 Schema 版本、和弦與警告。

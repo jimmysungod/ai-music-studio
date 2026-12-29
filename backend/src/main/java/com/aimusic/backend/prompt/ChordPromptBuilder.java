@@ -9,33 +9,42 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.List;
 import java.util.Objects;
 
 @Component
 public final class ChordPromptBuilder {
-    private static final TemplateRef TEMPLATE = new TemplateRef("chords-structured", "1.0.0");
+    private static final TemplateRef TEMPLATE = new TemplateRef("chords-structured", "1.1.0");
     private static final String SYSTEM = """
             依 key 的主音 tonic、調式 mode 和拍號 meter 創作原創和弦進行，優先使用調內音。
             只輸出符合 Schema 的 JSON 物件，不加 Markdown、說明或額外欄位。
             measures 必須恰有 measureCount 個小節，每小節 chords 依序包含 1 至 2 個和弦。
-            每個和弦的 units 為正整數，單位是全音符的 1/denominator，每小節 units 總和必須等於 numerator。
+            每小節獨立選取一組 allowedUnits，依序把組內每個整數填入一個和弦的 units。
+            一個數字對應一個和弦，兩個數字對應兩個和弦。不得混用不同組合。每小節總和必須等於 numerator。
             root 和 bass 使用 A 至 G，可接單一 # 或 b，不含八度。quality 只用 MAJOR 或 MINOR。
-            bass 必須是和弦成員，原位填 root，轉位填三音或五音。
+            優先使用原位，bass 與 root 相同。轉位時 bass 必須是三音或五音。
             """;
 
     public GenerationPrompt build(ChordRequest request) {
         Objects.requireNonNull(request, "request");
+        return build(request, ChordUnitPatterns.examples(request.meter()));
+    }
+
+    private GenerationPrompt build(ChordRequest request, List<List<Integer>> patterns) {
         var key = request.key();
         var user = JsonMapper.shared().createObjectNode();
         user.putObject("key").put("tonic", spelling(key.tonic())).put("mode", key.mode().name());
         user.putObject("meter").put("numerator", request.meter().numerator())
                 .put("denominator", request.meter().denominator());
         user.put("measureCount", request.measureCount());
-        return new GenerationPrompt(SYSTEM, user.toString(), TEMPLATE);
+        String system = SYSTEM + "allowedUnits = " + patterns;
+        return new GenerationPrompt(system, user.toString(), TEMPLATE);
     }
 
     public Prepared prepare(ChordRequest request) {
-        return new Prepared(build(request), ChordSchema.progression());
+        Objects.requireNonNull(request, "request");
+        var patterns = ChordUnitPatterns.examples(request.meter());
+        return new Prepared(build(request, patterns), ChordSchema.forGeneration(request.measureCount(), patterns));
     }
 
     public record Prepared(GenerationPrompt prompt, JsonNode format) {}

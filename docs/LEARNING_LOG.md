@@ -1,5 +1,21 @@
 # 學習紀錄
 
+## 2026-12-29 · M06-07 · 受約束生成
+
+ChordUnitPatterns 先算合法組合，ChordSchema.forGeneration 用 anyOf 表達候選、prefixItems 表達順序、const 固定時值。提示能解釋規則，模型仍可能算錯；限制生成格式可減少錯誤，但依賴執行器支援。Java 保留最後檢查。調外音警告和聽感需另行評估。
+
+1. 為什麼只限制 units 為正整數仍可能超量？
+2. 為何應在 Schema 副本設定請求的小節數？
+3. 八筆通過驗證能否證明調性與聽感都符合期待？
+
+## 2026-12-29 · M06-06 · 實機生成與驗證
+
+LiveChordGenerationTest 以實際 HTTP 呼叫觀察 Token、停止原因、耗時與錯誤位置。Structured Output 受模型執行器支援的 Schema 子集限制。固定列舉可避免複雜正規表示式，代價是維護音名集合。Java 提供時值組合能降低模型計算負擔，但需評估節奏自由度。
+
+1. 為何 JSON 合格率 100% 仍會有 502？
+2. 首次載入耗時應如何與後續生成比較？
+3. 截斷後恢復 stop，還需要哪些證據才能確認產出可用？
+
 ## 2026-12-29 · M06-05 · AI API 的錯誤來源
 
 同一個 INVALID_JSON 可能來自使用者或模型。ChordController 在呼叫生成服務前驗證原始請求，能保留重複鍵並避免無效推論。直接綁定 DTO 可減少程式碼，但會先套用框架反序列化規則。MockMvc 搭配 MockRestServiceServer 能核對兩端 HTTP 契約，模型實際生成仍須獨立評估。

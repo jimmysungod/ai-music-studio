@@ -34,8 +34,11 @@ class ChordPromptBuilderTest {
                 """.formatted(tonic, mode, n, d, count);
         var request = parser.parseRequest(input);
         var prompt = builder.build(request);
-        assertEquals(new TemplateRef("chords-structured", "1.0.0"), prompt.template());
-        assertEquals(builder.build(parser.parseRequest(INPUT)).system(), prompt.system());
+        assertEquals(new TemplateRef("chords-structured", "1.1.0"), prompt.template());
+        assertTrue(prompt.system().contains("allowedUnits = [[" + n + "]"));
+        var bars = builder.prepare(request).format().at("/properties/measures");
+        assertEquals(count, bars.get("minItems").intValue());
+        assertEquals(count, bars.get("maxItems").intValue());
         assertTrue(prompt.system().contains("measureCount"));
         assertTrue(prompt.system().contains("units"));
         assertTrue(prompt.system().contains("bass"));
@@ -59,11 +62,10 @@ class ChordPromptBuilderTest {
         var client = new OllamaClient(rest.build(), "test-model");
         var request = parser.parseRequest(INPUT);
         var prepared = builder.prepare(request);
-        var schema = JSON.readTree(getClass().getResourceAsStream("/schema/chord-progression-v1.schema.json"));
         var expected = JSON.createObjectNode().put("model", "test-model")
                 .put("system", prepared.prompt().system()).put("prompt", prepared.prompt().user())
                 .put("stream", false);
-        expected.set("format", schema);
+        expected.set("format", prepared.format());
         String progression = """
                 {"measures":[{"chords":[{"root":"Db","quality":"MAJOR","bass":"F","units":6}]}]}
                 """;

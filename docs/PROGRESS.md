@@ -1,5 +1,13 @@
 # 開發進度
 
+## 2026-12-29 · M06-07 · 時值限制與複驗
+
+採用 21 種音名列舉、ChordUnitPatterns、chords-structured 1.1.0 和依請求產生的 format，保留既有驗證。兩次中間實驗各失敗 5/6，最終[兩輪實測](M06_LIVE_CHORDS.md)各通過 6/6。一般案例 8/8、截斷 2/2、恢復 2/2，4 與 8 小節仍有調外警告。暫存副本 mvn clean test 共 483 項，469 通過、14 跳過（含另行執行的實測套件）、零失敗與錯誤。新增 Schema 測試 8 項通過。npm run build 成功。未測瀏覽器、聽感與其他模型。下一步提案 M06-08。
+
+## 2026-12-29 · M06-06 · 實機驗收未通過
+
+[兩輪本機測試](M06_LIVE_CHORDS.md)各 6 項，第一輪失敗 3 項，第二輪失敗 4 項。一般生成 3/8 合格，刻意截斷 2/2 正確拒絕，恢復探測 0/2 合格。Ollama 未完整轉換音名規則。獨立暫存副本 mvn clean test 共 475 項，461 通過、14 跳過（含實測套件），零失敗與錯誤。npm run build 成功。未測實際逾時、瀏覽器及聽感。M06-07 改善待核准，未提交失敗驗收。
+
 ## 2026-12-29 · M06-05 · 和弦 REST API
 
 新增 POST /api/chords/generate、統一錯誤 DTO 及 MockMvc 測試。暫存副本 mvn clean test 共 474 項，461 通過、13 跳過、零失敗與錯誤。ChordApiTest 13 項及 LyricsApiTest 165 項全過。前端 npm run build 成功。和弦測試使用模擬 HTTP，未測真實 Ollama、實際網路逾時、和弦端點的實體 HTTP 連線或瀏覽器。下一步提案為 M06-06。

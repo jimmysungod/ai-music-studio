@@ -1,6 +1,6 @@
 # M06 · 和弦進行資料契約 v1
 
-M06 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/schema/chord-request-v1.schema.json) 與[和弦進行 Schema](../backend/src/main/resources/schema/chord-progression-v1.schema.json)。和弦 API 已串接生成服務，真實模型尚待驗證。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
+M06 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/schema/chord-request-v1.schema.json) 與[和弦進行 Schema](../backend/src/main/resources/schema/chord-progression-v1.schema.json)。和弦 API 已串接生成服務，沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
 
 ## 1. 請求與責任
 
@@ -93,9 +93,11 @@ ChordProgressionParser.parseRequest 將外部音名轉成 MusicalKey，回傳供
 
 ## 6. M06-03 提示與請求組裝
 
-ChordPromptBuilder.prepare 接收已驗證的 ChordRequest，回傳提示和獨立的 format JSON 物件。模板 chords-structured 1.0.0 的版本由 Java 保存。system 固定說明和弦、轉位與容量規則，prompt 使用第一節的請求 JSON，format 使用第二節輸出的 Schema。沿用 OllamaClient 的 POST /api/generate，stream 為 false，未提供 options 時省略該欄位。
+ChordPromptBuilder.prepare 接收已驗證的 ChordRequest，回傳提示和獨立的 format JSON 物件。M06-07 將模板 chords-structured 升至 1.1.0。system 包含規則與 Java 計算的 allowedUnits，prompt 使用第一節的請求 JSON。沿用 OllamaClient 的 POST /api/generate，stream 為 false，未提供 options 時省略該欄位。
 
-於 backend 執行 `mvn "-Dtest=ChordProgressionContractTest,ChordPromptBuilderTest" test` 可重跑文件範例及模擬 HTTP 測試。實機對音名正規表示式的支援、生成品質和截斷比例尚待驗證。
+format 使用輸出 Schema 副本。root 與 bass 各有 21 種合法拼寫，measures 長度等於請求小節數。每小節以 anyOf 列出候選陣列，prefixItems 和 const 固定各位置的 units。分子 1 至 16 列出所有一至兩和弦組合，更大分子只提供整小節、近似均分、首尾各一單位的四種方案，限制生成格式大小。Java 仍驗證全部合法切分，API 和 schemaVersion 維持不變。
+
+於 backend 執行 `mvn "-Dtest=ChordProgressionContractTest,ChordPromptBuilderTest,ChordGenerationSchemaTest" test` 可重跑文件範例、格式及模擬 HTTP 測試。另見[實機複驗](M06_LIVE_CHORDS.md)。
 
 ## 7. M06-04 生成服務
 
