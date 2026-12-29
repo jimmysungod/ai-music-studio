@@ -1,5 +1,7 @@
 package com.aimusic.backend.validation;
 
+import com.aimusic.backend.music.Chord;
+import com.aimusic.backend.music.ChordQuality;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -11,6 +13,7 @@ public final class ChordSchema {
     public static final String VERSION = "1.0.0";
     private static final JsonNode REQUEST = load("chord-request-v1");
     private static final JsonNode PROGRESSION = load("chord-progression-v1");
+    private static final ObjectNode VOICINGS = voicings(PROGRESSION.at("/properties/measures/items/properties/chords/items"));
 
     private ChordSchema() {}
 
@@ -28,19 +31,46 @@ public final class ChordSchema {
         var bars = (ObjectNode) format.at("/properties/measures");
         bars.put("minItems", count).put("maxItems", count);
         var properties = (ObjectNode) bars.at("/items/properties");
-        var entry = (ObjectNode) properties.at("/chords/items");
         var choices = properties.putObject("chords").putArray("anyOf");
         for (var pattern : patterns) {
             var array = choices.addObject().put("type", "array")
                     .put("minItems", pattern.size()).put("maxItems", pattern.size());
             var tuple = array.putArray("prefixItems");
             for (int units : pattern) {
-                var chord = entry.deepCopy();
-                ((ObjectNode) chord.get("properties")).putObject("units").put("const", units);
-                tuple.add(chord);
+                var options = VOICINGS.deepCopy();
+                for (var variant : options.get("anyOf")) {
+                    ((ObjectNode) variant.get("properties")).putObject("units").put("const", units);
+                }
+                tuple.add(options);
             }
         }
         return format;
+    }
+
+    // Link bass choices to the selected triad while keeping chromatic roots available.
+    private static ObjectNode voicings(JsonNode entry) {
+        var result = JsonMapper.shared().createObjectNode();
+        var variants = result.putArray("anyOf");
+        var names = entry.at("/properties/root/enum");
+        for (var name : names) {
+            var root = ChordProgressionValidator.pitch(name.asString());
+            for (var quality : ChordQuality.values()) {
+                var chord = new Chord(root, quality);
+                var variant = variants.addObject();
+                variant.put("type", "object").put("additionalProperties", false);
+                variant.set("required", entry.get("required").deepCopy());
+                var fields = variant.putObject("properties");
+                fields.putObject("root").put("const", name.asString());
+                fields.putObject("quality").put("const", quality.name());
+                var bass = fields.putObject("bass").putArray("enum");
+                for (var tone : names) {
+                    if (chord.contains(ChordProgressionValidator.pitch(tone.asString()))) {
+                        bass.add(tone.asString());
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     private static JsonNode load(String name) {

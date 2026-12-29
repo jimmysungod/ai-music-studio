@@ -34,7 +34,7 @@ class ChordPromptBuilderTest {
                 """.formatted(tonic, mode, n, d, count);
         var request = parser.parseRequest(input);
         var prompt = builder.build(request);
-        assertEquals(new TemplateRef("chords-structured", "1.1.0"), prompt.template());
+        assertEquals(new TemplateRef("chords-structured", "1.2.0"), prompt.template());
         assertTrue(prompt.system().contains("allowedUnits = [[" + n + "]"));
         var bars = builder.prepare(request).format().at("/properties/measures");
         assertEquals(count, bars.get("minItems").intValue());

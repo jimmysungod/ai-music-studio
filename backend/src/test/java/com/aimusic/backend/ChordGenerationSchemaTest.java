@@ -46,7 +46,7 @@ class ChordGenerationSchemaTest {
         Set<Integer> firstUnits = new HashSet<>();
         for (var choice : choices) {
             var tuple = choice.get("prefixItems");
-            int first = tuple.at("/0/properties/units/const").intValue();
+            int first = tuple.at("/0/anyOf/0/properties/units/const").intValue();
             assertTrue(firstUnits.add(first));
             assertTrue(first > 0 && first <= n);
             var sample = first == n ? progression(n) : progression(first, n - first);
@@ -58,6 +58,21 @@ class ChordGenerationSchemaTest {
             assertFalse(schema.validate(progression(n - 1)).isEmpty());
         }
         assertEquals(8, ChordSchema.progression().at("/properties/measures/maxItems").intValue());
+    }
+
+    @Test
+    void tiesBassToRootAndQualityWithoutBanningChromaticChords() {
+        var schema = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+                .getSchema(prepare(4).format());
+        String dMajor = """
+                {"measures":[{"chords":[{"root":"D","quality":"MAJOR","bass":"F#","units":4}]}]}
+                """;
+        var json = JsonMapper.shared();
+        assertTrue(schema.validate(json.readTree(dMajor)).isEmpty());
+        assertTrue(schema.validate(json.readTree(dMajor.replace("F#", "Gb"))).isEmpty());
+        assertFalse(schema.validate(json.readTree(dMajor.replace("MAJOR", "MINOR"))).isEmpty());
+        assertFalse(schema.validate(json.readTree(dMajor.replace("F#", "E"))).isEmpty());
+        assertTrue(schema.validate(json.readTree(dMajor.replace("MAJOR", "MINOR").replace("F#", "F"))).isEmpty());
     }
 
     @Test

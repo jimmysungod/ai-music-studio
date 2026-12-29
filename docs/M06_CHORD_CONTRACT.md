@@ -93,7 +93,9 @@ ChordProgressionParser.parseRequest 將外部音名轉成 MusicalKey，回傳供
 
 ## 6. M06-03 提示與請求組裝
 
-ChordPromptBuilder.prepare 接收已驗證的 ChordRequest，回傳提示和獨立的 format JSON 物件。M06-07 將模板 chords-structured 升至 1.1.0。system 包含規則與 Java 計算的 allowedUnits，prompt 使用第一節的請求 JSON。沿用 OllamaClient 的 POST /api/generate，stream 為 false，未提供 options 時省略該欄位。
+ChordPromptBuilder.prepare 接收已驗證的 ChordRequest，回傳提示和獨立的 format JSON 物件。M06-10 將模板 chords-structured 升至 1.2.0。system 包含調內三和弦候選、三個低音選項與 Java 計算的 allowedUnits，prompt 使用第一節的請求 JSON。沿用 OllamaClient 的 POST /api/generate，stream 為 false，未提供 options 時省略該欄位。
+
+候選依音階順序列出六個大小三和弦，略過減三和弦。每個位置的生成格式允許全部 21 種根音拼寫和兩種性質，bass 必須與該組合的根音、三音或五音同音。調外和弦仍依原規則提示。詳見[品質比較](M06_CHORD_QUALITY.md)。
 
 format 使用輸出 Schema 副本。root 與 bass 各有 21 種合法拼寫，measures 長度等於請求小節數。每小節以 anyOf 列出候選陣列，prefixItems 和 const 固定各位置的 units。分子 1 至 16 列出所有一至兩和弦組合，更大分子只提供整小節、近似均分、首尾各一單位的四種方案，限制生成格式大小。Java 仍驗證全部合法切分，API 和 schemaVersion 維持不變。
 

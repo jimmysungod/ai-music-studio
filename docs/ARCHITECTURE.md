@@ -2,6 +2,8 @@
 
 ## M06 和弦生成服務
 
+DiatonicTriads.forKey 由音階的第 i、i+2、i+4 個音建立候選，跨八度循環取值。ChordPromptBuilder 將根音、性質與三種低音寫進 system。ChordSchema 依 Chord.contains 建立 42 組根音與性質的低音限制，按時值位置深複製。此限制與調性無關，調外音仍可送到驗證器產生警告。
+
 App.vue 使用 v-show 切換歌詞、和弦與系統資訊，元件持續掛載。ChordGenerator.vue 保存輸入、進行中的工作與上次驗證成功的結果。chordApi.js 經 Vite 代理呼叫 POST /api/chords/generate，核對回應結構與小節容量，依低音相對根音的半音距顯示轉位。調外標記取自 Java 回傳的 warnings。畫面保留送出當時的設定，只接受目前工作的結果。
 
 ChordUnitPatterns 依拍號分子產生合法時值組合，同一份清單供提示與 ChordSchema.forGeneration 使用。生成格式在獨立副本固定小節數及每個和弦的 units。回應解析仍使用通用 v1 契約和獨立語意檢查。

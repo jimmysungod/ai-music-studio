@@ -7,7 +7,7 @@
 1. 啟動本機 Ollama 和使用上述模型的 Spring Boot 後端，確認 8080 可用，保留 5173 給腳本。
 2. 在 frontend 執行 `node scripts/check-live-chords.mjs`。使用 Node 26.15.0 與無頭 Edge，非預設安裝位置可用 EDGE_PATH 指定執行檔。此測試會實際執行推論。
 3. 腳本以專案 Vite 設定啟動本機服務，使用隔離的瀏覽器設定檔，只在專屬測試網址載入驗收程式。測試發送真實請求，比對回應副本與 Vue 畫面。結束時關閉測試瀏覽器、Vite 並移除測試設定檔。腳本不管理既有後端或 Ollama 服務。
-4. 預設核對四組主案例。若沒有非原位和弦，最多追加三組調性。最後驗證一次失敗與一次重試。程式只輸出摘要，不保存原始歌詞或模型回應。
+4. M06-09 第二輪曾為補足非原位樣本追加三組調性。自 M06-10 起預設核對四組主案例，傳入 `--extended` 固定再測三組調性。兩組均驗證一次失敗與一次重試。程式只輸出摘要，不保存原始歌詞或模型回應。詳見[調性與轉位比較](M06_CHORD_QUALITY.md)。
 
 本次在暫存副本執行 Maven。打包時無法通過 Maven Central 憑證驗證，未下載 maven-jar-plugin 3.5.1。改用 `mvn -o clean test` 產生的 target/classes 與本機相依啟動 BackendApplication，排除 target/test-classes。驗收完成後確認 5173、8080 均無監聽。未驗證封裝 JAR。
 

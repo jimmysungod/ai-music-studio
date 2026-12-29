@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { createServer } from 'vite'
 
 // Executed only in this test's isolated browser page.
-async function checkPage(reportUrl) {
+async function checkPage(reportUrl, extended) {
   const find = selector => document.querySelector(selector)
   const check = (ok, message) => { if (!ok) throw new Error(message) }
   const wait = async condition => {
@@ -55,7 +55,7 @@ async function checkPage(reportUrl) {
     return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[name[0]] +
       (name.endsWith('#') ? 1 : name.endsWith('b') ? -1 : 0)
   }
-  let observedInversions = 0
+  const totals = { chords: 0, first: 0, second: 0, warnings: 0, multiBar: 0, mixed: 0 }
   async function generate(tonic, mode, meter, count) {
     choose('#tonic', tonic)
     choose('#mode', mode)
@@ -77,7 +77,8 @@ async function checkPage(reportUrl) {
       data.schemaVersion === '1.0.0' && bars.length === count && data.progression.measures.length === count,
       'model, version or measure mismatch')
     const warnings = new Set(data.warnings.map(w => w.path))
-    let inversions = 0
+    let first = 0
+    let second = 0
     let total = 0
     data.progression.measures.forEach(({ chords }, i) => {
       const cells = bars[i].querySelectorAll('.entry')
@@ -89,7 +90,8 @@ async function checkPage(reportUrl) {
         const position = { 0: '原位', [minor ? 3 : 4]: '第一轉位', 7: '第二轉位' }[offset]
         const symbol = root + (minor ? 'm' : '') + (root === bass ? '' : '/' + bass)
         const cell = cells[j]
-        if (offset) inversions++
+        if (offset === 7) second++
+        else if (offset) first++
         check(position && cell.querySelector('strong').textContent === symbol &&
           cell.textContent.includes(position) && cell.textContent.includes('時值 ' + units + '/' + d),
           'wrong chord at ' + i + '/' + j)
@@ -99,8 +101,15 @@ async function checkPage(reportUrl) {
     })
     check(!warnings.size && document.querySelectorAll('#chords mark').length === data.warnings.length,
       'warning count')
-    observedInversions += inversions
-    await report(label + ' 200 ms=' + ms + ' chords=' + total + ' inversions=' + inversions +
+    totals.chords += total
+    totals.first += first
+    totals.second += second
+    totals.warnings += data.warnings.length
+    if (count > 1) {
+      totals.multiBar++
+      if ([total - first - second, first, second].filter(n => n > 0).length > 1) totals.mixed++
+    }
+    await report(label + ' 200 ms=' + ms + ' chords=' + total + ' first=' + first + ' second=' + second +
       ' warnings=' + data.warnings.length)
   }
 
@@ -120,10 +129,11 @@ async function checkPage(reportUrl) {
     await generate('A', 'NATURAL_MINOR', '3/4', 2)
     await generate('Db', 'MAJOR', '6/8', 4)
     await generate('F#', 'NATURAL_MINOR', '4/4', 8)
-    // The model may prefer root position. Bound additional coverage probes.
-    for (const probe of [['G', 'MAJOR', '3/4', 4], ['Bb', 'MAJOR', '4/4', 4], ['D', 'NATURAL_MINOR', '6/8', 4]]) {
-      if (observedInversions) break
-      await generate(...probe)
+    // Match the two M06-09 cohorts without selecting cases based on model output.
+    if (extended) {
+      await generate('G', 'MAJOR', '3/4', 4)
+      await generate('Bb', 'MAJOR', '4/4', 4)
+      await generate('D', 'NATURAL_MINOR', '6/8', 4)
     }
     const draft = find('#chords article').textContent
     injectFailure = true
@@ -137,7 +147,7 @@ async function checkPage(reportUrl) {
     check(find('#theme').value === theme && find('.lyrics').textContent.trim() === lyrics, 'lost lyrics')
     await navigate('chords')
     check(find('#chords .bars').children.length === 1, 'lost recovered draft')
-    if (!observedInversions) await report('Coverage: root position only, use the fixture suite for inversions')
+    await report('TOTAL ' + JSON.stringify(totals))
     await report('PASS')
   } catch (err) {
     await report('FAIL ' + err.message)
@@ -156,7 +166,8 @@ const vite = await createServer({
     transformIndexHtml(html, ctx) {
       if (ctx.originalUrl !== '/?check=' + token) return html
       return [{ tag: 'script', injectTo: 'body', children:
-        'window.addEventListener("load", () => (' + checkPage + ')(' + JSON.stringify(reportUrl) + '))' }]
+        'window.addEventListener("load", () => (' + checkPage + ')(' + JSON.stringify(reportUrl) +
+        ',' + process.argv.includes('--extended') + '))' }]
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
