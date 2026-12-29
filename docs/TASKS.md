@@ -78,4 +78,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M06-02 · DONE · 以固定 JSON 實作和弦 DTO、嚴格解析、Java 語意驗證及診斷位置測試。
 - M06-03 · DONE · 實作和弦 Prompt Builder，以固定資料測試 Ollama format 與請求組裝。
 - M06-04 · DONE · 實作和弦生成 Service，串接既有 Client 與驗證器，以模擬回應測試成功、截斷、逾時及錯誤處理。
-- M06-05 · PROPOSED · 和弦 REST API，驗證輸入、映射錯誤及測試 HTTP 契約。
+- M06-05 · DONE · 和弦 REST API，驗證輸入、映射錯誤及測試 HTTP 契約。
+- M06-06 · PROPOSED · 本機 Ollama 和弦實測，檢查 Schema 相容性、回應時間、截斷與音樂規則驗證結果。

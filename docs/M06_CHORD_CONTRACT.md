@@ -1,6 +1,6 @@
 # M06 · 和弦進行資料契約 v1
 
-M06 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/schema/chord-request-v1.schema.json) 與[和弦進行 Schema](../backend/src/main/resources/schema/chord-progression-v1.schema.json)。生成服務已串接 OllamaClient，尚未開放和弦 API 或實測模型。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
+M06 已以固定 JSON 驗證[請求 Schema](../backend/src/main/resources/schema/chord-request-v1.schema.json) 與[和弦進行 Schema](../backend/src/main/resources/schema/chord-progression-v1.schema.json)。和弦 API 已串接生成服務，真實模型尚待驗證。沿用 M04 的兩層回應設計，避免模型重新定義使用者的選擇。
 
 ## 1. 請求與責任
 
@@ -109,3 +109,22 @@ ChordGenerationService.generate 接收已驗證的 ChordRequest，每次呼叫�
 | done_reason 為 length | TRUNCATED，優先於內層解析 |
 | 內層格式或音樂規則錯誤 | 保留 InvalidChordException 的診斷位置與數值 |
 | 有調外音且其餘驗證通過 | 隨完整和弦進行回傳 warnings |
+
+## 8. M06-05 HTTP 契約
+
+向 `POST /api/chords/generate` 傳送第一節的 JSON，Content-Type 為 `application/json`。成功時第二節的物件放在 progression，另附 model、schemaVersion、warnings。執行 `mvn "-Dtest=ChordApiTest" test` 可在 backend 重跑模擬測試。
+
+| HTTP | 語意 | 前端處理建議 |
+|---|---|---|
+| 200 | 完整有效，可能含 OUT_OF_KEY | 顯示和弦與警告 |
+| 400 | 原始請求無效，未呼叫模型 | 依 path 修正輸入 |
+| 502 | 上游失敗、截斷、輸出格式或音樂規則錯誤 | 保留原稿，提示生成失敗 |
+| 504 | 上游逾時 | 提示使用者決定是否重試 |
+
+上述 400、502、504 共用 code、path、expected、actual。path 為 JSON Pointer，空字串代表根位置，數值不適用時為 null。400 的位置指向請求，502 的音樂診斷指向模型內層輸出。非 JSON 媒體類型由 Spring 回傳 415，不保證使用相同錯誤格式。
+
+例如第二小節少一單位時回傳 502。
+
+```json
+{"code":"MEASURE_UNDERFULL","path":"/measures/1/chords","expected":4,"actual":3}
+```

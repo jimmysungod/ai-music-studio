@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M06-05 · 和弦 REST API
+
+新增 POST /api/chords/generate、統一錯誤 DTO 及 MockMvc 測試。暫存副本 mvn clean test 共 474 項，461 通過、13 跳過、零失敗與錯誤。ChordApiTest 13 項及 LyricsApiTest 165 項全過。前端 npm run build 成功。和弦測試使用模擬 HTTP，未測真實 Ollama、實際網路逾時、和弦端點的實體 HTTP 連線或瀏覽器。下一步提案為 M06-06。
+
 ## 2026-12-29 · M06-04 · 和弦生成服務
 
 串接提示、OllamaClient 與驗證器，新增回應 DTO 和錯誤分類。首輪發現空物件解碼失敗分類錯誤，修正後暫存副本 mvn clean test 共 461 項，448 通過、13 跳過，零失敗與錯誤。新增服務測試 16 項全過。前端 npm run build 成功。未測真實 Ollama、實際網路逾時、和弦 API 或瀏覽器。下一步提案為 M06-05。
