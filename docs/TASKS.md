@@ -69,4 +69,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M05-07 | P1 | DONE | PitchClass 音高類別模型 | 保留音名及升降拼寫，驗證無八度的半音位置、同音異名及與 Pitch 的對應 |
 | M05-08 | P1 | DONE | Mode 與 MusicalKey 調性模型 | 使用 PitchClass 表示主音，定義大調及自然小調音程，測試調內半音位置與跨八度循環 |
 | M05-09 | P1 | DONE | ChordQuality 與 Chord 三和弦模型 | 定義大、小三和弦，保留根音與低音，驗證組成音、轉位與跨八度循環 |
-| M05-10 | P1 | PROPOSED | Tempo 速度模型 | 以正整數 QPM 表示速度，驗證音符、休止符及小節的時間換算與精度 |
+| M05-10 | P1 | DONE | Tempo 速度模型 | 以正整數 QPM 表示速度，驗證音符、休止符及小節的時間換算與精度 |
+| M05-11 | P1 | PROPOSED | M05 最終驗收 | 跨模型測試、文件核對及 M06 前置條件檢查 |

@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M05-10 · 速度模型
+
+完成 Tempo 與六項測試，涵蓋正整數邊界、空值、拍號、事件、小節與精度。暫存副本 mvn clean test 共 410 項，397 通過、13 跳過、零失敗與錯誤。TempoTest 六項全過。前端 npm run build 成功。未執行 Ollama 實測、瀏覽器操作、ABC、MIDI 或播放驗證。下一步提案為 M05-11 最終驗收。
+
 ## 2026-12-29 · M05-09 · 三和弦模型
 
 新增 ChordQuality、Chord、ChordTest。暫存副本 mvn clean test 共 404 項，391 通過、13 跳過。三和弦 8/8 通過，內含 882 組根音、性質與低音判斷。前端 npm run build 通過。未執行 Ollama、瀏覽器、ABC 或 MIDI 檔案測試。下一步提案 M05-10。

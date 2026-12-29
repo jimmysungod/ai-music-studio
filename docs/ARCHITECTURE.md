@@ -2,6 +2,8 @@
 
 ## M05 音樂領域
 
+`Tempo` 是固定速度值物件，沿用 `TimeSignature.capacity()` 及 `Measure.validate().totalDuration()` 分別計算容量與實際秒數。時間換算不依賴 AI、播放引擎或輸出格式。
+
 ChordQuality 定義大、小三和弦的半音偏移。Chord 保存根音、性質與低音，依半音位置驗證低音並判斷轉位。chordSemitones() 固定依根音、三音、五音回傳，未指定實際八度、排列或時值。Chord 獨立於單聲部 MusicalEvent，尚未接入 AI、HTTP 或播放流程。
 
 Mode 保存相對主音的七個半音偏移。MusicalKey 以主音 PitchClass 與 Mode 表示調性。scaleSemitones() 依音階順序列出相對 C 的位置，contains(PitchClass) 比對半音位置，不驗證音名拼寫或自動修改調外音。尚未接入 AI 或 HTTP。

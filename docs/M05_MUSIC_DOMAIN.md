@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 至 M05-09 已實作音高、音高類別、時值、音符、休止符、拍號、單聲部小節、調性與三和弦，其餘為設計稿。M04 的歌詞 API 保持原有契約。
+M05-02 至 M05-10 已實作音高、音高類別、時值、音符、休止符、拍號、單聲部小節、調性、三和弦與速度，其餘為設計稿。M04 的歌詞 API 保持原有契約。
 
 ## 一、先讀懂一小節
 
@@ -196,6 +196,12 @@ chord.inversion();      // Chord.Inversion.FIRST
 
 D 在 C 大調內，卻不屬於 C 大三和弦。現階段 C/D 不屬於允許的轉位，會拋出 IllegalArgumentException。缺少必要物件或傳入 null 候選音會拋出 NullPointerException。見 [ChordTest](../backend/src/test/java/com/aimusic/backend/music/ChordTest.java)。
 
+### M05-10 · 固定速度
+
+`Tempo` 接受正整數 QPM。若時值為全音符的 n/d，`secondsFor` 計算 240n/(d × QPM) 秒。`eventSeconds` 同樣計算音符與休止符。
+
+120 QPM 下，6/8 即使分為兩組附點四分音符，`capacitySeconds` 仍為 6 × 0.25 = 1.5 秒。`elapsedSeconds` 取小節驗證結果的實際總時值，空白為零，未滿不補拍，超量不截斷。分數加總後才用 DECIMAL128 做一次除法。
+
 ## 二、Java 模型與候選設計
 
 建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
@@ -255,4 +261,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-三和弦模型已完成，建議接續處理 Tempo 與時間換算。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+速度模型已完成，建議接續 M05 最終驗收。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
