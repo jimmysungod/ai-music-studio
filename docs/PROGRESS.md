@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M07-02 · 旋律離線驗證
+
+完成 DTO、嚴格解析、八種拍號、音域、小節容量與和聲警告定位。文件範例通過正式解析與序列化比對。暫存副本執行 `mvn -o clean test` 共 521 項，507 通過、14 略過、零失敗。前端 `node --test` 15 項通過，`npm.cmd run build` 成功。未測真實 Ollama、瀏覽器、播放與匯出。下一步提案為 M07-03 提示與請求組裝。
+
 ## 2026-12-29 · M07-01 · 旋律契約設計
 
 完成[旋律契約](M07_MELODY_CONTRACT.md)、請求外層與旋律輸出 Schema 草案及離線範例。暫存副本 mvn -o clean test 共 499 項，485 通過、14 跳過，零失敗與錯誤。MelodyContractExamplesTest 12 項全過。前端 node --test 15 項全過，npm run build 成功。未實作正式旋律解析、警告或 API，未執行 Ollama、瀏覽器、ABC、播放與 MIDI 實測。建議接續 M07-02。

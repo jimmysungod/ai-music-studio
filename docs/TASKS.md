@@ -88,4 +88,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 ## M07 · AI 旋律產生器
 
 - M07-01 · DONE · 設計旋律資料契約，定義和弦時間對齊、音域、音符與休止符規則及驗收案例。
-- M07-02 · PROPOSED · 以固定資料實作旋律 DTO、嚴格解析、音域與小節驗證、和弦邊界及警告定位測試。
+- M07-02 · DONE · 以固定資料實作旋律 DTO、嚴格解析、音域與小節驗證、和弦邊界及警告定位測試。
+- M07-03 · PROPOSED · 設計旋律 Prompt Builder 與 Ollama format 請求組裝，以固定資料驗證和弦及音域提示。

@@ -23,7 +23,7 @@
 }
 ```
 
-- [請求外層 Schema](melody-request-v1.schema.json) 僅檢查三個必要欄位的容器及 range。context 必須再經 ChordProgressionParser.parseRequest，progression 必須經 parse 與先前的 context 比對。沿用 [M06 契約](M06_CHORD_CONTRACT.md) 的 1 至 8 小節、每小節 1 至 2 個大小三和弦、轉位與容量檢查。前端傳回的資料即使曾經驗證也須重驗。
+- [請求外層 Schema](../backend/src/main/resources/schema/melody-request-v1.schema.json) 僅檢查三個必要欄位的容器及 range。context 必須再經 ChordProgressionParser.parseRequest，progression 必須經 parse 與先前的 context 比對。沿用 [M06 契約](M06_CHORD_CONTRACT.md) 的 1 至 8 小節、每小節 1 至 2 個大小三和弦、轉位與容量檢查。前端傳回的資料即使曾經驗證也須重驗。
 - context 使用生成和弦當下的設定。Vue 目前將回應轉成顯示資料，後續須在成功時另存原始 progression 與設定快照。不可從顯示文字或現有表單反推和聲。換稿後拒絕舊請求晚到的結果。
 - 低限與高限都是含端點的 MIDI 整數，0 ≤ lowMidi ≤ highMidi ≤ 127。允許相等。60 至 72 是測試用例。轉位低音無八度，不受旋律音域限制。
 - 首版建議支援現有介面的八種拍號。其他拍號回報 UNSUPPORTED_METER，不改變 M05 與 M06 可接受的拍號。調性、拍號與音域全段固定。先處理完整小節，弱起、跨小節延音、三連音、複音另議。
@@ -42,7 +42,7 @@
 }
 ```
 
-[輸出 Schema](melody-v1.schema.json) 為 Draft 2020-12。事件依演奏順序排列，NOTE 必須攜帶單一音名與八度，REST 禁止音高欄位。所有物件拒絕額外欄位。模型不回傳和弦、起點、秒數、MIDI 編號、歌詞或警告，避免多種表示互相矛盾。
+[輸出 Schema](../backend/src/main/resources/schema/melody-v1.schema.json) 為 Draft 2020-12。事件依演奏順序排列，NOTE 必須攜帶單一音名與八度，REST 禁止音高欄位。所有物件拒絕額外欄位。模型不回傳和弦、起點、秒數、MIDI 編號、歌詞或警告，避免多種表示互相矛盾。
 
 - steps 是正整數，每格為全音符的 1/16。音符與休止符都消耗時間。最長 12/8 小節有 24 格，所以每小節至多 24 個事件。實際容量依拍號再驗證。
 - pitchClass 保留 21 種拼寫。octave 的結構範圍為 -2 至 9，Java 必須用 Pitch 驗證實際 MIDI。例如 B#-2 與 C-1 均為 0，G9 為 127，G#9 超出範圍。同音異名保留原拼寫。

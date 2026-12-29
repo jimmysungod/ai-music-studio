@@ -1,6 +1,6 @@
 # AI Music Studio
 
-M07 已建立[單聲部旋律契約草案與驗收案例](docs/M07_MELODY_CONTRACT.md)。在 backend 執行 `mvn "-Dtest=MelodyContractExamplesTest" test` 可離線核對文件範例。旋律生成功能尚未接入。
+M07 已完成[單聲部旋律契約與離線驗證](docs/M07_MELODY_CONTRACT.md)。在 backend 執行 `mvn "-Dtest=MelodyContractExamplesTest,MelodyParserTest" test` 可核對文件範例與驗證規則。尚未接入旋律生成。
 
 和弦模板 1.2.0 提供調內三和弦與低音候選。查看[三版提示比較及複驗結果](docs/M06_CHORD_QUALITY.md)。
 

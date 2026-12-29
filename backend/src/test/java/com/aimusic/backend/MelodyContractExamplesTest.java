@@ -9,6 +9,7 @@ import com.aimusic.backend.music.Pitch;
 import com.aimusic.backend.music.Rest;
 import com.aimusic.backend.music.TimeSignature;
 import com.aimusic.backend.validation.ChordProgressionParser;
+import com.aimusic.backend.validation.MelodyParser;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
@@ -26,7 +27,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Offline contract fixtures only. No melody generation or runtime validator. */
+/** Check the published examples against both schemas and runtime validation. */
 class MelodyContractExamplesTest {
     private static final Path DOCS = Path.of("../docs");
     private static final JsonMapper JSON = JsonMapper.shared();
@@ -38,8 +39,10 @@ class MelodyContractExamplesTest {
     @BeforeAll
     static void loadExamples() throws IOException {
         var registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
-        envelope = registry.getSchema(JSON.readTree(Files.readString(DOCS.resolve("melody-request-v1.schema.json"))));
-        melody = registry.getSchema(JSON.readTree(Files.readString(DOCS.resolve("melody-v1.schema.json"))));
+        envelope = registry.getSchema(JSON.readTree(MelodyContractExamplesTest.class
+                .getResourceAsStream("/schema/melody-request-v1.schema.json")));
+        melody = registry.getSchema(JSON.readTree(MelodyContractExamplesTest.class
+                .getResourceAsStream("/schema/melody-v1.schema.json")));
         String fence = "```";
         var examples = Files.readString(DOCS.resolve("M07_MELODY_CONTRACT.md")).split(fence + "json");
         input = (ObjectNode) JSON.readTree(examples[1].split(fence)[0]);
@@ -54,6 +57,10 @@ class MelodyContractExamplesTest {
         var validated = parser.parse(input.get("progression").toString(), context);
         assertTrue(validated.warnings().isEmpty());
         assertTrue(melody.validate(output).isEmpty());
+        var melodies = new MelodyParser(parser);
+        var result = melodies.parse(output.toString(), melodies.parseRequest(input.toString()));
+        assertEquals(output, JSON.valueToTree(result.melody()));
+        assertTrue(result.warnings().isEmpty());
         assertEquals(context.measureCount(), output.get("measures").size());
 
         var events = output.at("/measures/0/events");

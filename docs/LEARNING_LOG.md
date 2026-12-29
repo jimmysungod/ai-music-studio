@@ -1,5 +1,13 @@
 # 學習紀錄
 
+## 2026-12-29 · M07-02 · 結構化輸出的音樂驗證
+
+Schema 能限制模型輸出的欄位，跨事件時值總和仍由 MelodyValidator 檢查。單一 DTO 搭配可空欄位較簡短，但每次使用都要確認 REST 沒有音高。sealed Event 將差異放進型別。MelodyHarmony 使用左閉右開區間，音符在換和弦點結束就不會碰到下一個和弦。跨界延音另作警告，保留創作選擇。
+
+1. 為何通過 Schema 仍可能少一拍？
+2. 事件佔用 [0, 8)，何時會與第 8 格開始的新和弦重疊？
+3. 為何非和弦音適合提示，超出指定音域卻要拒絕？
+
 ## 2026-12-29 · M07-01 · 旋律時間與資料契約
 
 Structured Output 可用互斥事件欄位區分 NOTE 與 REST。模型只輸出順序與時值，Java 再推算起點。MelodyContractExamplesTest 直接讀取文件範例，透過 ChordProgressionParser 核對原和聲，並用 Measure.validate() 檢查容量。整數格有利於時間對齊與 MIDI 換算，分數表示法可支援三連音但增加輸出複雜度。時間邊界和強弱拍屬不同判定。

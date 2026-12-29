@@ -1,8 +1,8 @@
 # 系統架構
 
-## M07 單聲部旋律（設計中）
+## M07 單聲部旋律驗證
 
-[契約草案](M07_MELODY_CONTRACT.md) 將 M06 請求設定、原始和弦進行和音域組成旋律輸入。後續以 M06 解析器重驗和聲，M05 Pitch、NoteDuration、Note、Rest 與 Measure 表示單聲部事件。兩條時間軸按小節與十六分音符格對齊。現階段僅有 docs 下的兩份草案 Schema 和測試，尚無執行期 DTO、Service 或 API。
+[旋律契約](M07_MELODY_CONTRACT.md) 的兩份 Schema 位於 backend/src/main/resources/schema。MelodyParser 與 ChordProgressionParser 共用 StrictMusicJson。前者重用後者驗證和弦稿，保留和弦警告。MelodyValidator 將事件轉成 M05 音樂物件並檢查音域和小節容量。MelodyHarmony 按十六分音符格比對調性與和弦，回傳警告及事件位置。尚無旋律生成服務與 API。
 
 ## M06 和弦生成服務
 

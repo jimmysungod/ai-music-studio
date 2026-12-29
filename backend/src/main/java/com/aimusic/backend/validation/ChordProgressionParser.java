@@ -12,19 +12,13 @@ import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
-import tools.jackson.core.StreamReadFeature;
-import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 import static com.aimusic.backend.dto.ChordDiagnostic.Code.*;
+import static com.aimusic.backend.validation.StrictMusicJson.MAPPER;
 
 @Component
 public final class ChordProgressionParser {
-    private static final JsonMapper JSON = JsonMapper.builder()
-            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-            .build();
     private static final SchemaRegistry REGISTRY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
     private static final Schema REQUEST = REGISTRY.getSchema(ChordSchema.request());
     private static final Schema RESPONSE = REGISTRY.getSchema(ChordSchema.progression());
@@ -53,12 +47,12 @@ public final class ChordProgressionParser {
                 integer(chords.get(j).get("units"), "/measures/" + i + "/chords/" + j + "/units");
             }
         }
-        return validator.validate(request, JSON.treeToValue(root, ChordProgression.class));
+        return validator.validate(request, MAPPER.treeToValue(root, ChordProgression.class));
     }
 
     // Draft 2020-12 also accepts 2.0 as an integer. Require integer tokens on the wire.
     private int integer(JsonNode node, String path) {
-        if (!node.isIntegralNumber() || !node.canConvertToInt()) {
+        if (!StrictMusicJson.isInteger(node)) {
             throw new InvalidChordException(new ChordDiagnostic(INVALID_SCHEMA, path));
         }
         return node.intValue();
@@ -69,16 +63,10 @@ public final class ChordProgressionParser {
             throw new InvalidChordException(new ChordDiagnostic(INVALID_JSON, ""));
         }
         try {
-            var root = JSON.readTree(json);
-            var errors = schema.validate(root);
-            if (!errors.isEmpty()) {
-                var location = errors.getFirst().getInstanceLocation();
-                var pointer = new StringBuilder();
-                for (int i = 0; i < location.getNameCount(); i++) {
-                    pointer.append('/').append(location.getElement(i).toString()
-                            .replace("~", "~0").replace("/", "~1"));
-                }
-                throw new InvalidChordException(new ChordDiagnostic(INVALID_SCHEMA, pointer.toString()));
+            var root = MAPPER.readTree(json);
+            var path = StrictMusicJson.firstInvalidPath(schema, root);
+            if (path != null) {
+                throw new InvalidChordException(new ChordDiagnostic(INVALID_SCHEMA, path));
             }
             return root;
         } catch (JacksonException e) {
