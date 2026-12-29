@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 與 M05-03 已實作音高和時值，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
+M05-02 至 M05-04 已實作音高、時值、音符與休止符，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
 
 ## 一、先讀懂一小節
 
@@ -78,7 +78,24 @@ boolean shorter = group.compareTo(sum) < 0; // true
 
 運算不改寫原值。dotted() 在目前時值上增加一半，連續兩次會乘以 9/4，無法表示雙附點的 7/4。triplet() 回傳三連音中的單音時值。兩者都只保存結果長度，記譜來源需另存。見 [NoteDurationTest](../backend/src/test/java/com/aimusic/backend/music/NoteDurationTest.java)。
 
-## 二、候選 Java 模型
+### M05-04 · Java 音樂事件
+
+[MusicalEvent](../backend/src/main/java/com/aimusic/backend/music/MusicalEvent.java) 限定兩種不可變事件。Note 需要 Pitch 與 NoteDuration，Rest 只需要 NoteDuration。任一必填值為 null 時拋出 NullPointerException。以下以案例 A 示範休止如何影響時間位置。
+
+```java
+var pitch = new Pitch(NoteName.C, Accidental.NATURAL, 4);
+List<MusicalEvent> events = List.of(
+        new Note(pitch, NoteDuration.QUARTER),
+        new Rest(NoteDuration.EIGHTH),
+        new Note(pitch, NoteDuration.EIGHTH),
+        new Note(pitch, NoteDuration.HALF));
+var total = events.stream().map(MusicalEvent::duration)
+        .reduce(NoteDuration::add).orElseThrow();
+```
+
+第三個事件從全音符的 3/8 處開始，總時值為 1/1。這裡的清單已知非空，空清單的 reduce 會傳回空 Optional。後續小節驗證需單獨處理空小節，不能用時值零建立休止符。見 [MusicalEventTest](../backend/src/test/java/com/aimusic/backend/music/MusicalEventTest.java)。
+
+## 二、Java 模型與候選設計
 
 建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
 
@@ -137,4 +154,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-Pitch 和 NoteDuration已完成。建議接續處理事件、拍號與小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+音高、時值及事件已完成。建議接續處理拍號與小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。

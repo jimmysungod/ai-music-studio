@@ -2,6 +2,8 @@
 
 ## M05 音樂領域
 
+MusicalEvent 是單聲部的 sealed interface，僅允許 Note 與 Rest。兩個 record 透過 duration() 提供正時值，只有 Note 提供 pitch()。事件不保存起點，依序累加時必須包含休止符。目前尚未實作拍號與小節容量驗證。
+
 NoteDuration 是純 Java record，以 BigInteger 保存全音符的正分數，實作 Comparable。時值與拍號、速度及輸出解析度分離。小節起點可為零，日後需用獨立的位置表示法。
 
 com.aimusic.backend.music 的 NoteName、Accidental 和 Pitch 為純 Java 型別，獨立於歌詞 DTO、Spring 和 Ollama。Pitch 建立時驗證實際音高，提供 MIDI 編號與同音異名判斷。尚未串接 HTTP 或生成流程。[音樂領域模型](M05_MUSIC_DOMAIN.md) 中的歌詞對齊、和聲與旋律時間軸、ABC 和 MIDI 檔案轉換仍待實作。

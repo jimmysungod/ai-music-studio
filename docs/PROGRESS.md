@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M05-04 · 音符與休止符
+
+新增 MusicalEvent、Note、Rest 及 MusicalEventTest。暫存副本 mvn clean test 共 329 項，316 通過、13 跳過，含事件測試 5/5。前端 npm run build 通過。未執行 Ollama、瀏覽器、ABC 或 MIDI 檔案測試。拍號與小節驗證尚未實作。下一步提案 M05-05。
+
 ## 2026-12-29 · M05-03 · NoteDuration 精確時值
 
 新增 NoteDuration 與 NoteDurationTest。暫存副本 mvn clean test 共 324 項，311 通過、13 跳過，含時值測試 13/13 通過。前端 npm run build 通過。未執行 Ollama、瀏覽器、記譜或 MIDI 檔案測試。下一步提案 M05-04。
