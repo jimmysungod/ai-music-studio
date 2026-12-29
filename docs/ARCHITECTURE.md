@@ -6,7 +6,9 @@ MelodyPromptBuilder.prepare 接受已驗證的 MelodyRequest。模板 melody-str
 
 [旋律契約](M07_MELODY_CONTRACT.md) 的兩份 Schema 位於 backend/src/main/resources/schema。MelodyParser 與 ChordProgressionParser 共用 StrictMusicJson。前者重用後者驗證和弦稿，保留和弦警告。MelodyValidator 將事件轉成 M05 音樂物件並檢查音域和小節容量。MelodyHarmony 按十六分音符格比對調性與和弦，回傳警告及事件位置。
 
-MelodyGenerationService.generate 接收已驗證的 MelodyRequest，經提示組裝、OllamaClient 呼叫與截斷檢查後，交由 MelodyParser 依原請求驗證。成功回傳實際模型、Java 指定的 Schema 版本、旋律及旋律警告。和弦警告保留在請求快照。尚無旋律 API。
+MelodyGenerationService.generate 接收已驗證的 MelodyRequest，經提示組裝、OllamaClient 呼叫與截斷檢查後，交由 MelodyParser 依原請求驗證。成功回傳實際模型、Java 指定的 Schema 版本、旋律及旋律警告。和弦警告保留在請求快照。
+
+MelodyController 處理 POST /api/melodies/generate，將原始 JSON 交給 MelodyParser.parseRequest。請求無效時直接回傳 400。生成或輸出驗證失敗回傳 502，逾時回傳 504。三種錯誤共用 MelodyApiError。
 
 ## M06 和弦生成服務
 

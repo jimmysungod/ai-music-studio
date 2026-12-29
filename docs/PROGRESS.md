@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M07-05 · 旋律 REST API
+
+完成 POST /api/melodies/generate、錯誤映射與警告定位測試。暫存副本 mvn -o clean test 共 553 項，539 通過（含 13 項 MelodyApiTest）、14 略過、零失敗。前端 node --test 15 項通過，npm.cmd run build 成功。使用 MockMvc 與模擬上游，未測實際網路、Ollama 或瀏覽器。下一步提案為 M07-06 本機模型驗收。
+
 ## 2026-12-29 · M07-04 · 旋律生成服務
 
 完成 Service、例外分類與模擬 HTTP 測試。暫存副本 mvn -o clean test 共 540 項，526 通過（含新增 16 項）、14 略過、零失敗。前端 node --test 15 項通過，npm.cmd run build 成功。未測真實 Ollama、生成品質、旋律 API 或瀏覽器。下一步提案為 M07-05 REST API。

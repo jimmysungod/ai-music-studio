@@ -1,5 +1,9 @@
 # 技術決策紀錄
 
+## ADR-055 · M07-05 依驗證階段判定 HTTP 狀態
+
+請求與模型輸出都可能拋出 InvalidMelodyException。Controller 分兩階段處理，分別對應 400 與 502。沿用和弦 API 的四欄錯誤格式，警告另附 chordPath。保留原始 JSON 供嚴格解析器偵測重複鍵。
+
 ## ADR-054 · M07-04 生成失敗分類
 
 沿用 M06 的 TIMEOUT、UPSTREAM_FAILURE、INVALID_RESPONSE、TRUNCATED，不轉送上游錯誤本文。完整回應中的旋律若無效，保留 InvalidMelodyException 的診斷位置與數值。逾時後交由呼叫端決定是否重試，避免重複推論。
