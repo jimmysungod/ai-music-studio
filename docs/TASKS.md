@@ -76,4 +76,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 
 - M06-01 · DONE · 設計和弦進行資料契約，釐清時間位置、支援的和弦、JSON Schema 與 Java 驗證範例。
 - M06-02 · DONE · 以固定 JSON 實作和弦 DTO、嚴格解析、Java 語意驗證及診斷位置測試。
-- M06-03 · PROPOSED · 實作和弦 Prompt Builder，以固定資料測試 Ollama format 與請求組裝。
+- M06-03 · DONE · 實作和弦 Prompt Builder，以固定資料測試 Ollama format 與請求組裝。
+- M06-04 · PROPOSED · 實作和弦生成 Service，串接既有 Client 與驗證器，以模擬回應測試成功、截斷、逾時及錯誤處理。

@@ -1,5 +1,9 @@
 # 技術決策紀錄
 
+## ADR-045 · M06-03 和弦提示與格式
+
+沿用 GenerationPrompt 和 TemplateRef。固定規則放 system，使用者條件按外部契約序列化為 prompt，避免暴露 Java 的音名物件結構。format 使用和弦進行 Schema。每次複製 JSON 樹會增加少量記憶體配置，可避免一次請求修改後續請求的格式。
+
 ## ADR-044 · M06-02 離線驗證
 
 沿用 M04 的 Jackson 與 NetworkNT，在後端資源目錄維護請求和內層回應 Schema。Draft 2020-12 接受數值等於整數的浮點表示，Java 再限定整數 token。語意檢查由 M05 值物件及獨立驗證器負責。首個硬錯誤中止處理，避免連鎖誤報。調外警告僅隨完整有效的進行回傳。

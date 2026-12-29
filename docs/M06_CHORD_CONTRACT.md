@@ -91,4 +91,8 @@ static boolean needsWarning(MusicalKey key, PitchClass root, ChordQuality qualit
 
 ChordProgressionParser.parseRequest 將外部音名轉成 MusicalKey，回傳供內部使用的 ChordRequest。parse 接收模型內層 JSON 和已驗證請求，成功回傳 ValidatedProgression，失敗拋出 InvalidChordException。diagnostic() 提供首個問題，INVALID_JSON 的根路徑為空字串，INVALID_SCHEMA 使用驗證器回報的實例位置，INVALID_METER 指向分母。缺欄位可定位到父物件。整數欄位另拒絕 2.0 等浮點表示，避免隱式轉型。
 
-於 backend 執行 `mvn "-Dtest=ChordProgressionContractTest" test` 可重跑文件範例。下一步建議設計 Prompt Builder 與 Ollama format 契約測試，實機相容性仍待驗證。
+## 6. M06-03 提示與請求組裝
+
+ChordPromptBuilder.prepare 接收已驗證的 ChordRequest，回傳提示和獨立的 format JSON 物件。模板 chords-structured 1.0.0 的版本由 Java 保存。system 固定說明和弦、轉位與容量規則，prompt 使用第一節的請求 JSON，format 使用第二節輸出的 Schema。沿用 OllamaClient 的 POST /api/generate，stream 為 false，未提供 options 時省略該欄位。
+
+於 backend 執行 `mvn "-Dtest=ChordProgressionContractTest,ChordPromptBuilderTest" test` 可重跑文件範例及模擬 HTTP 測試。實機對音名正規表示式的支援、生成品質和截斷比例尚待驗證。

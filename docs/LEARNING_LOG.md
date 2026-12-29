@@ -1,5 +1,13 @@
 # 學習紀錄
 
+## 2026-12-29 · M06-03 · 提示與輸出契約
+
+ChordPromptBuilder.build 保留調性拼寫、拍號與小節數，prepare 再附上輸出 Schema。直接序列化內部 ChordRequest 雖較短，卻會把 tonic 展開成 Java 物件。明確建立 JSON 可維持外部音名格式。MockRestServiceServer 能檢查序列化結果，實際模型是否接受 Schema 及遵循音樂規則仍須實測。
+
+1. 為何 format 應使用和弦進行 Schema？
+2. C# 和 Db 同音，提示為何仍需保留原拼寫？
+3. 模擬 HTTP 通過後，哪些問題仍須用 Ollama 驗證？
+
 ## 2026-12-29 · M06-02 · 嚴格解析與語意驗證
 
 Structured Output 可引導模型產出符合結構的 JSON。ChordProgressionParser 先檢查重複鍵與尾隨內容，再驗證 Schema 和數字型別，避免直接綁定 DTO 時發生隱式轉型。ChordProgressionValidator 以 long 累加兩個 int，保留超量的正確數值。一次蒐集所有錯誤方便批次修正，但可能因前置資料錯誤而誤報，首版只回傳首個硬錯誤。

@@ -16,8 +16,6 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.IOException;
-
 import static com.aimusic.backend.dto.ChordDiagnostic.Code.*;
 
 public final class ChordProgressionParser {
@@ -25,21 +23,10 @@ public final class ChordProgressionParser {
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .build();
-    private static final Schema REQUEST = load("chord-request-v1");
-    private static final Schema RESPONSE = load("chord-progression-v1");
+    private static final SchemaRegistry REGISTRY = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
+    private static final Schema REQUEST = REGISTRY.getSchema(ChordSchema.request());
+    private static final Schema RESPONSE = REGISTRY.getSchema(ChordSchema.progression());
     private final ChordProgressionValidator validator = new ChordProgressionValidator();
-
-    private static Schema load(String name) {
-        try (var input = ChordProgressionParser.class.getResourceAsStream("/schema/" + name + ".schema.json")) {
-            if (input == null) {
-                throw new IllegalStateException("Missing schema " + name);
-            }
-            return SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
-                    .getSchema(JSON.readTree(input));
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot load schema " + name, e);
-        }
-    }
 
     public ChordRequest parseRequest(String json) {
         var root = read(json, REQUEST);
