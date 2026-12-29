@@ -24,7 +24,7 @@
 ```
 
 - [請求外層 Schema](../backend/src/main/resources/schema/melody-request-v1.schema.json) 僅檢查三個必要欄位的容器及 range。context 必須再經 ChordProgressionParser.parseRequest，progression 必須經 parse 與先前的 context 比對。沿用 [M06 契約](M06_CHORD_CONTRACT.md) 的 1 至 8 小節、每小節 1 至 2 個大小三和弦、轉位與容量檢查。前端傳回的資料即使曾經驗證也須重驗。
-- context 使用生成和弦當下的設定。Vue 目前將回應轉成顯示資料，後續須在成功時另存原始 progression 與設定快照。不可從顯示文字或現有表單反推和聲。換稿後拒絕舊請求晚到的結果。
+- context 使用生成和弦當下的設定。Vue 成功後另存原始 progression 與設定快照。換稿會取消等待、清除舊旋律並忽略晚到回應。音域變更會取消等待，保留上次旋律及其原音域標示。
 - 低限與高限都是含端點的 MIDI 整數，0 ≤ lowMidi ≤ highMidi ≤ 127。允許相等。60 至 72 是測試用例。轉位低音無八度，不受旋律音域限制。
 - 首版建議支援現有介面的八種拍號。其他拍號回報 UNSUPPORTED_METER，不改變 M05 與 M06 可接受的拍號。調性、拍號與音域全段固定。先處理完整小節，弱起、跨小節延音、三連音、複音另議。
 

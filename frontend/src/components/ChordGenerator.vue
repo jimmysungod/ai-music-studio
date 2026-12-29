@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 import { generateChords, tonics } from '@/api/chordApi'
+import MelodyGenerator from './MelodyGenerator.vue'
 
 const modes = { MAJOR: '大調', NATURAL_MINOR: '自然小調' }
 const meters = ['2/4', '3/4', '4/4', '5/4', '6/8', '7/8', '9/8', '12/8']
@@ -111,8 +112,9 @@ async function generate() {
     </article>
     <aside v-else>
       <h3>從 4 小節開始</h3>
-      <p>初次嘗試可用 C 大調與 4/4 拍。每個小節會有一到兩個和弦。</p>
+      <p>初次嘗試可用 C 大調與 4/4 拍。生成和弦後，就能設定音域並創作旋律。</p>
     </aside>
+    <MelodyGenerator v-if="draft" :draft="draft" :busy="!!pending" />
   </section>
 </template>
 

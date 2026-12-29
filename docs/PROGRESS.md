@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M07-09 · Vue 和弦與旋律工作區
+
+完成和弦快照、音域設定、旋律顯示、警告定位、取消與過期回應防護。前端 node --test 21/21、npm.cmd run build 通過。node scripts/check-lyrics-recovery.mjs 使用模擬 fetch，Edge 390 與 1280 視窗設定均通過，另檢查旋律區 280px 內容寬度。後端暫存副本 mvn -o clean test 共 571 項，556 通過、15 略過。未測真實瀏覽器至 Ollama 全流程，列為 M07-10 提案。
+
 ## 2026-12-29 · M07-08 · 和弦切換與強拍提示
 
 模板 1.2.0 依各小節和弦長度建立節奏，提示音域內的和弦音。最終版[實測兩輪](M07_LIVE_MELODIES.md)各 7/7，換和弦對齊 30/30。暫存副本 mvn -o clean test 571 項，556 通過、15 略過。前端 node --test 15 項通過，npm.cmd run build 成功。未測瀏覽器、冷啟動與聽感。下一步提案為 M07-09 Vue 介面。

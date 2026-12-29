@@ -2,7 +2,7 @@ const pitches = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 const shifts = { '': 0, '#': 1, b: -1 }
 export const tonics = Object.keys(pitches).flatMap(name => Object.keys(shifts).map(sign => name + sign))
 
-function semitone(name) {
+export function semitone(name) {
   return pitches[name[0]] + shifts[name.slice(1)]
 }
 
@@ -44,7 +44,10 @@ export function readProgression(body, request) {
     if (!chord || chord.outOfKey) invalid()
     chord.outOfKey = true
   }
-  return { measures, model: body.model, warningCount: body.warnings.length, request }
+  return {
+    measures, model: body.model, warningCount: body.warnings.length,
+    request: structuredClone(request), progression: structuredClone(body.progression)
+  }
 }
 
 function failureMessage(status, body) {

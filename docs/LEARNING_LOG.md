@@ -1,5 +1,13 @@
 # 學習紀錄
 
+## 2026-12-29 · M07-09 · 非同步 AI 請求與稿件一致性
+
+AI 推論期間，表單可能已改變。readProgression 複製和弦原稿與設定，useMelody 用請求物件身分判斷回應是否仍有效。只用 AbortController 較簡單，但已到達的結果可能仍在解析。melodyApi 檢查回應並將 JSON Pointer 的零起算位置對應到畫面事件。Pinia 可支援跨頁共用，現階段頁內 composable 即可管理此生命週期。
+
+1. 為何不能從修改後的調性表單重建和弦稿的 context？
+2. 取消等待後，為何仍需檢查回應所屬的請求？
+3. /measures/1/events/0 在畫面對應哪個位置？
+
 ## 2026-12-29 · M07-08 · 節奏約束與選音提示
 
 MelodyPromptBuilder 依和弦長度切分節奏，MelodySchema 以固定事件時值約束生成。accentSteps 與 tones 軟性引導選音，保留非和弦音。只靠提示可保留跨界延音，卻不保證對齊。比較警告時要同時看強拍起音數、休止與節奏變化，避免把音符變少誤判為品質提升。

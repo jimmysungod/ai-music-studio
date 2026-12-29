@@ -9,7 +9,8 @@ import { promisify } from 'node:util'
 function installChecks() {
   const requests = []
   window.fetch = (url, options) => {
-    if (!['/api/lyrics/generate', '/api/lyrics/generate/structured', '/api/chords/generate'].includes(url)) {
+    if (!['/api/lyrics/generate', '/api/lyrics/generate/structured', '/api/chords/generate',
+      '/api/melodies/generate'].includes(url)) {
       return Promise.resolve(Response.json({}))
     }
     // Keep aborted requests pending so the test can deliver late responses.
@@ -102,6 +103,35 @@ function installChecks() {
       retry.resolve(valid())
       await tick()
       check(!find('#chords fieldset').disabled && draft() === original && !find('#chords [role=alert]'), 'chord retry')
+      choose('#meter', '4/4')
+      const startMelody = async () => {
+        find('.melody button[type=submit]').click()
+        await tick()
+        check(requests.length === 1 && requests[0].url === '/api/melodies/generate', 'melody request')
+        return requests.shift()
+      }
+      const melody = await startMelody()
+      check(melody.body.context.meter.numerator === 6 && melody.body.progression.measures[0].chords[0].bass === 'C'
+        && melody.body.range.lowMidi === 60 && melody.body.range.highMidi === 72, 'melody snapshot')
+      const response = () => Response.json({
+        model: 'mock', schemaVersion: '1.0.0',
+        melody: { measures: [{ events: [
+          { type: 'NOTE', pitchClass: 'C', octave: 4, steps: 8 }, { type: 'REST', steps: 4 }
+        ] }] },
+        warnings: [{ code: 'HELD_NON_CHORD', path: '/measures/0/events/0',
+          chordPath: '/progression/measures/0/chords/1' }]
+      })
+      melody.resolve(response())
+      await tick()
+      check(find('.melody b').textContent === 'C4' && find('.melody .rest') &&
+        find('.melody mark').textContent.includes('和弦 2'), 'melody events')
+      const panel = find('.melody')
+      panel.style.maxWidth = '280px'
+      check([...panel.querySelectorAll('form, li, header')].every(el => el.scrollWidth <= el.clientWidth + 1),
+        'narrow melody layout')
+      panel.style.maxWidth = ''
+      const stale = await startMelody()
+      choose('#meter', '6/8')
       const long = await startChord()
       const entry = { root: 'F#', quality: 'MINOR', bass: 'C#', units: 3 }
       long.resolve(Response.json({
@@ -109,6 +139,10 @@ function installChecks() {
         progression: { measures: [{ chords: [entry, entry] }] }
       }))
       await tick()
+      check(stale.signal.aborted, 'melody was not cancelled')
+      stale.resolve(response())
+      await tick()
+      check(!find('.melody article'), 'old melody survived chord replacement')
       check(draft().includes('F#m/C#') && !find('#chords mark'), 'replace warning on success')
       check(document.documentElement.scrollWidth <= window.innerWidth &&
         [...document.querySelectorAll('#chords .entry, #chords li, #chords fieldset')].every(
@@ -327,7 +361,7 @@ try {
     ], { timeout: 20000, windowsHide: true })
     const title = stdout.match(/<title>(.*?)<\/title>/)?.[1]
     if (title !== 'PASS') throw new Error(title || 'Browser test did not finish')
-    console.log('PASS', width, 'lyrics options, languages, cross-format recovery, chord layout, navigation and recovery')
+    console.log('PASS', width, 'lyrics, chords, melody snapshot, layout, navigation and recovery')
   }
 } finally {
   server.close()

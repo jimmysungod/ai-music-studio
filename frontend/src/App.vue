@@ -6,7 +6,7 @@ import LyricsGenerator from '@/components/LyricsGenerator.vue'
 import ChordGenerator from '@/components/ChordGenerator.vue'
 
 const page = ref('lyrics')
-const pages = { lyrics: '歌詞創作', chords: '和弦創作', system: '系統資訊' }
+const pages = { lyrics: '歌詞創作', chords: '和弦與旋律', system: '系統資訊' }
 
 const systemStatus = ref(null)
 const loading = ref(false)
