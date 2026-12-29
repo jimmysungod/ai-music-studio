@@ -2,7 +2,9 @@
 
 ## M05 音樂領域
 
-MusicalEvent 是單聲部的 sealed interface，僅允許 Note 與 Rest。兩個 record 透過 duration() 提供正時值，只有 Note 提供 pitch()。事件不保存起點，依序累加時必須包含休止符。目前尚未實作拍號與小節容量驗證。
+MusicalEvent 是單聲部的 sealed interface，僅允許 Note 與 Rest。兩個 record 透過 duration() 提供正時值，只有 Note 提供 pitch()。事件不保存起點，依序累加時必須包含休止符。
+
+TimeSignature 保存原始拍號，capacity() 回傳一個完整小節的 NoteDuration。拍號本身不推斷重音或速度。事件總時值與容量的比對留給後續 Measure。
 
 NoteDuration 是純 Java record，以 BigInteger 保存全音符的正分數，實作 Comparable。時值與拍號、速度及輸出解析度分離。小節起點可為零，日後需用獨立的位置表示法。
 

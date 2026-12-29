@@ -64,4 +64,5 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 | M05-02 | P1 | DONE | Java 音高模型與單元測試 | 實作 NoteName、Accidental、Pitch，驗證同音異名、跨八度、空值與 MIDI 上下界 |
 | M05-03 | P1 | DONE | NoteDuration 精確時值 | 正分數、約分、相加、比較、附點與三連音驗算及非法輸入測試 |
 | M05-04 | P1 | DONE | 音符與休止符 | 實作 MusicalEvent、Note、Rest，驗證共用時值、音高與空值限制 |
-| M05-05 | P1 | PROPOSED | TimeSignature 拍號模型 | 驗證正分子與 2 的冪次分母，保留拍號原值，精確計算容量並區分 3/4 與 6/8 |
+| M05-05 | P1 | DONE | TimeSignature 拍號模型 | 驗證正分子與 2 的冪次分母，保留拍號原值，精確計算容量並區分 3/4 與 6/8 |
+| M05-06 | P1 | PROPOSED | Measure 單聲部小節模型 | 累加音符與休止符，驗證空小節、完整、缺拍、溢位位置與案例 A 至 G |

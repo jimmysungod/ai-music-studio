@@ -1,6 +1,6 @@
 # AI Music Studio
 
-M05 已完成[音高、時值、音符與休止符模型](docs/M05_MUSIC_DOMAIN.md)。在 backend 執行 `mvn "-Dtest=PitchTest,NoteDurationTest,MusicalEventTest" test` 可驗證音樂領域模型。
+M05 已完成[音高、時值、音樂事件與拍號模型](docs/M05_MUSIC_DOMAIN.md)。在 backend 執行 `mvn "-Dtest=PitchTest,NoteDurationTest,MusicalEventTest,TimeSignatureTest" test` 可驗證音樂領域模型。
 
 M04 已完成[三語瀏覽器與新舊 API 驗收](docs/M04_ACCEPTANCE.md)。歌詞品質限制與未測範圍見報告。
 

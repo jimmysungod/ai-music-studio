@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-29 · M05-05 · 拍號模型
+
+新增 TimeSignature 及 TimeSignatureTest，保留原始拍號並計算完整小節容量。暫存副本 mvn clean test 共 350 項，337 通過、13 跳過，含拍號測試 21/21。前端 npm run build 通過。未測 Ollama、瀏覽器、ABC 或 MIDI 匯出。尚未實作小節事件驗證，下一步提案 M05-06。
+
 ## 2026-12-29 · M05-04 · 音符與休止符
 
 新增 MusicalEvent、Note、Rest 及 MusicalEventTest。暫存副本 mvn clean test 共 329 項，316 通過、13 跳過，含事件測試 5/5。前端 npm run build 通過。未執行 Ollama、瀏覽器、ABC 或 MIDI 檔案測試。拍號與小節驗證尚未實作。下一步提案 M05-05。

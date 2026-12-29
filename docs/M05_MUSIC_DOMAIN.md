@@ -1,6 +1,6 @@
 # M05-01 · 從樂理到 Java 音樂資料模型
 
-M05-02 至 M05-04 已實作音高、時值、音符與休止符，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
+M05-02 至 M05-05 已實作音高、時值、音符、休止符與拍號，其餘為設計稿。M04 的歌詞 API 保持原有契約。第一個驗收目標是能回答「這個音有多高、從哪裡開始、持續多久、這一小節是否剛好填滿」。
 
 ## 一、先讀懂一小節
 
@@ -95,6 +95,19 @@ var total = events.stream().map(MusicalEvent::duration)
 
 第三個事件從全音符的 3/8 處開始，總時值為 1/1。這裡的清單已知非空，空清單的 reduce 會傳回空 Optional。後續小節驗證需單獨處理空小節，不能用時值零建立休止符。見 [MusicalEventTest](../backend/src/test/java/com/aimusic/backend/music/MusicalEventTest.java)。
 
+### M05-05 · Java 拍號介面
+
+[TimeSignature](../backend/src/main/java/com/aimusic/backend/music/TimeSignature.java) 要求分子為正整數，分母為正且二進位表示只有一個 1。違反任一條件時拋出 IllegalArgumentException。此限制屬於本專案支援範圍。分母 1 可用，3/12 會在約分前被拒絕。
+
+```java
+var threeFour = new TimeSignature(3, 4);
+var sixEight = new TimeSignature(6, 8);
+boolean sameMeter = threeFour.equals(sixEight);                // false
+boolean sameLength = threeFour.capacity().equals(sixEight.capacity()); // true
+```
+
+capacity() 以全音符為單位，4/4 得 1/1，6/8 得 3/4，12/8 得 3/2。寫出拍號時使用 numerator() 和 denominator()。兩個附點四分音符可填滿 6/8，但模型不強制事件分組。參見 [TimeSignatureTest](../backend/src/test/java/com/aimusic/backend/music/TimeSignatureTest.java)。
+
 ## 二、Java 模型與候選設計
 
 建議放入獨立的 music 領域套件，核心不依賴 Spring、Ollama、Jackson 或前端。下表為概念簽名，未定義對外 JSON 格式。
@@ -154,4 +167,4 @@ M11 可使用 [Java 21 Sequence.PPQ](https://docs.oracle.com/en/java/javase/21/d
 
 ## 六、後續順序
 
-音高、時值及事件已完成。建議接續處理拍號與小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。
+音高、時值、事件及拍號已完成。建議接續處理小節，再建立調性及和弦模型。M06、M07 才串接 AI 和弦與旋律，M08 整合跨小節規則。各階段須另行核准。

@@ -1,5 +1,13 @@
 # 學習紀錄
 
+## 2026-12-29 · M05-05 · 拍號與精確時值
+
+未來 AI 建議拍號時，Java 需先驗證原始分子與分母。TimeSignature 以正值檢查搭配 Integer.bitCount 判斷分母，capacity() 委派 NoteDuration 約分。直接儲存約分結果會失去原始拍號。3/4 常分三拍，6/8 常分兩大拍，容量相同仍需區分。目前未串接 AI。
+
+1. 為何 3/4 與 6/8 的 equals 和容量比較結果不同？
+2. 若先約分再檢查，3/12 會造成什麼問題？
+3. 為什麼只檢查 Integer.bitCount(denominator) 等於 1 仍會接受 Integer.MIN_VALUE？
+
 ## 2026-12-29 · M05-04 · 共用時值與型別安全
 
 未來解析 AI 回應時應先辨識事件種類，缺少音高的音符需回報錯誤，避免自動轉成休止符。sealed interface 限制可用類型，record 的 duration 存取方法直接滿足介面。相較於可空音高欄位，分型可在建構時阻止缺值。累計時間只要呼叫 duration()，不需要判斷事件種類。
