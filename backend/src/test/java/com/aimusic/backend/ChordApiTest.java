@@ -119,6 +119,22 @@ class ChordApiTest {
     }
 
     @Test
+    void invalidGeneratedBassIsAnUnprefixedGatewayError() throws Exception {
+        respond(OUTPUT.replace("\"E\"", "\"F\""), "stop");
+        error(INPUT, 502, "INVALID_BASS", "/measures/0/chords/0/bass");
+    }
+
+    @Test
+    void borrowedChordKeepsTheV1WarningShape() throws Exception {
+        var borrowed = OUTPUT.replace("\"C\"", "\"D\"").replace("\"E\"", "\"D\"");
+        respond(borrowed, "stop");
+        assertEquals(JSON.readTree("""
+                {"model":"actual","schemaVersion":"1.0.0","progression":%s,
+                 "warnings":[{"code":"OUT_OF_KEY","path":"/measures/0/chords/0","expected":null,"actual":null}]}
+                """.formatted(borrowed)), send(INPUT, 200));
+    }
+
+    @Test
     void preservesMusicDiagnosticsWithoutPartialProgression() throws Exception {
         respond(OUTPUT.replace("4}", "3}"), "stop");
         assertEquals(JSON.readTree("""
@@ -128,8 +144,10 @@ class ChordApiTest {
 
     @Test
     void reportsTruncationAndIncompleteEnvelope() throws Exception {
+        server.expect(requestTo(UPSTREAM)).andRespond(withSuccess("", MediaType.APPLICATION_JSON));
         respond(OUTPUT, "length");
         server.expect(requestTo(UPSTREAM)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        error(INPUT, 502, "INVALID_RESPONSE", "");
         error(INPUT, 502, "TRUNCATED", "");
         error(INPUT, 502, "INVALID_RESPONSE", "");
     }

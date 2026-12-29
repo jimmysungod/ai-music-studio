@@ -97,6 +97,29 @@ class MelodyApiTest {
     }
 
     @Test
+    void orderedWarningsRetainAllV1FieldsAndNoAdvice() throws Exception {
+        var output = OUTPUT.replace("\"C\"", "\"F#\"");
+        respond(output, "stop");
+        assertEquals(JSON.readTree("""
+                {"model":"actual","schemaVersion":"1.0.0","melody":%s,"warnings":[
+                 {"code":"OUT_OF_KEY","path":"/measures/0/events/0","expected":null,"actual":null,"chordPath":null},
+                 {"code":"ACCENT_NON_CHORD","path":"/measures/0/events/0","expected":null,"actual":null,
+                  "chordPath":"/progression/measures/0/chords/0"}]}
+                """.formatted(output)), send(INPUT, 200));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"C#", "Db"})
+    void preservesWrittenPitchInFlatKey(String spelling) throws Exception {
+        var input = INPUT.replace("\"C\"", "\"Db\"").replace("\"E\"", "\"F\"");
+        var output = OUTPUT.replace("\"C\"", "\"" + spelling + "\"");
+        respond(output, "stop");
+        assertEquals(JSON.readTree("""
+                {"model":"actual","schemaVersion":"1.0.0","melody":%s,"warnings":[]}
+                """.formatted(output)), send(input, 200));
+    }
+
+    @Test
     void rejectsDuplicateKeysEvenWithValidLastValue() throws Exception {
         error(INPUT.replace("\"measureCount\":1", "\"measureCount\":2,\"measureCount\":1"),
                 400, "INVALID_JSON", "");
@@ -135,8 +158,10 @@ class MelodyApiTest {
 
     @Test
     void reportsTruncationAndIncompleteEnvelope() throws Exception {
+        server.expect(requestTo(UPSTREAM)).andRespond(withSuccess("", MediaType.APPLICATION_JSON));
         respond(OUTPUT, "length");
         server.expect(requestTo(UPSTREAM)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        error(INPUT, 502, "INVALID_RESPONSE", "");
         error(INPUT, 502, "TRUNCATED", "");
         error(INPUT, 502, "INVALID_RESPONSE", "");
     }

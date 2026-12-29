@@ -137,6 +137,10 @@ class MelodyParserTest {
         assertEquals(new MelodyDiagnostic(MEASURE_COUNT_MISMATCH, "/measures", 2L, 1L, null), mismatch.diagnostic());
         var output = JSON.createObjectNode();
         output.putArray("measures").add(JSON.readTree(bar(rest(16))).at("/measures/0"))
+                .add(JSON.readTree(bar(rest(16))).at("/measures/0"));
+        var silent = assertThrows(InvalidMelodyException.class, () -> PARSER.parse(output.toString(), request));
+        assertEquals(new MelodyDiagnostic(EMPTY_MELODY, "/measures"), silent.diagnostic());
+        output.putArray("measures").add(JSON.readTree(bar(rest(16))).at("/measures/0"))
                 .add(JSON.readTree(bar(note("D", 8), rest(8))).at("/measures/0"));
         assertEquals(List.of(new MelodyDiagnostic(ACCENT_NON_CHORD, "/measures/1/events/0", null, null,
                 "/progression/measures/1/chords/0")), PARSER.parse(output.toString(), request).warnings());
@@ -153,6 +157,30 @@ class MelodyParserTest {
         assertEquals(List.of(new MelodyDiagnostic(OUT_OF_KEY, path),
                         new MelodyDiagnostic(ACCENT_NON_CHORD, path, null, null, CHORD + "1")),
                 parse(rest(8), note("F#", 8)).warnings());
+    }
+
+    @Test
+    void repeatsTheSameSnapshotWithoutLeakingOrReorderingWarnings() {
+        var request = PARSER.parseRequest(INPUT);
+        var raw = bar(note("F#", 8), rest(8));
+        var first = PARSER.parse(raw, request);
+        var expected = List.of(new MelodyDiagnostic(OUT_OF_KEY, FIRST),
+                new MelodyDiagnostic(ACCENT_NON_CHORD, FIRST, null, null, CHORD + "0"));
+        assertEquals(expected, first.warnings());
+        assertThrows(UnsupportedOperationException.class, first.warnings()::clear);
+        assertTrue(PARSER.parse(bar(note("C", 8), rest(8)), request).warnings().isEmpty());
+        assertEquals(first, PARSER.parse(raw, request));
+        assertEquals(expected, first.warnings());
+    }
+
+    @Test
+    void keepsWrittenOctavesAtTheRangeBoundary() {
+        var raw = bar(note("B#", 8).replace("\"octave\":4", "\"octave\":3"), rest(8));
+        var result = PARSER.parse(raw, PARSER.parseRequest(INPUT.replace("72", "60")));
+        assertTrue(result.warnings().isEmpty());
+        assertEquals(JSON.readTree(raw), JSON.valueToTree(result.melody()));
+        assertEquals(new MelodyDiagnostic(INVALID_PITCH, FIRST),
+                rejected(note("G#", 16).replace("\"octave\":4", "\"octave\":9")));
     }
 
     @Test

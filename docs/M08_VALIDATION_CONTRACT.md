@@ -96,7 +96,7 @@ Document 限 REQUEST、PROGRESSION、MELODY。位置以同一次驗證快照為�
 
 ## 5. 離線驗收矩陣
 
-以下為後續測試規格。現有測試是回歸基準，未涵蓋的提案須新增測試。除列出的變因外，其他欄位皆符合 v1。
+下表列出設計時的驗收規格與原有測試，M08-02 的實際覆蓋見表後。除列出的變因外，其他欄位皆符合 v1。
 
 | ID | 輸入或操作 | 預期 | 基準或待補 |
 |---|---|---|---|
@@ -112,6 +112,24 @@ Document 限 REQUEST、PROGRESSION、MELODY。位置以同一次驗證快照為�
 | V10 | 重複鍵、浮點整數、尾隨資料、預期外欄位、錯誤路徑轉義 | 保留既有解析錯誤與首錯位置。測試根路徑及含 ~、/ 的片段 | 兩組 Parser 或 Contract 測試，補轉義 |
 | V11 | 上游逾時、空回應、截斷與成功警告 | 保留 504、502、502、200，欄位與警告順序逐一比對，不暴露上游本文 | 兩組 GenerationServiceTest、ApiTest 及前端測試 |
 | V12 | 2/2 拍合法和弦請求及同設定旋律請求 | M06 解析接受，M07 以 UNSUPPORTED_METER 拒絕，不能以容量等於 4/4 取代書寫拍號 | 新增跨入口測試 |
+
+### M08-02 · 重構前的行為基準
+
+2026-12-29 以 dddf4d3 的正式程式驗證。下列五個測試類別共 69 項通過，其中新增 21 項。另沿用 ChordProgressionContractTest、MeasureTest、PitchTest 和兩組生成服務測試。可在 backend 執行下列命令重跑五個類別。
+
+```powershell
+mvn "-Dtest=MusicValidationBaselineTest,StrictMusicJsonTest,ChordApiTest,MelodyApiTest,MelodyParserTest" test
+```
+
+| 案例 | 已驗證行為與測試入口 |
+|---|---|
+| V01–V03、V12 | MusicValidationBaselineTest 比較 M05 全量與 M07 首錯、同事件音高優先、同和弦低音優先、6/8 的兩種單位及 2/2 的入口差異 |
+| V04 | MelodyApiTest.rejectsInvalidConditionsBeforeCallingModel 與 ChordApiTest.invalidGeneratedBassIsAnUnprefixedGatewayError 使用同一 C 大三和弦及無效低音 F，分別回傳 400 與 502 |
+| V05–V06 | MusicValidationBaselineTest.chordBoundarySeparatesReleaseOnsetAndSustain 覆蓋八拍號的結束、起音和跨界。MelodyParserTest 檢查所有可能起音位置及連續兩個休止小節 |
+| V07–V08 | MelodyParserTest 鎖定 B#3、Cb4 與 G#9 的邊界。MelodyApiTest.preservesWrittenPitchInFlatKey 確認 C#4 和 Db4 均保留原拼寫且沒有額外欄位。內部建議仍待 M08-06 |
+| V09 | MelodyParserTest.repeatsTheSameSnapshotWithoutLeakingOrReorderingWarnings 以同一快照交替驗證有警告與無警告的輸出，確認原結果不可變且不累積 |
+| V10 | StrictMusicJsonTest 使用測試專用 Schema，核對根錯誤、成功、含 ~ 與 / 的巢狀片段及陣列索引，並以產生的 Pointer 讀回原值。原解析測試涵蓋其餘格式錯誤 |
+| V11 | ChordApiTest 與 MelodyApiTest 逐欄比對成功警告與錯誤物件，包含 null、警告順序、HTTP 200 空本文轉 502，以及原有逾時與截斷情境 |
 
 ## 6. 建議拆分與完成條件
 
