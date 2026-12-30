@@ -105,7 +105,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 
 - M08-01 · DONE · 盤點 M05 至 M07 已有驗證，設計共用診斷與規則契約，區分硬錯誤、和聲警告與音名拼寫建議。[契約與驗收矩陣](M08_VALIDATION_CONTRACT.md)
 - M08-02 · DONE · 補齊[重構前行為基準](M08_VALIDATION_CONTRACT.md)，新增 21 項測試，鎖定首錯、位置、時值單位與 v1 回應。
-- M08-03 · PROPOSED · 建立共用診斷、位置、結果與相容映射。
+- M08-03 · DONE · 建立共用診斷、位置、結果與相容映射，新增 26 項測試。
 - M08-04 · PROPOSED · 抽取計數與容量規則並接入和弦驗證。
 - M08-05 · PROPOSED · 接入旋律、音域及和聲規則，保留既有提示順序。
 - M08-06 · PROPOSED · 實作內部音名拼寫建議，驗證等音與八度，不改寫原稿。

@@ -1,5 +1,7 @@
 # M08-01 · 音樂驗證引擎契約草案
 
+2026-12-30 更新。M08-03 已實作第 2 節的資料型別與第 4 節的 v1 映射。第 1 節保留重構前基準。MusicRule、MusicValidator 與拼寫規則仍屬提案。嚴重度由 Diagnostic.severity() 取得，拼寫值沿用 Pitch。
+
 2026-12-29，盤點基準為 `69a3247`。第 1 節描述現況，其餘為待實作設計。M08-01 只建立文件，不新增相依、端點或執行期型別。既有 [M05 領域模型](M05_MUSIC_DOMAIN.md)、[M06 和弦契約](M06_CHORD_CONTRACT.md)與 [M07 旋律契約](M07_MELODY_CONTRACT.md)繼續適用。
 
 目標是讓生成與後續編輯共用 Java 規則。AI 提供候選，驗證只讀取一份快照，使用者決定是否修改。通過代表可依既有契約處理，無法保證聽感或記譜偏好。
@@ -40,9 +42,9 @@ interface MusicValidator<I, O> {
 
 record Location(Document document, String pointer) {}
 record Comparison(Unit unit, long expected, long actual) {}
-record Diagnostic(Code code, Severity severity, Location at,
+record Diagnostic(Code code, Location at,
                   Optional<Location> related, Optional<Comparison> comparison,
-                  Optional<Spelling> suggestion) {}
+                  Optional<Pitch> suggestion) {}
 
 sealed interface ValidationResult<T> permits Accepted, Rejected {}
 record Accepted<T>(T value, List<Diagnostic> notices) implements ValidationResult<T> {}
@@ -77,7 +79,7 @@ record Rejected<T>(Diagnostic error) implements ValidationResult<T> {}
 2. 服務處理模型外層、逾時與截斷。TIMEOUT 對應 504，UPSTREAM_FAILURE、INVALID_RESPONSE、TRUNCATED 對應 502。這些屬服務錯誤，不加入音樂規則。
 3. 內層結果通過 JSON、Schema 與各自整數 token 檢查後才進入音樂驗證。小節數優先。依小節、項目書寫順序，先檢查該項目低音或音高、音域，再檢查累計超量，段內每小節結尾檢查不足。旋律最後檢查全段休止。輸出錯誤回 502。
 4. 通過才發布提示。保留原 M06 和弦順序。M07 按小節與事件順序檢查，每個事件先判調性，再依時間檢查和弦。REST 只推進位置。事件佔 [start, end)，end 等於切換點時不與下一個和弦重疊，start 等於切換點時使用新和弦。持續音依它跨入的和弦評估。換和弦不重設強拍。
-5. 最後獨立評估拼寫建議。Spelling 包含 pitchClass 和 octave，依調號及音階級數偏好選擇可表示的音名，以 Pitch.toMidiNumber 複驗等音。需要重升、重降、具歧義、調外、REST 或無合法八度時不建議。暫限旋律 NOTE。建議可與和聲警告同時存在，不自動改寫、重試或拒絕結果。
+5. 最後獨立評估拼寫建議。Pitch 保留音名、升降記號與八度，依調號及音階級數偏好選擇可表示的音名，以 Pitch.toMidiNumber 複驗等音。需要重升、重降、具歧義、調外、REST 或無合法八度時不建議。暫限旋律 NOTE。建議可與和聲警告同時存在，不自動改寫、重試或拒絕結果。
 
 ## 4. 位置與 v1 相容
 

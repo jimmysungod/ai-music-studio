@@ -1,6 +1,6 @@
 # AI Music Studio
 
-[M08 音樂驗證契約草案](docs/M08_VALIDATION_CONTRACT.md)整理現有規則、診斷位置、相容性要求與後續測試計畫。共用引擎尚未實作。
+[M08 音樂驗證契約](docs/M08_VALIDATION_CONTRACT.md)已實作共用診斷、位置、驗證結果與 v1 映射。和弦與旋律仍各自執行音樂規則。
 
 [旋律調性比較](docs/M07_MELODY_KEY_STUDY.md)記錄五個大調的 25 次本機推論、警告率與重跑方式。
 

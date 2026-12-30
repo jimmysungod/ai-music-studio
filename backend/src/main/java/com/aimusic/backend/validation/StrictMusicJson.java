@@ -1,5 +1,7 @@
 package com.aimusic.backend.validation;
 
+import com.aimusic.backend.validation.core.Location;
+
 import com.networknt.schema.Schema;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
@@ -20,8 +22,7 @@ final class StrictMusicJson {
         var location = errors.getFirst().getInstanceLocation();
         var pointer = new StringBuilder();
         for (int i = 0; i < location.getNameCount(); i++) {
-            pointer.append('/').append(location.getElement(i).toString()
-                    .replace("~", "~0").replace("/", "~1"));
+            pointer.append('/').append(Location.escape(location.getElement(i).toString()));
         }
         return pointer.toString();
     }

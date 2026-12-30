@@ -1,7 +1,6 @@
 package com.aimusic.backend.validation;
 
 import com.aimusic.backend.dto.Melody;
-import com.aimusic.backend.dto.MelodyDiagnostic;
 import com.aimusic.backend.dto.MelodyRequest;
 import com.aimusic.backend.dto.ValidatedMelody;
 import com.networknt.schema.Schema;
@@ -47,9 +46,7 @@ public final class MelodyParser {
         try {
             return parse.get();
         } catch (InvalidChordException e) {
-            var d = e.diagnostic();
-            throw new InvalidMelodyException(new MelodyDiagnostic(MelodyDiagnostic.Code.valueOf(d.code().name()),
-                    prefix + d.path(), d.expected(), d.actual(), null));
+            throw new InvalidMelodyException(V1DiagnosticMapper.nestedChord(prefix, e.diagnostic()));
         }
     }
 
