@@ -1,6 +1,8 @@
 # 系統架構
 
-## M08 音樂驗證引擎（部分實作）
+## M08 音樂驗證引擎
+
+[M08 驗收報告](M08_ACCEPTANCE.md)列出共用規則與 v1 介面的回歸證據。契約中的通用介面草圖僅供設計參考。
 
 MelodyValidator 在和聲警告之後附加 MelodySpelling 的內部建議。規則只檢查 NOTE，依指定調性的音階級數選擇字母，保留升降記號的正負偏移以推算書寫八度。Pitch.isEnharmonicWith 複驗 MIDI 相同且拼寫不同。MelodyParser 在 v1 映射前排除 SUGGESTION，原稿與警告順序不變。
 
@@ -10,7 +12,7 @@ MelodyValidator 回傳 ValidationResult<Melody>。Rejected 僅含首錯。完整
 
 validation/core 以 Code 決定嚴重度，依文件來源區分容量單位。呼叫端提供不可變快照，Accepted 複製提示並依首次出現順序去重，Rejected 只保留一筆錯誤。V1DiagnosticMapper 隔離傳輸型別，MelodyParser 透過它將元件相對路徑加上請求前綴。StrictMusicJson 使用 Location.escape 轉義單一欄位名稱。
 
-[契約草案](M08_VALIDATION_CONTRACT.md)規劃讓 M06 與 M07 透過相容映射共用診斷、位置與容量規則。保留 M05 分數時值及草稿報告。HTTP 分類仍由 Controller 和 Service 處理。拼寫建議暫限內部，既有 API 與前端格式不變。
+依[驗證契約](M08_VALIDATION_CONTRACT.md)，M06 與 M07 透過相容映射共用診斷、位置與容量規則。保留 M05 分數時值及草稿報告。HTTP 分類仍由 Controller 和 Service 處理。拼寫建議暫限內部，既有 API 與前端格式不變。
 
 ## M07 單聲部旋律驗證
 

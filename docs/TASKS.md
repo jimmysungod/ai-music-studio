@@ -109,4 +109,8 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M08-04 · DONE · 抽取 MeasureRules 並接入和弦驗證，新增 5 項測試。
 - M08-05 · DONE · 旋律接入 MeasureRules、音域與和聲診斷，保留提示順序，新增 6 項測試。
 - M08-06 · DONE · 實作內部音名拼寫建議，驗證等音與八度，不改寫原稿，新增 16 項測試。
-- M08-07 · PROPOSED · 完成跨模組回歸及 V01–V12 相容性驗收報告。
+- M08-07 · DONE · 完成跨模組回歸及 [V01–V12 相容性驗收報告](M08_ACCEPTANCE.md)。
+
+## M09 · ABC Notation
+
+- M09-01 · PROPOSED · 盤點已驗證的旋律與和弦資料，設計 ABC 轉換契約與驗收案例。

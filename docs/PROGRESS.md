@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-30 · M08-07 · 跨模組驗收
+
+以 ea8c72f 驗證 M05–M08，[V01–V12](M08_ACCEPTANCE.md) 全數通過。暫存副本 mvn -o clean test 共 649 項，633 通過、16 略過、零失敗與錯誤。node --test 21/21、npm.cmd run build、無頭 Edge 模擬 API 回歸 390 與 1280 像素均通過。未測真實 Ollama、效能及其他瀏覽器。M08 七項任務完成。M09-01 轉換契約設計僅為提案。
+
 ## 2026-12-30 · M08-06 · 內部音名拼寫建議
 
 新增 MelodySpelling，接入 MelodyValidator，MelodyParser 保留原稿及 v1 警告。暫存副本 mvn -o clean test 共 649 項，633 通過、16 略過，零失敗與錯誤。新增 MelodySpellingTest 16 項全數通過。前端 node --test 21/21 通過，npm.cmd run build 成功。未執行真實 Ollama 或瀏覽器測試。下一步提案為 M08-07 跨模組回歸與 V01–V12 驗收報告。
