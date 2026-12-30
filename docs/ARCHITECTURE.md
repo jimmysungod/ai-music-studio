@@ -2,7 +2,9 @@
 
 ## M08 音樂驗證引擎（部分實作）
 
-ChordProgressionValidator 使用 validation/core/MeasureRules.checkCount 檢查小節數。每小節以拍號分子建立獨立 Capacity，先驗低音再呼叫 add，結尾以 finish 檢查不足。首錯經 V1DiagnosticMapper.toChord 轉回既有例外。旋律的 steps 累計仍由 MelodyValidator 執行。
+ChordProgressionValidator 與 MelodyValidator 使用 validation/core/MeasureRules.checkCount 檢查小節數。每小節建立獨立 Capacity，和弦以拍號分子為容量，旋律以分子乘以 16 / 分母計算格數。先驗低音或音高與音域，再呼叫 add，結尾以 finish 檢查不足。和弦首錯經 V1DiagnosticMapper.toChord 轉回既有例外。
+
+MelodyValidator 回傳 ValidationResult<Melody>。Rejected 僅含首錯。完整旋律通過後，MelodyHarmony 依事件順序建立調性、強拍與延音診斷，主位置屬於 MELODY，相關和弦位置屬於 REQUEST。MelodyParser 將 Accepted 的原稿與提示或 Rejected 的錯誤轉為 v1 格式。
 
 validation/core 以 Code 決定嚴重度，依文件來源區分容量單位。呼叫端提供不可變快照，Accepted 複製提示並依首次出現順序去重，Rejected 只保留一筆錯誤。V1DiagnosticMapper 隔離傳輸型別，MelodyParser 透過它將元件相對路徑加上請求前綴。StrictMusicJson 使用 Location.escape 轉義單一欄位名稱。
 

@@ -1,77 +1,81 @@
 package com.aimusic.backend.validation;
 
 import com.aimusic.backend.dto.Melody;
-import com.aimusic.backend.dto.MelodyDiagnostic;
 import com.aimusic.backend.dto.MelodyRequest;
-import com.aimusic.backend.dto.ValidatedMelody;
 import com.aimusic.backend.music.Measure;
 import com.aimusic.backend.music.MusicalEvent;
 import com.aimusic.backend.music.Note;
 import com.aimusic.backend.music.NoteDuration;
 import com.aimusic.backend.music.Pitch;
 import com.aimusic.backend.music.Rest;
+import com.aimusic.backend.validation.core.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-import static com.aimusic.backend.dto.MelodyDiagnostic.Code.*;
+import static com.aimusic.backend.validation.core.Code.*;
 
 final class MelodyValidator {
-    ValidatedMelody validate(MelodyRequest request, Melody melody) {
+    private static final MeasureRules RULES = new MeasureRules(Document.MELODY);
+    private static final Location MEASURES = new Location(Document.MELODY, "/measures");
+
+    ValidationResult<Melody> validate(MelodyRequest request, Melody melody) {
         int count = request.context().measureCount();
-        if (melody.measures().size() != count) {
-            throw mismatch(MEASURE_COUNT_MISMATCH, "/measures", count, melody.measures().size());
-        }
+        var mismatch = RULES.checkCount(count, melody.measures().size());
+        if (mismatch.isPresent()) return new Rejected<>(mismatch.get());
 
         var bars = new ArrayList<Measure>();
         for (int i = 0; i < count; i++) {
-            bars.add(validateBar(request, melody.measures().get(i).events(), i));
+            switch (validateBar(request, melody.measures().get(i).events(), i)) {
+                case Rejected<Measure> failure -> { return new Rejected<>(failure.error()); }
+                case Accepted<Measure> success -> bars.add(success.value());
+            }
         }
         if (bars.stream().flatMap(bar -> bar.events().stream()).noneMatch(Note.class::isInstance)) {
-            throw new InvalidMelodyException(EMPTY_MELODY, "/measures");
+            return new Rejected<>(new Diagnostic(EMPTY_MELODY, MEASURES));
         }
-        return new ValidatedMelody(melody, MelodyHarmony.warnings(request, bars));
+        return new Accepted<>(melody, MelodyHarmony.warnings(request, bars));
     }
 
-    private Measure validateBar(MelodyRequest request, List<Melody.Event> events, int index) {
+    private ValidationResult<Measure> validateBar(MelodyRequest request, List<Melody.Event> events, int index) {
         var meter = request.context().meter();
-        int capacity = meter.numerator() * (16 / meter.denominator());
-        String base = "/measures/" + index + "/events";
+        var capacity = RULES.startMeasure(index, meter.numerator() * (16 / meter.denominator()));
+        var base = MEASURES.index(index).child("events");
         var voice = new ArrayList<MusicalEvent>();
-        int total = 0;
         for (int i = 0; i < events.size(); i++) {
             var event = events.get(i);
             var duration = NoteDuration.of(event.steps(), 16);
-            String path = base + "/" + i;
-            voice.add(switch (event) {
-                case Melody.NoteEvent n -> new Note(pitch(n, request.range(), path), duration);
-                case Melody.RestEvent r -> new Rest(duration);
-            });
-            total += event.steps();
-            if (total > capacity) throw mismatch(MEASURE_OVERFLOW, path + "/steps", capacity, total);
+            switch (event) {
+                case Melody.NoteEvent note -> {
+                    var at = base.index(i);
+                    var spelling = ChordProgressionValidator.pitch(note.pitchClass());
+                    Pitch pitch;
+                    try {
+                        pitch = spelling.atOctave(note.octave());
+                    } catch (IllegalArgumentException e) {
+                        return new Rejected<>(new Diagnostic(INVALID_PITCH, at));
+                    }
+                    var rangeError = checkRange(pitch, request.range(), at);
+                    if (rangeError.isPresent()) return new Rejected<>(rangeError.get());
+                    voice.add(new Note(pitch, duration));
+                }
+                case Melody.RestEvent rest -> voice.add(new Rest(duration));
+            }
+            var overflow = capacity.add(event.steps());
+            if (overflow.isPresent()) return new Rejected<>(overflow.get());
         }
-        var bar = new Measure(meter, voice);
-        if (bar.validate().status() == Measure.Status.MEASURE_UNDERFULL) {
-            throw mismatch(MEASURE_UNDERFULL, base, capacity, total);
-        }
-        return bar;
+        var incomplete = capacity.finish();
+        if (incomplete.isPresent()) return new Rejected<>(incomplete.get());
+        return new Accepted<>(new Measure(meter, voice), List.of());
     }
 
-    private Pitch pitch(Melody.NoteEvent note, MelodyRequest.Range range, String path) {
-        var spelling = ChordProgressionValidator.pitch(note.pitchClass());
-        Pitch pitch;
-        try {
-            pitch = spelling.atOctave(note.octave());
-        } catch (IllegalArgumentException e) {
-            throw new InvalidMelodyException(INVALID_PITCH, path);
-        }
+    private Optional<Diagnostic> checkRange(Pitch pitch, MelodyRequest.Range range, Location at) {
         int midi = pitch.toMidiNumber();
         int nearest = Math.clamp(midi, range.lowMidi(), range.highMidi());
-        if (nearest != midi) throw mismatch(PITCH_OUT_OF_RANGE, path, nearest, midi);
-        return pitch;
-    }
-
-    private InvalidMelodyException mismatch(MelodyDiagnostic.Code code, String path, long expected, long actual) {
-        return new InvalidMelodyException(new MelodyDiagnostic(code, path, expected, actual, null));
+        if (nearest == midi) return Optional.empty();
+        var comparison = new Comparison(Unit.MIDI, nearest, midi);
+        return Optional.of(new Diagnostic(PITCH_OUT_OF_RANGE, at, Optional.empty(),
+                Optional.of(comparison), Optional.empty()));
     }
 }

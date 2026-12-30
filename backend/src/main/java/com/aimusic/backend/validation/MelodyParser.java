@@ -3,6 +3,8 @@ package com.aimusic.backend.validation;
 import com.aimusic.backend.dto.Melody;
 import com.aimusic.backend.dto.MelodyRequest;
 import com.aimusic.backend.dto.ValidatedMelody;
+import com.aimusic.backend.validation.core.Accepted;
+import com.aimusic.backend.validation.core.Rejected;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
@@ -63,7 +65,12 @@ public final class MelodyParser {
                 if (event.has("octave")) integer(event.get("octave"), path + "/octave");
             }
         }
-        return validator.validate(request, MAPPER.treeToValue(root, Melody.class));
+        return switch (validator.validate(request, MAPPER.treeToValue(root, Melody.class))) {
+            case Rejected<Melody> failure ->
+                    throw new InvalidMelodyException(V1DiagnosticMapper.toMelody(failure.error()));
+            case Accepted<Melody> success -> new ValidatedMelody(success.value(),
+                    success.notices().stream().map(V1DiagnosticMapper::toMelody).toList());
+        };
     }
 
     private int integer(JsonNode node, String path) {
