@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { createServer } from 'vite'
 
 // Executed only in this test's isolated browser page.
-async function checkPage(reportUrl, extended, melodies) {
+async function checkPage(reportUrl, extended, melodies, scores) {
   const find = selector => document.querySelector(selector)
   const check = (ok, message) => { if (!ok) throw new Error(message) }
   const wait = async condition => {
@@ -28,7 +28,8 @@ async function checkPage(reportUrl, extended, melodies) {
   let hold
   let injectFailure = false
   window.fetch = async (url, options) => {
-    if (!['/api/lyrics/generate', '/api/chords/generate', '/api/melodies/generate'].includes(url)) return send(url, options)
+    if (!['/api/lyrics/generate', '/api/chords/generate', '/api/melodies/generate',
+      '/api/scores/abc'].includes(url)) return send(url, options)
     const request = JSON.parse(options.body)
     if (injectFailure && url === '/api/chords/generate') {
       request.measureCount = 9
@@ -190,6 +191,28 @@ async function checkPage(reportUrl, extended, melodies) {
       ' notes=' + notes + ' rests=' + rests + ' key/accent/held=' + counts.join('/'))
   }
 
+  async function checkScore() {
+    const snapshot = await generate('C', 'MAJOR', '4/4', 1)
+    await melody(snapshot, 60, 72)
+    const generated = reply
+    const { status, request, data, ms } = await submit('.score')
+    check(status === 200 && data.schemaVersion === '1.0.0', 'score HTTP ' + status)
+    check(JSON.stringify(request.request) === JSON.stringify(generated.request) &&
+      JSON.stringify(request.melody) === JSON.stringify(generated.data.melody), 'score snapshot')
+    check(request.qpm === 120 && data.abc.includes('\nQ:1/4=120\n') &&
+      find('.score-paper svg path') && !find('.score [role=alert]'), 'score render')
+    const button = find('.transport button')
+    check(button?.textContent.trim() === '播放', 'unexpected autoplay')
+    const start = performance.now()
+    button.click()
+    await wait(() => button.textContent.trim() === '暫停' || find('.transport [role=alert]'))
+    check(!find('.transport [role=alert]'), 'audio startup')
+    await wait(() => button.textContent.trim() === '播放')
+    const elapsed = Math.round(performance.now() - start)
+    check(elapsed >= 1700 && elapsed < 6000, 'unexpected playback ms=' + elapsed)
+    await report('score 200 ms=' + ms + ' SVG and natural end ms=' + elapsed)
+  }
+
   async function checkMelodies() {
     await navigate('chords')
     const first = await generate('C', 'MAJOR', '4/4', 1)
@@ -244,6 +267,13 @@ async function checkPage(reportUrl, extended, melodies) {
     check(lyrics && lyrics === song.data.lyrics.trim(), 'lyrics mismatch')
     await report('lyrics 200 ms=' + song.ms)
     await navigate('chords')
+    if (scores) {
+      await checkScore()
+      await navigate('lyrics')
+      check(find('.lyrics').textContent.trim() === lyrics, 'lost lyrics after playback')
+      await report('PASS')
+      return
+    }
     await generate('C', 'MAJOR', '4/4', 1)
     await generate('A', 'NATURAL_MINOR', '3/4', 2)
     await generate('Db', 'MAJOR', '6/8', 4)
@@ -286,7 +316,8 @@ const vite = await createServer({
       if (ctx.originalUrl !== '/?check=' + token) return html
       return [{ tag: 'script', injectTo: 'body', children:
         'window.addEventListener("load", () => (' + checkPage + ')(' + JSON.stringify(reportUrl) +
-        ',' + process.argv.includes('--extended') + ',' + process.argv.includes('--melodies') + '))' }]
+        ',' + process.argv.includes('--extended') + ',' + process.argv.includes('--melodies') +
+        ',' + process.argv.includes('--scores') + '))' }]
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -312,6 +343,7 @@ try {
   await vite.listen()
   const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
   browser = spawn(edge, ['--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + profile,
+    ...(process.argv.includes('--scores') ? ['--autoplay-policy=no-user-gesture-required'] : []),
     'http://127.0.0.1:' + vite.httpServer.address().port + '/?check=' + token],
   { windowsHide: true, stdio: 'ignore' })
   browser.on('error', result.reject)

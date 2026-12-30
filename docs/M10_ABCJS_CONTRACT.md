@@ -70,7 +70,20 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 | B11 | 無音訊能力、封鎖、慢速長稿、離線、缺音色及載入失敗仍可閱譜，核對網路無未核准外連 |
 | B12 | 完整後端、Node、正式建置、模擬瀏覽器與真實前後端串接分列結果。以實機聽測補充自動化，未測項目另列 |
 
-[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B12 待後續驗收。
+[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B12 結果如下。
+
+### M10-07 · B12 驗收紀錄（2026-12-30）
+
+| 範圍 | 結果 |
+|---|---|
+| B01–B03 | 暫存副本 mvn -o clean test 共 755 項，739 通過、16 略過，零失敗與錯誤 |
+| B04、B07–B11 | frontend 執行 node --test，34/34 通過，含 42 組音樂樣本 |
+| B05–B11 | npm.cmd run build 成功。check-lyrics-recovery.mjs 的模擬 API 測試在 dist、Vite 各 390 與 1280 像素通過 |
+| B12 | Edge、Vite、Spring Boot 4.2.0、Ollama qwen3:4b-instruct 單次真實流程通過 |
+
+重現時啟動本機 Ollama 與 8080 後端，在 frontend 執行 node scripts/check-live-chords.mjs --scores。此命令會發出真實生成請求。測試讀取回應副本，不儲存作品。歌詞 5532 ms、和弦 20311 ms、旋律 2397 ms、轉譜 66 ms，均為 HTTP 200。歌詞獨立生成並於返頁核對。C 大調 4/4 一小節、音域 MIDI 60–72，核對旋律快照、120 QPM、SVG、播放與自然結束。按下播放至就緒 3006 ms，含啟動與介面輪詢，譜面時長 2 秒。
+
+無頭 Edge 使用合成點擊並放寬自動播放限制。未測預設政策、實機聽感、整機離線或 dist 對真實後端。單次結果不代表模型成功率。驗收後主動停止暫存 Java 行程，spring-boot:run 隨之回傳 1，先前 clean test 已成功。
 
 ### M10-06 · B07–B11 自動化證據
 

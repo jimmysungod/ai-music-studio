@@ -13,6 +13,6 @@
 | M07 | 依和弦及節奏產生旋律 | [旋律 API](M07_MELODY_CONTRACT.md)、[和弦對齊](M07_LIVE_MELODIES.md)及[瀏覽器實測](M07_BROWSER_ACCEPTANCE.md)通過，[調性比較](M07_MELODY_KEY_STUDY.md)、[並列](M07_TONE_ALIASES.md)與[替換實驗](M07_TONE_REPLACEMENT.md)完成，正式提示維持 1.2.0 |
 | M08 | 驗證音樂規則，定位錯誤小節與音符 | [V01–V12 離線驗收](M08_ACCEPTANCE.md)全部通過 |
 | M09 | 將有效模型轉為 ABC Notation | [整曲輸出與 A01–A12 離線驗收](M09_ACCEPTANCE.md)完成 |
-| M10 | 以 ABCJS 顯示及播放樂譜 | [本機播放與 B01–B11 自動化驗證](M10_ABCJS_CONTRACT.md) 完成，M10-07 跨層回歸待核准 |
-| M11 | 編輯、儲存、版本管理及 MIDI 匯出 | 待規劃 |
+| M10 | 以 ABCJS 顯示及播放樂譜 | [B01–B12 自動化與本機真實串接](M10_ABCJS_CONTRACT.md) 完成，實機聽感未測 |
+| M11 | 編輯、儲存、版本管理及 MIDI 匯出 | M11-01 歌曲資料與版本設計待核准 |
 | M12 | 準備展示與部署驗證，部署前另取授權 | 待規劃 |
