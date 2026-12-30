@@ -1,6 +1,8 @@
 # 系統架構
 
-## M09 ABC 轉換（表頭與音高已實作）
+## M09 ABC 轉換（表頭與單小節已實作）
+
+AbcTimeline 將和弦起點換成小節內格數，輸出不可變片段清單。片段保留事件索引、原事件、起點、長度、可選和弦與連結旗標。AbcMeasureWriter 組合音高、休止、長度及連結線，委由 AbcChordWriter 依三和弦轉位產生標籤。驗證器與編碼器共用 PitchClass.fromSpelling。
 
 AbcKeySignature.accidentalFor 由五度圈索引求出各字母的調號記號。AbcPitchWriter 每小節建立一個實例，按原稿順序處理 Pitch，以 EnumSet 保存本小節須明示記號的字母。拆分片段仍須逐片呼叫 write，跨小節另建實例。
 

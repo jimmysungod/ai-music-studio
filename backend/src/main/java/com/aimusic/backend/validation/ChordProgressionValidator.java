@@ -4,9 +4,7 @@ import com.aimusic.backend.dto.ChordDiagnostic;
 import com.aimusic.backend.dto.ChordProgression;
 import com.aimusic.backend.dto.ChordRequest;
 import com.aimusic.backend.dto.ValidatedProgression;
-import com.aimusic.backend.music.Accidental;
 import com.aimusic.backend.music.Chord;
-import com.aimusic.backend.music.NoteName;
 import com.aimusic.backend.music.PitchClass;
 import com.aimusic.backend.validation.core.Diagnostic;
 import com.aimusic.backend.validation.core.Document;
@@ -21,13 +19,7 @@ final class ChordProgressionValidator {
 
     // Only schema-checked spellings reach this conversion.
     static PitchClass pitch(String name) {
-        var accidental = switch (name.substring(1)) {
-            case "" -> Accidental.NATURAL;
-            case "#" -> Accidental.SHARP;
-            case "b" -> Accidental.FLAT;
-            default -> throw new IllegalArgumentException("Invalid accidental");
-        };
-        return new PitchClass(NoteName.valueOf(name.substring(0, 1)), accidental);
+        return PitchClass.fromSpelling(name);
     }
 
     ValidatedProgression validate(ChordRequest request, ChordProgression progression) {

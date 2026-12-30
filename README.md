@@ -1,6 +1,6 @@
 # AI Music Studio
 
-[M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)已完成 Java 輸入快照、表頭與單音音高編碼，支援八種拍號及 30 種大小調組合。尚未提供完整正文、HTTP 端點或播放功能。
+[M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)已完成 Java 輸入快照、表頭及單小節內容，包含音高、休止、時值、連結線與和弦標籤。尚未提供整曲輸出、HTTP 端點或播放功能。
 
 [M08 離線驗收報告](docs/M08_ACCEPTANCE.md)記錄 V01–V12、前後端測試、模擬 API 瀏覽器回歸及略過項目。12 個驗收案例均通過。
 
