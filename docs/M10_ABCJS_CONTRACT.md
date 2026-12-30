@@ -1,6 +1,6 @@
 # M10-01 · ABCJS 技術評估與整合契約
 
-2026-12-30，設計基準 bc6417e。M10-02 至 M10-04 已完成轉換 API、快照、SVG 顯示及響應式閱覽，B01–B06 自動化驗收通過。尚未導入音色或播放。
+2026-12-30，設計基準 bc6417e。M10-02 至 M10-04 已完成轉換 API、快照、SVG 顯示及響應式閱覽，B01–B06 自動化驗收通過。M10-05 已完成本機旋律試聽。
 
 ## 1. 選型、版本與授權
 
@@ -48,10 +48,10 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 
 依 [ABCJS 合成介面](https://docs.abcjs.net/audio/synthesized-sound)與 [MDN 自動播放限制](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)，只在使用者按播放後啟動音訊，排譜成功時不自動播放。
 
-- useScorePlayback 擁有單一播放工作。初始不可用，取得有效曲目後就緒。播放手勢內先檢查能力、建立或恢復 AudioContext，再進行非同步載入。避免先 await 網路請求耗掉手勢。使用 CreateSynth.init 傳 audioContext、visualObj 與 options，再 prime、start。以譜頭 Q 決定速度，不另覆寫毫秒值。options.chordsOff 設 true，首版只試聽旋律，和弦仍顯示。
+- useScorePlayback 在播放手勢內建立或恢復 AudioContext。取得 tune.setUpAudio({ chordsOff: true }) 的事件，以同一份轉換 QPM 將全音符比例乘以 240 ÷ QPM 得到秒數。和弦僅顯示。
 - 準備中避免重複初始化，可停止。播放中可 pause，暫停後 resume，stop 回到起點，自然結束回就緒。停止、換稿及卸載時使舊回呼失效，停止已建立的來源，卸載時關閉自行建立的音訊環境。不能中止的載入完成後不得開始舊播放。
-- 官方預設音色有外部網路依賴。為保持本機工作流程，建議指定同源 soundFontUrl。M10-05 前須確認可用樣本的授權、來源、格式、大小與涵蓋音域，不隨套件默認啟用外連。若無可用音色、音訊被封鎖、初始化逾時或缺樣本，保留譜面、停止準備並顯示重試或原因。音色尚未選定。
-- 播放前由原始格數估算秒數，總 steps × 15 ÷ QPM。極慢速度可能需要過大音訊緩衝，建議首版超過 120 秒時只排譜並提示調速。這是待測的前端資源限制，不更改 Java 轉換範圍。
+- 採 ADR-073 本機合成，無第三方樣本。音訊被封鎖、恢復超過 12 秒或合成失敗時保留譜面並提示重試。
+- 播放前由原始格數估算秒數，總 steps × 15 ÷ QPM。極慢速度可能需要過大音訊緩衝，超過 120 秒時只排譜並提示調速。這是前端資源限制，不更改 Java 轉換範圍。
 
 ## 5. M10 驗收矩陣
 

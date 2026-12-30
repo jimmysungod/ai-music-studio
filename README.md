@@ -2,7 +2,7 @@
 
 顯示五線譜後可縮放至 75%–200%，或按「重設比例」回到 100%。長譜可在閱覽區內捲動。按 Tab 聚焦譜面後，用方向鍵移動，Home 回到開頭，End 跳到末段。縮放不改變速度或重新生成作品。
 
-[M10 五線譜](docs/M10_ABCJS_CONTRACT.md) 已接入 abcjs 6.7.3。於「和弦與旋律」生成旋律後，設定 QPM 並按「顯示樂譜」。前端將成功快照與速度送至 `POST /api/scores/abc`，按需載入 ABCJS 顯示 SVG。轉換不呼叫 Ollama。尚未提供播放。
+[M10 五線譜](docs/M10_ABCJS_CONTRACT.md) 已接入 abcjs 6.7.3。於「和弦與旋律」生成旋律後，設定 QPM 並按「顯示樂譜」。前端將成功快照與速度送至 `POST /api/scores/abc`，按需載入 ABCJS 顯示 SVG。轉換不呼叫 Ollama。按「播放」可用本機正弦波試聽單聲部旋律，支援暫停、繼續及停止。超過 120 秒請提高 QPM 後重新顯示。離開頁籤即停止。
 
 [M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)可將已驗證的和弦、旋律與速度轉為整曲 ABC 文字。[Java 使用方式與離線驗收](docs/M09_ACCEPTANCE.md)涵蓋 A01–A12。
 

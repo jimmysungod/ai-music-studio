@@ -1,12 +1,14 @@
 # 系統架構
 
-## M10 ABCJS 顯示與播放（已實作轉換與響應式排譜）
+## M10 ABCJS 顯示與播放
+
+App 提供頁籤狀態。useScorePlayback 在使用者啟動時恢復 AudioContext，renderMelody 讀取 ABCJS 單聲部事件，依 QPM 轉成 PCM。暫停記錄音訊時鐘偏移，繼續時重建一次性來源。切頁、換稿、停止使工作編號失效並釋放來源，卸載關閉環境。
 
 ScorePanel 統一追蹤轉換與排譜進度，焦點在提交或取消按鈕時才於 DOM 更新後轉交。ScoreView 透過外層容器縮放既有 SVG，以 viewBox 推算最小閱讀寬度，限制捲動區高度為 65vh。換稿重設比例與捲動位置，頁籤以 v-show 保留閱覽狀態。
 
 melodyApi 保存實際送出的請求與驗證後的原旋律副本。MelodyGenerator 將成功快照傳給 ScorePanel。useScore 管理 QPM、10 秒逾時、取消與工作編號。scoreApi 驗證回應版本和 ABC 文字邊界，ScoreView 在 DOM 掛載後按需載入 abcjs，清除舊 SVG 並通知父層。曲目物件只存在本機 shallowRef。
 
-[M10 契約](M10_ABCJS_CONTRACT.md) 的 AbcScoreController 接收原始 JSON。AbcScoreRequestParser 嚴格檢查外層及速度，AbcScoreService 透過 AbcScoreInput 重驗請求與旋律，交給 AbcConverter。InvalidAbcScoreException 保存完整位置與比較值。HTTP 分類由 Controller 處理。此流程沒有 Ollama 或儲存相依。播放仍待實作。
+[M10 契約](M10_ABCJS_CONTRACT.md) 的 AbcScoreController 接收原始 JSON。AbcScoreRequestParser 嚴格檢查外層及速度，AbcScoreService 透過 AbcScoreInput 重驗請求與旋律，交給 AbcConverter。InvalidAbcScoreException 保存完整位置與比較值。HTTP 分類由 Controller 處理。此流程沒有 Ollama 或儲存相依。
 
 ## M09 ABC 整曲文字轉換
 

@@ -1,11 +1,18 @@
 <script setup>
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, inject, nextTick, ref, shallowRef, watch } from 'vue'
+import { useScorePlayback } from '../composables/useScorePlayback'
 import { useScore } from '../composables/useScore'
 import ScoreView from './ScoreView.vue'
 
 const props = defineProps({ snapshot: { type: Object, required: true } })
 const { qpm, valid, score, pending, error, convert, cancel } = useScore(() => props.snapshot)
 const tune = shallowRef(null)
+const steps = computed(() => props.snapshot.melody.measures
+  .flatMap(measure => measure.events).reduce((sum, event) => sum + event.steps, 0))
+const { state, failure, toggle, stop: stopPlayback } =
+  useScorePlayback(tune, inject('scorePageActive', ref(true)), qpm, steps)
+const labels = { ready: '就緒', preparing: '準備中', playing: '播放中', paused: '已暫停' }
+const captions = { ready: '播放', preparing: '準備中…', playing: '暫停', paused: '繼續' }
 const submit = ref(null)
 const stop = ref(null)
 const rendering = computed(() => !!score.value && !tune.value)
@@ -51,6 +58,14 @@ function finish(revision, rendered) {
     <p v-if="!valid" id="tempo-error" role="alert">請輸入 1 到 2147483647 的整數速度。</p>
     <p v-else-if="error" role="alert">{{ error }}{{ score ? ' 已保留上次樂譜。' : '' }}</p>
     <p role="status" aria-live="polite" aria-atomic="true">{{ status }}</p>
+    <div v-if="tune" class="transport" role="group" aria-label="旋律試聽">
+      <button type="button" :disabled="state === 'preparing'" @click="toggle">
+        {{ failure ? '重試播放' : captions[state] }}
+      </button>
+      <button type="button" :disabled="state === 'ready'" @click="stopPlayback">停止</button>
+      <p v-if="failure" role="alert">{{ failure }}</p>
+      <p v-else role="status">旋律試聽 · {{ labels[state] }}</p>
+    </div>
     <div :aria-busy="busy">
       <ScoreView v-if="score" :abc="score.abc" :revision="score.revision"
         @ready="finish" @error="finish" />
@@ -63,7 +78,9 @@ function finish(revision, rendered) {
 .score :deep(:focus-visible) { outline: 3px solid #116555; outline-offset: 3px; }
 [role=status] { font-size: 14px; color: #49615c; }
 h3, p { margin: 0; }
-form { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+form, .transport { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+.transport { align-items: center; }
+.transport button { min-height: 44px; }
 label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 input, button { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 9px; border: 1px solid #bacbc6; }
 input { width: 120px; box-sizing: border-box; }

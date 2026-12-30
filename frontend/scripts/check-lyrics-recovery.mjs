@@ -145,6 +145,23 @@ function installChecks() {
           find('.score-paper svg path') && !find('.score [role=alert]'), 'ABCJS render ' + pass)
       }
       const scoreButton = () => find('.score button[type=submit]')
+      const play = () => find('.transport button')
+      check(play().textContent.trim() === '播放', 'unexpected autoplay')
+      play().click()
+      for (let i = 0; i < 100; i++) {
+        await tick()
+        if (!play().disabled) break
+      }
+      check(play().textContent.trim() === '暫停', 'playback ' + find('.transport').textContent)
+      play().click()
+      await tick()
+      check(play().textContent.trim() === '繼續', 'pause')
+      play().click()
+      await tick()
+      check(play().textContent.trim() === '暫停', 'resume')
+      find('.transport button:nth-child(2)').click()
+      await tick()
+      check(play().textContent.trim() === '播放', 'stop')
       scoreButton().click()
       await tick()
       requests.shift().resolve(Response.json({ schemaVersion: '2.0.0', abc }))
@@ -469,7 +486,8 @@ try {
   const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
   for (const width of [390, 1280]) {
     const { stdout } = await promisify(execFile)(edge, [
-      '--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + profile,
+      '--headless', '--autoplay-policy=no-user-gesture-required',
+      '--disable-gpu', '--no-first-run', '--user-data-dir=' + profile,
       '--window-size=' + width + ',900', '--virtual-time-budget=12000',
       '--dump-dom', 'http://127.0.0.1:' + server.address().port
     ], { timeout: 20000, windowsHide: true })

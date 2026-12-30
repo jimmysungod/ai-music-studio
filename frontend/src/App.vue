@@ -1,11 +1,12 @@
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, provide, ref, onMounted } from 'vue'
 import { getSystemStatus, getSystemInfo } from '@/api/systemApi'
 import LyricsGenerator from '@/components/LyricsGenerator.vue'
 import ChordGenerator from '@/components/ChordGenerator.vue'
 
 const page = ref('lyrics')
+provide('scorePageActive', computed(() => page.value === 'chords'))
 const pages = { lyrics: '歌詞創作', chords: '和弦與旋律', system: '系統資訊' }
 
 const systemStatus = ref(null)
