@@ -8,12 +8,17 @@ import com.aimusic.backend.music.Accidental;
 import com.aimusic.backend.music.Chord;
 import com.aimusic.backend.music.NoteName;
 import com.aimusic.backend.music.PitchClass;
+import com.aimusic.backend.validation.core.Diagnostic;
+import com.aimusic.backend.validation.core.Document;
+import com.aimusic.backend.validation.core.MeasureRules;
 
 import java.util.ArrayList;
 
 import static com.aimusic.backend.dto.ChordDiagnostic.Code.*;
 
 final class ChordProgressionValidator {
+    private static final MeasureRules MEASURES = new MeasureRules(Document.PROGRESSION);
+
     // Only schema-checked spellings reach this conversion.
     static PitchClass pitch(String name) {
         var accidental = switch (name.substring(1)) {
@@ -27,35 +32,29 @@ final class ChordProgressionValidator {
 
     ValidatedProgression validate(ChordRequest request, ChordProgression progression) {
         var bars = progression.measures();
-        if (bars.size() != request.measureCount()) {
-            throw new InvalidChordException(new ChordDiagnostic(MEASURE_COUNT_MISMATCH,
-                    "/measures", (long) request.measureCount(), (long) bars.size()));
-        }
+        MEASURES.checkCount(request.measureCount(), bars.size()).ifPresent(this::reject);
         var warnings = new ArrayList<ChordDiagnostic>();
         var scale = request.key().scaleSemitones();
-        long capacity = request.meter().numerator();
         for (int i = 0; i < bars.size(); i++) {
             String path = "/measures/" + i + "/chords";
             var entries = bars.get(i).chords();
-            long total = 0;
+            var capacity = MEASURES.startMeasure(i, request.meter().numerator());
             for (int j = 0; j < entries.size(); j++) {
                 var entry = entries.get(j);
                 String location = path + "/" + j;
                 var chord = toChord(entry, location);
-                total += entry.units();
-                if (total > capacity) {
-                    throw new InvalidChordException(new ChordDiagnostic(MEASURE_OVERFLOW,
-                            location + "/units", capacity, total));
-                }
+                capacity.add(entry.units()).ifPresent(this::reject);
                 if (!scale.containsAll(chord.chordSemitones())) {
                     warnings.add(new ChordDiagnostic(OUT_OF_KEY, location));
                 }
             }
-            if (total < capacity) {
-                throw new InvalidChordException(new ChordDiagnostic(MEASURE_UNDERFULL, path, capacity, total));
-            }
+            capacity.finish().ifPresent(this::reject);
         }
         return new ValidatedProgression(progression, warnings);
+    }
+
+    private void reject(Diagnostic diagnostic) {
+        throw new InvalidChordException(V1DiagnosticMapper.toChord(diagnostic));
     }
 
     private Chord toChord(ChordProgression.Entry entry, String location) {

@@ -2,6 +2,8 @@
 
 ## M08 音樂驗證引擎（部分實作）
 
+ChordProgressionValidator 使用 validation/core/MeasureRules.checkCount 檢查小節數。每小節以拍號分子建立獨立 Capacity，先驗低音再呼叫 add，結尾以 finish 檢查不足。首錯經 V1DiagnosticMapper.toChord 轉回既有例外。旋律的 steps 累計仍由 MelodyValidator 執行。
+
 validation/core 以 Code 決定嚴重度，依文件來源區分容量單位。呼叫端提供不可變快照，Accepted 複製提示並依首次出現順序去重，Rejected 只保留一筆錯誤。V1DiagnosticMapper 隔離傳輸型別，MelodyParser 透過它將元件相對路徑加上請求前綴。StrictMusicJson 使用 Location.escape 轉義單一欄位名稱。
 
 [契約草案](M08_VALIDATION_CONTRACT.md)規劃讓 M06 與 M07 透過相容映射共用診斷、位置與容量規則。保留 M05 分數時值及草稿報告。HTTP 分類仍由 Controller 和 Service 處理。拼寫建議暫限內部，既有 API 與前端格式不變。

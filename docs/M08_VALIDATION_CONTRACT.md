@@ -1,5 +1,7 @@
 # M08-01 · 音樂驗證引擎契約草案
 
+2026-12-30 更新。M08-04 已將 MeasureRules 接入 M06。MeasureRulesTest 涵蓋計數、首次超量、跨 int 上限、交錯小節、旋律位置與無效參數。M07 目前僅測試共用規則的旋律單位及路徑，正式接入留待 M08-05。
+
 2026-12-30 更新。M08-03 已實作第 2 節的資料型別與第 4 節的 v1 映射。第 1 節保留重構前基準。MusicRule、MusicValidator 與拼寫規則仍屬提案。嚴重度由 Diagnostic.severity() 取得，拼寫值沿用 Pitch。
 
 2026-12-29，盤點基準為 `69a3247`。第 1 節描述現況，其餘為待實作設計。M08-01 只建立文件，不新增相依、端點或執行期型別。既有 [M05 領域模型](M05_MUSIC_DOMAIN.md)、[M06 和弦契約](M06_CHORD_CONTRACT.md)與 [M07 旋律契約](M07_MELODY_CONTRACT.md)繼續適用。

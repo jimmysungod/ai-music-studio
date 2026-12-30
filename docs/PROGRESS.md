@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-30 · M08-04 · 和弦小節計數與容量
+
+MeasureRules 已接入 ChordProgressionValidator。暫存副本 mvn -o clean test 共 627 項，611 通過、16 略過，零失敗與錯誤。MeasureRulesTest 5 項、ChordProgressionContractTest 27 項、MusicValidationBaselineTest 13 項、MelodyParserTest 24 項全數通過。前端 node --test 21/21 通過，npm.cmd run build 成功。未執行真實 Ollama 與瀏覽器測試。M08-05 旋律、音域與和聲規則整合待核准。
+
 ## 2026-12-30 · M08-03 · 共用驗證結果與 v1 映射
 
 完成核心資料型別、雙向映射、巢狀錯誤轉譯與共用路徑轉義。新增 26 項測試。暫存副本 mvn -o clean test 共 622 項，606 通過、16 略過、零失敗與錯誤。前端 node --test 21/21 通過，npm.cmd run build 成功。未執行真實 Ollama 或瀏覽器驗證。下一步提案為 M08-04，抽取小節計數與容量規則並接入和弦驗證。
