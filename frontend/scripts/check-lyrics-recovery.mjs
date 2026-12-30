@@ -4,9 +4,10 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
+import { scores } from './scoreCases.mjs'
 
 // Injected before Vue starts in both Vite and the built page.
-function installChecks() {
+function installChecks(samples) {
   const requests = []
   window.fetch = (url, options) => {
     if (!['/api/lyrics/generate', '/api/lyrics/generate/structured', '/api/chords/generate',
@@ -147,6 +148,20 @@ function installChecks() {
       const scoreButton = () => find('.score button[type=submit]')
       const play = () => find('.transport button')
       check(play().textContent.trim() === '播放', 'unexpected autoplay')
+      const audio = window.AudioContext
+      window.AudioContext = undefined
+      play().click()
+      await tick()
+      check(find('.transport [role=alert]') && find('.score-paper svg'), 'unsupported audio')
+      window.AudioContext = audio
+      const fetch = window.fetch
+      const open = XMLHttpRequest.prototype.open
+      const resourceStart = performance.getEntriesByType('resource').length
+      let attempts = 0
+      window.fetch = XMLHttpRequest.prototype.open = () => {
+        attempts++
+        throw new Error('offline')
+      }
       play().click()
       for (let i = 0; i < 100; i++) {
         await tick()
@@ -162,6 +177,11 @@ function installChecks() {
       find('.transport button:nth-child(2)').click()
       await tick()
       check(play().textContent.trim() === '播放', 'stop')
+      window.fetch = fetch
+      XMLHttpRequest.prototype.open = open
+      const resources = performance.getEntriesByType('resource').slice(resourceStart)
+      check(!attempts && resources.every(r => new URL(r.name).origin === location.origin),
+        'network during local playback')
       scoreButton().click()
       await tick()
       requests.shift().resolve(Response.json({ schemaVersion: '2.0.0', abc }))
@@ -226,6 +246,13 @@ function installChecks() {
       }
       await show('invalid')
       check(find('.score [role=alert]') && !find('.score-paper'), 'invalid ABC accepted')
+      for (const sample of samples) {
+        await show(sample.replace(/Q:1\/4=\d+/, 'Q:1/4=' + find('.score input').value))
+        const svg = find('.score-paper svg')
+        check(svg?.querySelector('path') && !find('.score [role=alert]'),
+          'B07 SVG ' + sample.replaceAll('\n', ' '))
+        if (sample.includes('Dm/F')) check(svg.textContent.includes('Dm/F'), 'inversion label')
+      }
       // Simulate a renderer that produced no usable SVG on the first attempt.
       const query = Element.prototype.querySelector
       try {
@@ -464,7 +491,9 @@ function installChecks() {
 }
 
 const dev = process.argv.includes('--dev')
-const inject = html => html.replace('<head>', () => '<head><script>(' + installChecks + ')()</script>')
+const fixtures = JSON.stringify(scores.map(score => score.abc))
+const inject = html => html.replace('<head>', () =>
+  '<head><script>(' + installChecks + ')(' + fixtures + ')</script>')
 const dist = new URL('../dist/', import.meta.url)
 const page = dev ? null : inject(readFileSync(new URL('index.html', dist), 'utf8'))
 const vite = dev && await (await import('vite')).createServer({

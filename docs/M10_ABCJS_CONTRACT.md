@@ -70,7 +70,16 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 | B11 | 無音訊能力、封鎖、慢速長稿、離線、缺音色及載入失敗仍可閱譜，核對網路無未核准外連 |
 | B12 | 完整後端、Node、正式建置、模擬瀏覽器與真實前後端串接分列結果。以實機聽測補充自動化，未測項目另列 |
 
-[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B07–B12 待後續驗收。
+[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B12 待後續驗收。
+
+### M10-06 · B07–B11 自動化證據
+
+在 frontend 執行 node --test，然後依 B05 執行建置與兩種 Edge 腳本。[共享樣本](../frontend/scripts/scoreCases.mjs) 依 M09 測試規則組成，沒有即時呼叫 Java。
+
+- B07 共 42 例，含 30 調性、八拍號及四組變音、跨八度、延音和休止。ABCJS 解析零警告。Edge 配合目前速度欄位更新 Q，核對 SVG 路徑和 Dm/F 轉位文字，包含休止上的標籤。
+- B08、B09 對照所有聲部的 MIDI、起點、時值和總格數，並核對單音 PCM 週期與休止靜音。6/8、120 QPM 每小節 1.5 秒。其他案例含 93、96 QPM。
+- B10 瀏覽器以合成點擊和放寬手勢政策測操作。Node 模擬音源、自然結束、連點、切頁、換稿、停止和卸載，檢查來源斷開與舊工作失效。
+- B11 Edge 移除 AudioContext 後仍可閱譜，恢復後封鎖 fetch 和 XHR 再試聽，期間零呼叫，新增資源紀錄無跨源。僅涵蓋載入後的播放。Node 模擬拒絕、逾時、緩衝配置失敗和超長稿。本機合成無音色檔，缺檔案例不適用。
 
 ### M10-04 · B06 驗收證據
 
