@@ -1,6 +1,6 @@
 # AI Music Studio
 
-[M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)已完成 Java 輸入快照、表頭及單小節內容，包含音高、休止、時值、連結線與和弦標籤。尚未提供整曲輸出、HTTP 端點或播放功能。
+[M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)可將已驗證的和弦、旋律與速度轉為整曲 ABC 文字。[Java 使用方式與離線驗收](docs/M09_ACCEPTANCE.md)涵蓋 A01–A12。尚未提供 HTTP 端點、排譜或播放功能。
 
 [M08 離線驗收報告](docs/M08_ACCEPTANCE.md)記錄 V01–V12、前後端測試、模擬 API 瀏覽器回歸及略過項目。12 個驗收案例均通過。
 

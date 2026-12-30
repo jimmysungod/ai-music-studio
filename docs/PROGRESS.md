@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-30 · M09-05 · 整曲輸出與驗收
+
+完成 AbcConverter 與 [A01–A12 離線驗收](M09_ACCEPTANCE.md)。新增 15 項整曲測試，ABC 共 81 項全過。暫存副本 mvn -o clean test 共 730 項，714 通過、16 略過、零失敗與錯誤。前端 node --test 21/21、npm.cmd run build 及無頭 Edge 模擬 API 回歸 390、1280 像素均通過。未跑真實 Ollama、外部整曲解析、ABCJS 排譜或播放。M10-01 仍為提案。
+
 ## 2026-12-30 · M09-04 · 時間軸與單小節輸出
 
 完成 AbcTimeline、AbcChordWriter、AbcMeasureWriter 與音名解析共用。暫存副本 mvn -o clean test 共 715 項，699 通過、16 略過，零失敗與錯誤。新增 AbcTimelineTest 22 項通過，ABC 合計 66 項通過。前端 node --test 21/21 通過，npm.cmd run build 成功。未跑真實 Ollama、瀏覽器、整曲 ABC 解析或播放。下一步提案為 M09-05 整曲組裝及 A01–A12 離線驗收。

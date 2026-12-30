@@ -1,12 +1,14 @@
 # 系統架構
 
-## M09 ABC 轉換（表頭與單小節已實作）
+## M09 ABC 整曲文字轉換
+
+[AbcConverter.convert](../backend/src/main/java/com/aimusic/backend/abc/AbcConverter.java) 使用呼叫內的 StringBuilder 組裝六行表頭、逐節內容、小節線與檔尾 LF。只在所有小節完成後回傳 String，未對外串流。詳見[使用方式與驗收](M09_ACCEPTANCE.md)。
 
 AbcTimeline 將和弦起點換成小節內格數，輸出不可變片段清單。片段保留事件索引、原事件、起點、長度、可選和弦與連結旗標。AbcMeasureWriter 組合音高、休止、長度及連結線，委由 AbcChordWriter 依三和弦轉位產生標籤。驗證器與編碼器共用 PitchClass.fromSpelling。
 
 AbcKeySignature.accidentalFor 由五度圈索引求出各字母的調號記號。AbcPitchWriter 每小節建立一個實例，按原稿順序處理 Pitch，以 EnumSet 保存本小節須明示記號的字母。拆分片段仍須逐片呼叫 write，跨小節另建實例。
 
-依[轉換契約](M09_ABC_CONTRACT.md)，AbcScoreInput.parse 透過既有 MelodyParser 重驗請求及旋律，綁定不可變資料與 Tempo。AbcHeaderWriter.write 以 AbcKeySignature 查詢調號，輸出六行文字。AbcConversionException 保留轉換專屬代碼與路徑。正文及 ABCJS 尚未接入。
+依[轉換契約](M09_ABC_CONTRACT.md)，AbcScoreInput.parse 透過既有 MelodyParser 重驗請求及旋律，綁定不可變資料與 Tempo。AbcHeaderWriter.write 以 AbcKeySignature 查詢調號，輸出六行文字。AbcConversionException 保留轉換專屬代碼與路徑。ABCJS 尚未接入。
 
 ## M08 音樂驗證引擎
 
