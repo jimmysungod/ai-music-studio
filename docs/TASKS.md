@@ -113,4 +113,8 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 
 ## M09 · ABC Notation
 
-- M09-01 · PROPOSED · 盤點已驗證的旋律與和弦資料，設計 ABC 轉換契約與驗收案例。
+- M09-01 · DONE · 完成[ABC 轉換契約與 A01–A12 驗收設計](M09_ABC_CONTRACT.md)。
+- M09-02 · PROPOSED · 建立不可變輸入快照、轉換錯誤與表頭輸出，測試 A01–A03 及缺速度情境。
+- M09-03 · PROPOSED · 實作音高、八度與臨時記號作用域。
+- M09-04 · PROPOSED · 實作時間軸切分、連結線、休止與轉位和弦標籤。
+- M09-05 · PROPOSED · 整合單曲文字輸出與 A01–A12 離線驗收。
