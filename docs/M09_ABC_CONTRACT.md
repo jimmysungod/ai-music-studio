@@ -1,6 +1,6 @@
 # M09-01 · ABC Notation 轉換契約與驗收設計
 
-2026-12-30，設計基準為 `7a14feb`。M09-02 已實作輸入快照、轉換例外與表頭。尚未提供正文或 HTTP 服務。
+2026-12-30，設計基準為 `7a14feb`。M09-02、M09-03 已實作輸入快照、轉換例外、表頭與音高編碼。尚未提供完整正文或 HTTP 服務。
 
 ## 1. 輸入與信任邊界
 
@@ -50,7 +50,7 @@
 
 ## 3. Java 設計提案
 
-套件 [com.aimusic.backend.abc](../backend/src/main/java/com/aimusic/backend/abc/) 不需啟動 Spring 或 Ollama。AbcScoreInput.parse(parser, requestJson, melodyJson, tempo) 先拒絕缺值，位置依序為 /request、/melody、/tempo。空白或格式錯誤的 JSON 由 MelodyParser 處理。AbcHeaderWriter.write(input) 回傳含末尾 LF 的表頭，空快照位置為根。AbcKeySignature 保存調號符號及有正負號的五度圈索引。時間軸、音高與和弦輸出仍在規劃中。
+套件 [com.aimusic.backend.abc](../backend/src/main/java/com/aimusic/backend/abc/) 不需啟動 Spring 或 Ollama。AbcScoreInput.parse(parser, requestJson, melodyJson, tempo) 先拒絕缺值，位置依序為 /request、/melody、/tempo。空白或格式錯誤的 JSON 由 MelodyParser 處理。AbcHeaderWriter.write(input) 回傳含末尾 LF 的表頭，空快照位置為根。AbcKeySignature 保存調號符號及有正負號的五度圈索引。每小節以該調號建立 AbcPitchWriter，write(Pitch) 只產生音高符號。時間軸與和弦輸出仍在規劃中。
 
 | 元件 | 單一職責 |
 |---|---|
@@ -65,7 +65,9 @@
 
 ## 4. 驗收矩陣
 
-[AbcHeaderWriterTest](../backend/src/test/java/com/aimusic/backend/abc/AbcHeaderWriterTest.java) 已通過 A01–A03、A11 的缺速度及容量錯配檢查，另驗表頭重跑與不可變性。TIMELINE_MISMATCH 僅預留代碼。完整正文與 A04–A12 綜合驗收待後續實作。
+[AbcHeaderWriterTest](../backend/src/test/java/com/aimusic/backend/abc/AbcHeaderWriterTest.java) 已通過 A01–A03、A11 的缺速度及容量錯配檢查，另驗表頭重跑與不可變性。TIMELINE_MISMATCH 僅預留代碼。
+
+[AbcPitchWriterTest](../backend/src/test/java/com/aimusic/backend/abc/AbcPitchWriterTest.java) 已通過 A04、A05。在 C 大調逐一回讀合法拼寫，涵蓋全部 128 個 MIDI 音高。另測七降至七升的調號預設、跨八度與小節隔離。測試解碼器只讀單一音高，完整正文與 A06–A12 綜合驗收待後續實作。
 
 | 編號 | 測試輸入 | 預期結果 |
 |---|---|---|

@@ -1,6 +1,8 @@
 # 系統架構
 
-## M09 ABC 轉換（表頭已實作）
+## M09 ABC 轉換（表頭與音高已實作）
+
+AbcKeySignature.accidentalFor 由五度圈索引求出各字母的調號記號。AbcPitchWriter 每小節建立一個實例，按原稿順序處理 Pitch，以 EnumSet 保存本小節須明示記號的字母。拆分片段仍須逐片呼叫 write，跨小節另建實例。
 
 依[轉換契約](M09_ABC_CONTRACT.md)，AbcScoreInput.parse 透過既有 MelodyParser 重驗請求及旋律，綁定不可變資料與 Tempo。AbcHeaderWriter.write 以 AbcKeySignature 查詢調號，輸出六行文字。AbcConversionException 保留轉換專屬代碼與路徑。正文及 ABCJS 尚未接入。
 
