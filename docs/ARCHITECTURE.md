@@ -1,8 +1,8 @@
 # 系統架構
 
-## M09 ABC 轉換（設計）
+## M09 ABC 轉換（表頭已實作）
 
-依[轉換契約](M09_ABC_CONTRACT.md)，預計由後端將同次驗證的和弦、旋律與明確速度綁定為快照。純 Java 轉換器依序輸出表頭、切分時間軸及編碼音高與和弦。M09-01 未新增套件、端點或相依。M10 再驗證 ABCJS 呈現及播放。
+依[轉換契約](M09_ABC_CONTRACT.md)，AbcScoreInput.parse 透過既有 MelodyParser 重驗請求及旋律，綁定不可變資料與 Tempo。AbcHeaderWriter.write 以 AbcKeySignature 查詢調號，輸出六行文字。AbcConversionException 保留轉換專屬代碼與路徑。正文及 ABCJS 尚未接入。
 
 ## M08 音樂驗證引擎
 

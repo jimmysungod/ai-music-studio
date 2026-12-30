@@ -1,6 +1,6 @@
 # AI Music Studio
 
-[M09 ABC 轉換契約](docs/M09_ABC_CONTRACT.md)已完成設計，含 Java 模型對照、ABC 語法及 12 項待實作驗收案例。尚未提供轉換或播放功能。
+[M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)已完成 Java 輸入快照與表頭輸出，支援八種拍號及 30 種大小調組合。尚未提供正文、HTTP 端點或播放功能。
 
 [M08 離線驗收報告](docs/M08_ACCEPTANCE.md)記錄 V01–V12、前後端測試、模擬 API 瀏覽器回歸及略過項目。12 個驗收案例均通過。
 
