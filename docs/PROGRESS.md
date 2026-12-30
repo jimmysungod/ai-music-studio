@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-30 · M10-02 · ABC 轉換 API
+
+新增 POST /api/scores/abc，重用 M09 轉換器。B01–B03 的 MockMvc 測試 25/25 通過。暫存副本 mvn -o clean test 共 755 項，739 通過、16 略過、零失敗與錯誤。前端 node --test 21/21，npm.cmd run build 成功。未跑真實 HTTP 連線、Ollama、瀏覽器或 ABCJS。M10-03 前端快照與套件整合待核准。
+
 ## 2026-12-30 · M10-01 · ABCJS 技術評估
 
 完成[M10 設計與 B01–B12 規劃](M10_ABCJS_CONTRACT.md)。npm 唯讀查詢以本次行程的 Windows 系統憑證核對 6.7.3、MIT。未安裝套件。既有基準於暫存副本 mvn -o clean test 共 730 項，714 通過、16 略過、零失敗與錯誤。node --test 21/21，npm.cmd run build 成功。未跑 B01–B12、瀏覽器、真實 Ollama、ABCJS 載入或音訊。M10-02 轉換 API 待核准。

@@ -122,7 +122,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 ## M10 · ABCJS 顯示與播放
 
 - M10-01 · DONE · 完成[技術評估、API 與顯示播放契約](M10_ABCJS_CONTRACT.md)，未安裝套件。
-- M10-02 · PROPOSED · 實作 POST /api/scores/abc，重驗快照、區分錯誤來源，完成 B01–B03。
+- M10-02 · DONE · POST /api/scores/abc 已重驗快照並區分錯誤來源。B01–B03 共 25 項測試通過。
 - M10-03 · PROPOSED · 核對並鎖定 abcjs 版本及授權，保留成功快照、接入 Vue 與 Vite，驗證 B04–B05。
 - M10-04 · PROPOSED · 實作響應式排譜、錯誤復原與鍵盤操作，驗證 B06。
 - M10-05 · PROPOSED · 確認音色授權與供應方式，實作使用者啟動的播放控制及資源回收。

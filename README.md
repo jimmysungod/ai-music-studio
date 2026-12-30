@@ -1,8 +1,8 @@
 # AI Music Studio
 
-[M10 ABCJS 整合設計](docs/M10_ABCJS_CONTRACT.md)已完成版本評估、轉換 API 提案、Vue 顯示與播放流程及 B01–B12 驗收規劃。尚未安裝 abcjs。
+[M10 ABC 轉換 API](docs/M10_ABCJS_CONTRACT.md) 已提供 `POST /api/scores/abc`。以 JSON 傳入原始旋律請求 request、內層 melody 及整數 qpm，成功取得 schemaVersion 與 abc。轉換不呼叫 Ollama。前端尚未接入，未安裝 abcjs。
 
-[M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)可將已驗證的和弦、旋律與速度轉為整曲 ABC 文字。[Java 使用方式與離線驗收](docs/M09_ACCEPTANCE.md)涵蓋 A01–A12。尚未提供 HTTP 端點、排譜或播放功能。
+[M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)可將已驗證的和弦、旋律與速度轉為整曲 ABC 文字。[Java 使用方式與離線驗收](docs/M09_ACCEPTANCE.md)涵蓋 A01–A12。
 
 [M08 離線驗收報告](docs/M08_ACCEPTANCE.md)記錄 V01–V12、前後端測試、模擬 API 瀏覽器回歸及略過項目。12 個驗收案例均通過。
 

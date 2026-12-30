@@ -1,6 +1,6 @@
 # M10-01 · ABCJS 技術評估與整合契約
 
-2026-12-30，程式基準 bc6417e。以下皆為待實作設計。M10-01 未安裝套件、下載音色、增加端點或變更既有 API。
+2026-12-30，設計基準 bc6417e。M10-02 已實作第 2 節與 B01–B03。其餘為待實作設計，未安裝套件或下載音色。
 
 ## 1. 選型、版本與授權
 
@@ -9,7 +9,7 @@
 - [前端鎖檔](../frontend/package-lock.json)目前為 Vue 3.5.47、Vite 8.4.3、Pinia 4.1.0，沒有 abcjs。[官方起步文件](https://docs.abcjs.net/overview/getting-started)提供模組匯入方式，[renderAbc](https://docs.abcjs.net/visual/overview)接受 DOM 元素並回傳曲目陣列。可透過 Vue template ref 接入，無須 Vue 包裝套件。此為介面評估，尚未驗證此版本組合的開發伺服器、動態載入或正式建置。
 - M09 僅產生文字，ABCJS 提供 ABC 解析、SVG 排版與 Web Audio 合成。採 npm 按需載入可固定版本並避免執行時依賴外部腳本。CDN 接入較快但引入執行時網路依賴。自行排譜需維護記譜與播放語意。後端維持 Java 及原相依。
 
-## 2. M10-02 轉換 API 提案
+## 2. M10-02 轉換 API
 
 單次、無狀態的 `POST /api/scores/abc`，送收 application/json。Vite 已代理 /api。只轉換已存在的快照，不呼叫 Ollama、不儲存、不接受任意 ABC 或 HTML。
 
@@ -30,7 +30,7 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 | 422 | UNSUPPORTED_KEY_SIGNATURE 位於 /request/context/key，保留原稿，不自動改調 |
 | 500 | 已驗證的時間軸仍不一致或未預期例外，統一回 CONVERSION_FAILED，不回傳部分譜面、堆疊或輸入本文 |
 
-應用錯誤固定 `{code, path, expected, actual}`，比較值無資料為 null。path 為相對完整 POST 的 JSON Pointer，根為空字串。請求錯誤加 /request，旋律錯誤加 /melody，各一次，例如 /request/progression/measures/0/chords/0/bass。依發生的解析階段選前綴，不能只看錯誤碼。現有 AbcScoreInput.parse 兩階段同拋 InvalidMelodyException，實作時須在各階段邊界保留來源，例如增加帶來源的解析入口，既有入口維持原例外。以下為速度錯誤的回應範例。
+應用錯誤固定 `{code, path, expected, actual}`，比較值無資料為 null。path 為相對完整 POST 的 JSON Pointer，根為空字串。請求錯誤加 /request，旋律錯誤加 /melody，各一次，例如 /request/progression/measures/0/chords/0/bass。依發生的解析階段選前綴，不能只看錯誤碼。AbcScoreInput.parse 多載在兩個解析階段分別傳遞來源，原入口維持原例外。缺漏或非物件的 request、melody 分別指向 /request、/melody。多餘外層欄位指向根。缺少 qpm 也回 INVALID_TEMPO。以下為速度錯誤的回應範例。
 
 ```json
 {"code":"INVALID_TEMPO","path":"/qpm","expected":null,"actual":null}
@@ -53,7 +53,7 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 - 官方預設音色有外部網路依賴。為保持本機工作流程，建議指定同源 soundFontUrl。M10-05 前須確認可用樣本的授權、來源、格式、大小與涵蓋音域，不隨套件默認啟用外連。若無可用音色、音訊被封鎖、初始化逾時或缺樣本，保留譜面、停止準備並顯示重試或原因。音色尚未選定。
 - 播放前由原始格數估算秒數，總 steps × 15 ÷ QPM。極慢速度可能需要過大音訊緩衝，建議首版超過 120 秒時只排譜並提示調速。這是待測的前端資源限制，不更改 Java 轉換範圍。
 
-## 5. M10-06 至 M10-07 · 待執行驗收矩陣
+## 5. M10 驗收矩陣
 
 | 案例 | 驗收方法及預期 |
 |---|---|
@@ -70,4 +70,4 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 | B11 | 無音訊能力、封鎖、慢速長稿、離線、缺音色及載入失敗仍可閱譜，核對網路無未核准外連 |
 | B12 | 完整後端、Node、正式建置、模擬瀏覽器與真實前後端串接分列結果。以實機聽測補充自動化，未測項目另列 |
 
-本次僅評估與設計。既有 M09 的 81 項 ABC 測試可作為基準，無法代替 B01–B12。
+[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B04–B12 尚未執行。
