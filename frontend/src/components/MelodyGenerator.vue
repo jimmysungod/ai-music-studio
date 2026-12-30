@@ -1,6 +1,7 @@
 <script setup>
 import { midiName } from '@/api/melodyApi'
 import { useMelody } from '@/composables/useMelody'
+import ScorePanel from './ScorePanel.vue'
 
 const props = defineProps({ draft: { type: Object, required: true }, busy: Boolean })
 const { low, high, result, pending, valid, error, notice, generate, cancel } = useMelody(() => props.draft)
@@ -47,6 +48,7 @@ const { low, high, result, pending, valid, error, notice, generate, cancel } = u
       </ol>
       <small>生成模型　{{ result.model }}</small>
     </article>
+    <ScorePanel v-if="result" :snapshot="result.snapshot" />
   </section>
 </template>
 

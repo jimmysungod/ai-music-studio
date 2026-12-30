@@ -1,12 +1,12 @@
 # M10-01 · ABCJS 技術評估與整合契約
 
-2026-12-30，設計基準 bc6417e。M10-02 已實作第 2 節與 B01–B03。其餘為待實作設計，未安裝套件或下載音色。
+2026-12-30，設計基準 bc6417e。M10-02 已實作第 2 節與 B01–B03。M10-03 已完成快照、API 串接與基本 SVG 顯示，B04–B05 通過。尚未導入音色或播放。
 
 ## 1. 選型、版本與授權
 
-- npm 的 latest 與[官方套件資訊](https://raw.githubusercontent.com/paulrosen/abcjs/main/package.json)均為 6.7.3。建議 M10-03 經核准後精確鎖定 abcjs@6.7.3 並提交 lockfile，安裝前重查版本與[發行紀錄](https://github.com/paulrosen/abcjs/releases)。本機 npm 預設信任鏈查詢失敗，此次查詢僅在子行程設 NODE_USE_SYSTEM_CA=1 後成功，未停用 TLS。
+- npm 的 latest 與[官方套件資訊](https://raw.githubusercontent.com/paulrosen/abcjs/main/package.json)均為 6.7.3。M10-03 安裝前已重查 npm 版本與授權，精確鎖定 abcjs@6.7.3。本機 npm 預設信任鏈查詢失敗，此次查詢僅在子行程設 NODE_USE_SYSTEM_CA=1 後成功，未停用 TLS。
 - [MIT 授權全文](https://github.com/paulrosen/abcjs/blob/main/LICENSE.md)要求散布副本或實質部分時保留著作權與許可聲明。M10-03 核對實際 npm 包並將聲明納入可隨前端發布的第三方授權檔。音色樣本另核對來源、散布權與署名。套件授權不能代替音色授權。
-- [前端鎖檔](../frontend/package-lock.json)目前為 Vue 3.5.47、Vite 8.4.3、Pinia 4.1.0，沒有 abcjs。[官方起步文件](https://docs.abcjs.net/overview/getting-started)提供模組匯入方式，[renderAbc](https://docs.abcjs.net/visual/overview)接受 DOM 元素並回傳曲目陣列。可透過 Vue template ref 接入，無須 Vue 包裝套件。此為介面評估，尚未驗證此版本組合的開發伺服器、動態載入或正式建置。
+- [前端鎖檔](../frontend/package-lock.json)目前為 Vue 3.5.47、Vite 8.4.3、Pinia 4.1.0、abcjs 6.7.3。[官方起步文件](https://docs.abcjs.net/overview/getting-started)提供模組匯入方式，[renderAbc](https://docs.abcjs.net/visual/overview)接受 DOM 元素並回傳曲目陣列。可透過 Vue template ref 接入，無須 Vue 包裝套件。已在 Vite 開發與正式建置驗證按需載入。
 - M09 僅產生文字，ABCJS 提供 ABC 解析、SVG 排版與 Web Audio 合成。採 npm 按需載入可固定版本並避免執行時依賴外部腳本。CDN 接入較快但引入執行時網路依賴。自行排譜需維護記譜與播放語意。後端維持 Java 及原相依。
 
 ## 2. M10-02 轉換 API
@@ -38,7 +38,7 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 
 ## 3. M10-03 至 M10-04 · Vue 資料與顯示
 
-1. [readMelody](../frontend/src/api/melodyApi.js) 目前只回傳畫面資料。驗證成功後額外保存同次原始 request 與 melody 深拷貝，與畫面結果一起原子更新。不可從 label 反推音高，也不可挪用使用者後來編輯的 range。[useMelody](../frontend/src/composables/useMelody.js) 取消、晚回或失敗不得替換成功快照。
+1. [readMelody](../frontend/src/api/melodyApi.js) 已額外回傳 snapshot。驗證成功後額外保存同次原始 request 與 melody 深拷貝，與畫面結果一起原子更新。不可從 label 反推音高，也不可挪用使用者後來編輯的 range。[useMelody](../frontend/src/composables/useMelody.js) 取消、晚回或失敗不得替換成功快照。
 2. MelodyGenerator 下掛 ScorePanel，接收成功快照。提供可編輯 QPM（建議初值 120，明確送出）與「顯示樂譜」。scoreApi.js 驗證狀態、版本、欄位與單曲文字邊界，useScore.js 管理 AbortController、10 秒轉換逾時及遞增工作編號。異常提供重試，絕不顯示伺服器原文。
 3. 更換稿件、調速、取消或卸載時使舊工作失效，同步停止音訊、清除失效譜面。相同快照及速度重試失敗可保留已成功的譜面並標示。生成失敗但舊旋律仍在時，保留與其配對的譜面。每次 await 後核對工作編號，含套件載入、排譜、音色與播放完成回呼。
 4. ScoreView 接收 abc 與 revision，掛載後用 template ref 提供專屬空容器。以延遲匯入取得 abcjs，呼叫 renderAbc，限一首且須有 SVG。空陣列、多曲、例外或解析警告先阻止播放並提供可理解錯誤。DOM 由 ABCJS 管理，避免 v-html。曲目物件保留在本機 shallowRef，透過 ready 或 error 事件通知父層，不寫入 Pinia 持久資料。
@@ -70,4 +70,10 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 | B11 | 無音訊能力、封鎖、慢速長稿、離線、缺音色及載入失敗仍可閱譜，核對網路無未核准外連 |
 | B12 | 完整後端、Node、正式建置、模擬瀏覽器與真實前後端串接分列結果。以實機聽測補充自動化，未測項目另列 |
 
-[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B04–B12 尚未執行。
+[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B06–B12 待後續驗收。
+
+### M10-03 驗收證據
+
+- B04。[旋律測試](../frontend/test/melody.test.js)與[樂譜測試](../frontend/test/score.test.js)覆蓋深拷貝、調速、取消、逾時、卸載、晚回、錯誤訊息及版本拒絕。scoreApi 僅接受 M09 固定格式，未來擴充標題或其他欄位須同步修訂。
+- B05。在 frontend 執行 `npm.cmd run build` 後，分別執行 `node scripts/check-lyrics-recovery.mjs` 及加上 `--dev` 的版本。Edge 在 390 與 1280 像素皆以真實 ABCJS 渲染模擬 API 樣本。檢查單一 SVG、重繪、無效回應保留舊譜、調速與換稿取消。未核對實際後端連線、視覺細節、播放或音色。
+- [授權檔](../frontend/public/abcjs-LICENSE.txt)由安裝包 LICENSE.md 複製。建置後比對 dist/abcjs-LICENSE.txt 與套件原檔的 SHA-256 一致。更新套件時同步檢查。Vite 提示獨立 ABCJS 分包 509.25 kB，gzip 149.39 kB。保留按需載入及預設警告門檻。開發版根路徑有既存 Vue Router 空路由警告。

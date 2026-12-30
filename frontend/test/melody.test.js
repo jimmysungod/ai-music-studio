@@ -52,6 +52,20 @@ test('keeps an independent chord snapshot and displays notes, rests and warning 
   assert.equal(events[1].steps, 4)
 })
 
+test('preserves the request sent and the original event data independently of edits', async t => {
+  const { request, body } = fixture()
+  const expected = structuredClone({ request, melody: body.melody })
+  t.mock.method(globalThis, 'fetch', async () => Response.json(body))
+  const pending = generateMelody(request, new AbortController().signal)
+  request.range.lowMidi = 70
+  const result = await pending
+  assert.deepEqual(result.snapshot, expected)
+  const copy = readMelody(body, expected.request)
+  body.melody.measures[0].events[0].steps = 1
+  copy.measures[0][0].label = 'edited'
+  assert.deepEqual(copy.snapshot, expected)
+})
+
 test('allows equal MIDI endpoints and blocks invalid ranges before fetch', async t => {
   const { state, calls } = setup(t)
   assert.equal(midiName(0), 'C-1')

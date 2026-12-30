@@ -5,12 +5,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 
-// This function runs in the built page before Vue starts.
+// Injected before Vue starts in both Vite and the built page.
 function installChecks() {
   const requests = []
   window.fetch = (url, options) => {
     if (!['/api/lyrics/generate', '/api/lyrics/generate/structured', '/api/chords/generate',
-      '/api/melodies/generate'].includes(url)) {
+      '/api/melodies/generate', '/api/scores/abc'].includes(url)) {
       return Promise.resolve(Response.json({}))
     }
     // Keep aborted requests pending so the test can deliver late responses.
@@ -130,6 +130,35 @@ function installChecks() {
       check([...panel.querySelectorAll('form, li, header')].every(el => el.scrollWidth <= el.clientWidth + 1),
         'narrow melody layout')
       panel.style.maxWidth = ''
+      const abc = 'X:1\nT:Untitled\nM:6/8\nL:1/16\nQ:1/4=120\nK:Am\n"Am/C"C6- "D/A"C2 z4 |]\n'
+      for (let pass = 0; pass < 2; pass++) {
+        find('.score button[type=submit]').click()
+        await tick()
+        const job = requests.shift()
+        check(job?.url === '/api/scores/abc' && job.body.qpm === 120 &&
+          JSON.stringify(job.body.request) === JSON.stringify(melody.body) &&
+          job.body.melody.measures[0].events[0].pitchClass === 'C', 'score snapshot')
+        job.resolve(Response.json({ schemaVersion: '1.0.0', abc }))
+        await tick()
+        for (let i = 0; i < 100 && find('.score button[type=submit]').disabled; i++) await tick()
+        check(document.querySelectorAll('.score-paper svg').length === 1 &&
+          find('.score-paper svg path') && !find('.score [role=alert]'), 'ABCJS render ' + pass)
+      }
+      const scoreButton = () => find('.score button[type=submit]')
+      scoreButton().click()
+      await tick()
+      requests.shift().resolve(Response.json({ schemaVersion: '2.0.0', abc }))
+      await tick()
+      check(find('.score [role=alert]') && find('.score-paper svg'), 'score retry lost previous result')
+      const speed = find('.score input')
+      speed.value = '96'
+      speed.dispatchEvent(new Event('input'))
+      await tick()
+      check(!find('.score-paper') && !find('.score [role=alert]'), 'stale tempo display')
+      scoreButton().click()
+      await tick()
+      const lateScore = requests.shift()
+      check(lateScore.body.qpm === 96, 'edited tempo')
       const stale = await startMelody()
       choose('#meter', '6/8')
       const long = await startChord()
@@ -140,6 +169,10 @@ function installChecks() {
       }))
       await tick()
       check(stale.signal.aborted, 'melody was not cancelled')
+      check(lateScore.signal.aborted, 'score was not cancelled')
+      lateScore.resolve(Response.json({ schemaVersion: '1.0.0', abc: abc.replace('120', '96') }))
+      await tick()
+      check(!find('.score-paper'), 'stale score after chord change')
       stale.resolve(response())
       await tick()
       check(!find('.melody article'), 'old melody survived chord replacement')
@@ -338,10 +371,15 @@ function installChecks() {
   })
 }
 
+const dev = process.argv.includes('--dev')
+const inject = html => html.replace('<head>', () => '<head><script>(' + installChecks + ')()</script>')
 const dist = new URL('../dist/', import.meta.url)
-const page = readFileSync(new URL('index.html', dist), 'utf8')
-  .replace('<head>', () => '<head><script>(' + installChecks + ')()</script>')
-const server = createServer((req, res) => {
+const page = dev ? null : inject(readFileSync(new URL('index.html', dist), 'utf8'))
+const vite = dev && await (await import('vite')).createServer({
+  server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false },
+  plugins: [{ name: 'browser-checks', transformIndexHtml: inject }]
+})
+const server = dev ? vite.httpServer : createServer((req, res) => {
   if (req.url === '/') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page)
   if (!/^\/assets\/[\w-]+\.(js|css)$/.test(req.url)) return res.writeHead(404).end()
   res.setHeader('Content-Type', req.url.endsWith('.js') ? 'text/javascript' : 'text/css')
@@ -351,7 +389,8 @@ const server = createServer((req, res) => {
 const temp = realpathSync(tmpdir())
 const profile = mkdtempSync(join(temp, 'lyrics-recovery-'))
 try {
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  if (dev) await vite.listen()
+  else await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
   for (const width of [390, 1280]) {
     const { stdout } = await promisify(execFile)(edge, [
@@ -361,10 +400,11 @@ try {
     ], { timeout: 20000, windowsHide: true })
     const title = stdout.match(/<title>(.*?)<\/title>/)?.[1]
     if (title !== 'PASS') throw new Error(title || 'Browser test did not finish')
-    console.log('PASS', width, 'lyrics, chords, melody snapshot, layout, navigation and recovery')
+    console.log('PASS', dev ? 'vite' : 'dist', width, 'lyrics, chords, melody snapshot, ABCJS SVG, layout, navigation and recovery')
   }
 } finally {
-  server.close()
+  if (dev) await vite.close()
+  else server.close()
   if (dirname(profile) === temp && realpathSync(profile) === profile) {
     rmSync(profile, { recursive: true, maxRetries: 5, retryDelay: 200 })
   }

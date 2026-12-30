@@ -1,8 +1,10 @@
 # 系統架構
 
-## M10 ABCJS 顯示與播放（已實作轉換 API）
+## M10 ABCJS 顯示與播放（已實作轉換與基本排譜）
 
-[M10 契約](M10_ABCJS_CONTRACT.md) 的 AbcScoreController 接收原始 JSON。AbcScoreRequestParser 嚴格檢查外層及速度，AbcScoreService 透過 AbcScoreInput 重驗請求與旋律，交給 AbcConverter。InvalidAbcScoreException 保存完整位置與比較值。HTTP 分類由 Controller 處理。此流程沒有 Ollama 或儲存相依。Vue 快照、SVG 與播放仍待實作。
+melodyApi 保存實際送出的請求與驗證後的原旋律副本。MelodyGenerator 將成功快照傳給 ScorePanel。useScore 管理 QPM、10 秒逾時、取消與工作編號。scoreApi 驗證回應版本和 ABC 文字邊界，ScoreView 在 DOM 掛載後按需載入 abcjs，清除舊 SVG 並通知父層。曲目物件只存在本機 shallowRef。
+
+[M10 契約](M10_ABCJS_CONTRACT.md) 的 AbcScoreController 接收原始 JSON。AbcScoreRequestParser 嚴格檢查外層及速度，AbcScoreService 透過 AbcScoreInput 重驗請求與旋律，交給 AbcConverter。InvalidAbcScoreException 保存完整位置與比較值。HTTP 分類由 Controller 處理。此流程沒有 Ollama 或儲存相依。播放仍待實作。
 
 ## M09 ABC 整曲文字轉換
 

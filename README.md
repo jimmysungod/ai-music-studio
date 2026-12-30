@@ -1,6 +1,6 @@
 # AI Music Studio
 
-[M10 ABC 轉換 API](docs/M10_ABCJS_CONTRACT.md) 已提供 `POST /api/scores/abc`。以 JSON 傳入原始旋律請求 request、內層 melody 及整數 qpm，成功取得 schemaVersion 與 abc。轉換不呼叫 Ollama。前端尚未接入，未安裝 abcjs。
+[M10 五線譜](docs/M10_ABCJS_CONTRACT.md) 已接入 abcjs 6.7.3。於「和弦與旋律」生成旋律後，設定 QPM 並按「顯示樂譜」。前端將成功快照與速度送至 `POST /api/scores/abc`，按需載入 ABCJS 顯示 SVG。轉換不呼叫 Ollama。尚未提供播放。
 
 [M09 ABC 轉換](docs/M09_ABC_CONTRACT.md)可將已驗證的和弦、旋律與速度轉為整曲 ABC 文字。[Java 使用方式與離線驗收](docs/M09_ACCEPTANCE.md)涵蓋 A01–A12。
 

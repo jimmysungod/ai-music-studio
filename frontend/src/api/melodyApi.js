@@ -62,7 +62,8 @@ export function readMelody(body, request) {
     if (event.warnings.includes(label)) invalid()
     event.warnings.push(label)
   }
-  return { measures, range, model: body.model, warningCount: body.warnings.length }
+  const snapshot = structuredClone({ request, melody: body.melody })
+  return { measures, range: snapshot.request.range, snapshot, model: body.model, warningCount: body.warnings.length }
 }
 
 function failure(status, body) {
@@ -80,11 +81,12 @@ function failure(status, body) {
 }
 
 export async function generateMelody(request, signal) {
+  const payload = JSON.stringify(request)
   let response, text
   try {
     response = await fetch('/api/melodies/generate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request), signal
+      body: payload, signal
     })
     text = await response.text()
   } catch (error) {
@@ -96,5 +98,5 @@ export async function generateMelody(request, signal) {
     if (response.ok) invalid()
   }
   if (!response.ok) throw new Error(failure(response.status, body))
-  return readMelody(body, request)
+  return readMelody(body, JSON.parse(payload))
 }

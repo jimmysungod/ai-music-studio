@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-30 · M10-03 · 基本五線譜
+
+鎖定 abcjs 6.7.3，完成 [B04–B05](M10_ABCJS_CONTRACT.md)。Node 27/27，正式建置成功，授權檔雜湊相同。Vite 與 dist 在無頭 Edge 390、1280 皆通過模擬 API 與真實 SVG 測試。暫存副本 mvn -o clean test 共 755 項，739 通過、16 略過、零失敗與錯誤。分包大小與空路由警告詳見契約。未驗證真實前後端連線、Ollama 或播放。下一步提案 M10-04 驗證排版、鍵盤及錯誤復原。
+
 ## 2026-12-30 · M10-02 · ABC 轉換 API
 
 新增 POST /api/scores/abc，重用 M09 轉換器。B01–B03 的 MockMvc 測試 25/25 通過。暫存副本 mvn -o clean test 共 755 項，739 通過、16 略過、零失敗與錯誤。前端 node --test 21/21，npm.cmd run build 成功。未跑真實 HTTP 連線、Ollama、瀏覽器或 ABCJS。M10-03 前端快照與套件整合待核准。
