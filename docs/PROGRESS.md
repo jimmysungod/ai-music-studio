@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-30 · M08-06 · 內部音名拼寫建議
+
+新增 MelodySpelling，接入 MelodyValidator，MelodyParser 保留原稿及 v1 警告。暫存副本 mvn -o clean test 共 649 項，633 通過、16 略過，零失敗與錯誤。新增 MelodySpellingTest 16 項全數通過。前端 node --test 21/21 通過，npm.cmd run build 成功。未執行真實 Ollama 或瀏覽器測試。下一步提案為 M08-07 跨模組回歸與 V01–V12 驗收報告。
+
 ## 2026-12-30 · M08-05 · 旋律、音域與和聲驗證
 
 旋律接入共用小節規則與診斷，保留 v1 轉換及八拍號行為。首輪新增測試樣本超出 v1 每小節兩個和弦上限，修正樣本後於暫存副本重跑 mvn -o clean test。共 633 項，617 通過、16 略過、零失敗與錯誤。MelodyValidatorTest 6 項、MelodyApiTest 16 項、MelodyParserTest 24 項、MusicValidationBaselineTest 13 項全數通過。前端 node --test 21/21 通過，npm.cmd run build 成功。未執行真實 Ollama 或瀏覽器測試。下一步提案為 M08-06 內部音名拼寫建議。

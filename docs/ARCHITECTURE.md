@@ -2,6 +2,8 @@
 
 ## M08 音樂驗證引擎（部分實作）
 
+MelodyValidator 在和聲警告之後附加 MelodySpelling 的內部建議。規則只檢查 NOTE，依指定調性的音階級數選擇字母，保留升降記號的正負偏移以推算書寫八度。Pitch.isEnharmonicWith 複驗 MIDI 相同且拼寫不同。MelodyParser 在 v1 映射前排除 SUGGESTION，原稿與警告順序不變。
+
 ChordProgressionValidator 與 MelodyValidator 使用 validation/core/MeasureRules.checkCount 檢查小節數。每小節建立獨立 Capacity，和弦以拍號分子為容量，旋律以分子乘以 16 / 分母計算格數。先驗低音或音高與音域，再呼叫 add，結尾以 finish 檢查不足。和弦首錯經 V1DiagnosticMapper.toChord 轉回既有例外。
 
 MelodyValidator 回傳 ValidationResult<Melody>。Rejected 僅含首錯。完整旋律通過後，MelodyHarmony 依事件順序建立調性、強拍與延音診斷，主位置屬於 MELODY，相關和弦位置屬於 REQUEST。MelodyParser 將 Accepted 的原稿與提示或 Rejected 的錯誤轉為 v1 格式。

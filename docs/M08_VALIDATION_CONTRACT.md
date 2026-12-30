@@ -1,5 +1,7 @@
 # M08-01 · 音樂驗證引擎契約草案
 
+2026-12-30 更新。M08-06 已完成 V07、V08 內部拼寫建議。MelodySpellingTest 涵蓋跨八度、MIDI 0 與 127、大小調、調外音、重升降、休止與和聲警告共存。MelodyApiTest 繼續核對 v1 序列化。
+
 2026-12-30 更新。M08-05 已接入 M07。MelodyValidatorTest 補驗 V02、V05–V07 的內部診斷與首錯順序，含音域上下界、非法音高、全休止、跨界和弦關聯及提示順序。V07 的等音拼寫建議留待 M08-06。
 
 2026-12-30 更新。M08-04 已將 MeasureRules 接入 M06。MeasureRulesTest 涵蓋計數、首次超量、跨 int 上限、交錯小節、旋律位置與無效參數。M07 目前僅測試共用規則的旋律單位及路徑，正式接入留待 M08-05。
@@ -75,7 +77,7 @@ record Rejected<T>(Diagnostic error) implements ValidationResult<T> {}
 | ERROR | EMPTY_MELODY | 全段沒有 NOTE，指向 /measures。允許單一完整休止小節 |
 | WARNING | OUT_OF_KEY | 指向和弦或 NOTE，依半音判斷。和弦警告保留在原稿快照 |
 | WARNING | ACCENT_NON_CHORD、HELD_NON_CHORD | 分別檢查強拍起音與跨界持續音，主位置為 NOTE，關聯位置為對應和弦 |
-| SUGGESTION | ENHARMONIC_SPELLING（提案） | 只在音高合法、調內且有唯一可表示的調內拼寫時提供替代值，不改原稿 |
+| SUGGESTION | ENHARMONIC_SPELLING（內部） | 只在音高合法、調內且有唯一可表示的調內拼寫時提供替代值，不改原稿 |
 
 ### 驗證流程
 

@@ -35,7 +35,9 @@ final class MelodyValidator {
         if (bars.stream().flatMap(bar -> bar.events().stream()).noneMatch(Note.class::isInstance)) {
             return new Rejected<>(new Diagnostic(EMPTY_MELODY, MEASURES));
         }
-        return new Accepted<>(melody, MelodyHarmony.warnings(request, bars));
+        var notices = new ArrayList<>(MelodyHarmony.warnings(request, bars));
+        notices.addAll(new MelodySpelling(request.context().key()).suggestions(bars));
+        return new Accepted<>(melody, notices);
     }
 
     private ValidationResult<Measure> validateBar(MelodyRequest request, List<Melody.Event> events, int index) {

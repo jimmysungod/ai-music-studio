@@ -5,6 +5,7 @@ import com.aimusic.backend.dto.MelodyRequest;
 import com.aimusic.backend.dto.ValidatedMelody;
 import com.aimusic.backend.validation.core.Accepted;
 import com.aimusic.backend.validation.core.Rejected;
+import com.aimusic.backend.validation.core.Severity;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
@@ -69,7 +70,9 @@ public final class MelodyParser {
             case Rejected<Melody> failure ->
                     throw new InvalidMelodyException(V1DiagnosticMapper.toMelody(failure.error()));
             case Accepted<Melody> success -> new ValidatedMelody(success.value(),
-                    success.notices().stream().map(V1DiagnosticMapper::toMelody).toList());
+                    success.notices().stream()
+                            .filter(notice -> notice.severity() != Severity.SUGGESTION)
+                            .map(V1DiagnosticMapper::toMelody).toList());
         };
     }
 
