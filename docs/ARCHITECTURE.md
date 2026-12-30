@@ -1,5 +1,9 @@
 # 系統架構
 
+## M10 ABCJS 顯示與播放（設計）
+
+[M10 契約](M10_ABCJS_CONTRACT.md)規劃由 Vue 保留成功的旋律請求及原始旋律快照，連同 QPM 交給 Spring Boot 重驗並呼叫 M09。ScoreView 負責 SVG，useScorePlayback 獨立管理手勢啟動、音訊狀態與釋放。換稿時使舊回應失效。端點、前端元件、套件與音色尚未導入。
+
 ## M09 ABC 整曲文字轉換
 
 [AbcConverter.convert](../backend/src/main/java/com/aimusic/backend/abc/AbcConverter.java) 使用呼叫內的 StringBuilder 組裝六行表頭、逐節內容、小節線與檔尾 LF。只在所有小節完成後回傳 String，未對外串流。詳見[使用方式與驗收](M09_ACCEPTANCE.md)。

@@ -1,0 +1,73 @@
+# M10-01 · ABCJS 技術評估與整合契約
+
+2026-12-30，程式基準 bc6417e。以下皆為待實作設計。M10-01 未安裝套件、下載音色、增加端點或變更既有 API。
+
+## 1. 選型、版本與授權
+
+- npm 的 latest 與[官方套件資訊](https://raw.githubusercontent.com/paulrosen/abcjs/main/package.json)均為 6.7.3。建議 M10-03 經核准後精確鎖定 abcjs@6.7.3 並提交 lockfile，安裝前重查版本與[發行紀錄](https://github.com/paulrosen/abcjs/releases)。本機 npm 預設信任鏈查詢失敗，此次查詢僅在子行程設 NODE_USE_SYSTEM_CA=1 後成功，未停用 TLS。
+- [MIT 授權全文](https://github.com/paulrosen/abcjs/blob/main/LICENSE.md)要求散布副本或實質部分時保留著作權與許可聲明。M10-03 核對實際 npm 包並將聲明納入可隨前端發布的第三方授權檔。音色樣本另核對來源、散布權與署名。套件授權不能代替音色授權。
+- [前端鎖檔](../frontend/package-lock.json)目前為 Vue 3.5.47、Vite 8.4.3、Pinia 4.1.0，沒有 abcjs。[官方起步文件](https://docs.abcjs.net/overview/getting-started)提供模組匯入方式，[renderAbc](https://docs.abcjs.net/visual/overview)接受 DOM 元素並回傳曲目陣列。可透過 Vue template ref 接入，無須 Vue 包裝套件。此為介面評估，尚未驗證此版本組合的開發伺服器、動態載入或正式建置。
+- M09 僅產生文字，ABCJS 提供 ABC 解析、SVG 排版與 Web Audio 合成。採 npm 按需載入可固定版本並避免執行時依賴外部腳本。CDN 接入較快但引入執行時網路依賴。自行排譜需維護記譜與播放語意。後端維持 Java 及原相依。
+
+## 2. M10-02 轉換 API 提案
+
+單次、無狀態的 `POST /api/scores/abc`，送收 application/json。Vite 已代理 /api。只轉換已存在的快照，不呼叫 Ollama、不儲存、不接受任意 ABC 或 HTML。
+
+| 必填欄位 | 格式與意義 |
+|---|---|
+| request | [M07 旋律請求](M07_MELODY_CONTRACT.md)原物件，含 context、progression、range |
+| melody | 同次成功回應的內層 melody 物件，保留原始音名、八度、休止與 steps |
+| qpm | JSON 整數 token，1 到 2147483647，沿用 Tempo 正整數範圍。不可缺省、轉型、四捨五入或擷取字串 |
+
+前端送出 `JSON.stringify({ request, melody, qpm })`。不傳 model、warnings、顯示用 label 或其他外層欄位。成功 200 恰有 `schemaVersion`（字串 `1.0.0`）與 `abc`（非空單曲字串，解碼後符合 [M09 換行與終止契約](M09_ABC_CONTRACT.md)）。前端不得 trim 後覆寫原文。原警告仍由既有旋律畫面顯示。
+
+AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解析整個樹，拒絕重複鍵、尾隨內容、額外欄位與缺值。先檢查外層形狀、qpm，再將兩個子樹保留數字型別地序列化，交由 AbcScoreService 呼叫 AbcScoreInput.parse 及 AbcConverter.convert。沿用 StrictMusicJson 與 MelodyParser。避免先綁定寬鬆 DTO 造成浮點轉整數或重複鍵消失。回應使用獨立 record，保持 M07 原狀。
+
+| 狀態 | 行為 |
+|---|---|
+| 400 | 空本文或語法錯誤 INVALID_JSON。外層不符 INVALID_SCHEMA。速度錯誤 INVALID_TEMPO 位於 /qpm。內層沿用 M08 首錯 |
+| 415 | 非 JSON 請求由 Spring 拒絕，前端不依賴框架錯誤本文 |
+| 422 | UNSUPPORTED_KEY_SIGNATURE 位於 /request/context/key，保留原稿，不自動改調 |
+| 500 | 已驗證的時間軸仍不一致或未預期例外，統一回 CONVERSION_FAILED，不回傳部分譜面、堆疊或輸入本文 |
+
+應用錯誤固定 `{code, path, expected, actual}`，比較值無資料為 null。path 為相對完整 POST 的 JSON Pointer，根為空字串。請求錯誤加 /request，旋律錯誤加 /melody，各一次，例如 /request/progression/measures/0/chords/0/bass。依發生的解析階段選前綴，不能只看錯誤碼。現有 AbcScoreInput.parse 兩階段同拋 InvalidMelodyException，實作時須在各階段邊界保留來源，例如增加帶來源的解析入口，既有入口維持原例外。以下為速度錯誤的回應範例。
+
+```json
+{"code":"INVALID_TEMPO","path":"/qpm","expected":null,"actual":null}
+```
+
+## 3. M10-03 至 M10-04 · Vue 資料與顯示
+
+1. [readMelody](../frontend/src/api/melodyApi.js) 目前只回傳畫面資料。驗證成功後額外保存同次原始 request 與 melody 深拷貝，與畫面結果一起原子更新。不可從 label 反推音高，也不可挪用使用者後來編輯的 range。[useMelody](../frontend/src/composables/useMelody.js) 取消、晚回或失敗不得替換成功快照。
+2. MelodyGenerator 下掛 ScorePanel，接收成功快照。提供可編輯 QPM（建議初值 120，明確送出）與「顯示樂譜」。scoreApi.js 驗證狀態、版本、欄位與單曲文字邊界，useScore.js 管理 AbortController、10 秒轉換逾時及遞增工作編號。異常提供重試，絕不顯示伺服器原文。
+3. 更換稿件、調速、取消或卸載時使舊工作失效，同步停止音訊、清除失效譜面。相同快照及速度重試失敗可保留已成功的譜面並標示。生成失敗但舊旋律仍在時，保留與其配對的譜面。每次 await 後核對工作編號，含套件載入、排譜、音色與播放完成回呼。
+4. ScoreView 接收 abc 與 revision，掛載後用 template ref 提供專屬空容器。以延遲匯入取得 abcjs，呼叫 renderAbc，限一首且須有 SVG。空陣列、多曲、例外或解析警告先阻止播放並提供可理解錯誤。DOM 由 ABCJS 管理，避免 v-html。曲目物件保留在本機 shallowRef，透過 ready 或 error 事件通知父層，不寫入 Pinia 持久資料。
+5. 依[排版選項](https://docs.abcjs.net/visual/render-abc-options)採 responsive resize。若窄螢幕字太小，使用譜面局部橫向捲動與最小寬度，頁面本身不得溢出。卸載後清空容器與監聽器。保留文字版事件、鍵盤可用按鈕、可讀標籤及 aria-live 狀態。
+
+## 4. M10-05 · 播放控制
+
+依 [ABCJS 合成介面](https://docs.abcjs.net/audio/synthesized-sound)與 [MDN 自動播放限制](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)，只在使用者按播放後啟動音訊，排譜成功時不自動播放。
+
+- useScorePlayback 擁有單一播放工作。初始不可用，取得有效曲目後就緒。播放手勢內先檢查能力、建立或恢復 AudioContext，再進行非同步載入。避免先 await 網路請求耗掉手勢。使用 CreateSynth.init 傳 audioContext、visualObj 與 options，再 prime、start。以譜頭 Q 決定速度，不另覆寫毫秒值。options.chordsOff 設 true，首版只試聽旋律，和弦仍顯示。
+- 準備中避免重複初始化，可停止。播放中可 pause，暫停後 resume，stop 回到起點，自然結束回就緒。停止、換稿及卸載時使舊回呼失效，停止已建立的來源，卸載時關閉自行建立的音訊環境。不能中止的載入完成後不得開始舊播放。
+- 官方預設音色有外部網路依賴。為保持本機工作流程，建議指定同源 soundFontUrl。M10-05 前須確認可用樣本的授權、來源、格式、大小與涵蓋音域，不隨套件默認啟用外連。若無可用音色、音訊被封鎖、初始化逾時或缺樣本，保留譜面、停止準備並顯示重試或原因。音色尚未選定。
+- 播放前由原始格數估算秒數，總 steps × 15 ÷ QPM。極慢速度可能需要過大音訊緩衝，建議首版超過 120 秒時只排譜並提示調速。這是待測的前端資源限制，不更改 Java 轉換範圍。
+
+## 5. M10-06 至 M10-07 · 待執行驗收矩陣
+
+| 案例 | 驗收方法及預期 |
+|---|---|
+| B01 | MockMvc 檢查成功、版本、逐字比對 M09 輸出與零次模型呼叫 |
+| B02 | 空白、重複鍵、尾隨、額外欄位、非 JSON、浮點與越界速度分別驗 400 或 415 |
+| B03 | 同碼不同來源、非法低音、缺拍、調號限制及內部例外，驗路徑、422、500 與無原文洩漏 |
+| B04 | Node 驗證成功快照、欄位變更、取消、逾時、舊回應晚到及未知版本，不混用稿件 |
+| B05 | npm 鎖版、授權檔、Vite 開發與正式建置各跑真實 renderAbc，確認單一 SVG 譜面、無重複掛載 |
+| B06 | 390 與 1280 像素、縮放、鍵盤導覽、換頁重返、解析失敗及無障礙狀態 |
+| B07 | 以 M09 樣本比對八拍號、30 調性、跨八度、升降還原、轉位及休止上的標籤，記錄解析警告 |
+| B08 | 核對播放事件與原始 MIDI、起點及格數。跨和弦延音只起音一次，相鄰同音分開，休止無起音，無額外和弦聲部 |
+| B09 | 6/8、120 QPM 每小節應為 1.5 秒。核對合成事件的音樂時間，勿把音色尾韻或載入延遲計入拍長 |
+| B10 | 手勢啟動、暫停、續播、停止、自然結束、連點、換稿與卸載，確認無殘音與晚到自動播放 |
+| B11 | 無音訊能力、封鎖、慢速長稿、離線、缺音色及載入失敗仍可閱譜，核對網路無未核准外連 |
+| B12 | 完整後端、Node、正式建置、模擬瀏覽器與真實前後端串接分列結果。以實機聽測補充自動化，未測項目另列 |
+
+本次僅評估與設計。既有 M09 的 81 項 ABC 測試可作為基準，無法代替 B01–B12。

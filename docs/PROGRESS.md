@@ -1,5 +1,9 @@
 # 開發進度
 
+## 2026-12-30 · M10-01 · ABCJS 技術評估
+
+完成[M10 設計與 B01–B12 規劃](M10_ABCJS_CONTRACT.md)。npm 唯讀查詢以本次行程的 Windows 系統憑證核對 6.7.3、MIT。未安裝套件。既有基準於暫存副本 mvn -o clean test 共 730 項，714 通過、16 略過、零失敗與錯誤。node --test 21/21，npm.cmd run build 成功。未跑 B01–B12、瀏覽器、真實 Ollama、ABCJS 載入或音訊。M10-02 轉換 API 待核准。
+
 ## 2026-12-30 · M09-05 · 整曲輸出與驗收
 
 完成 AbcConverter 與 [A01–A12 離線驗收](M09_ACCEPTANCE.md)。新增 15 項整曲測試，ABC 共 81 項全過。暫存副本 mvn -o clean test 共 730 項，714 通過、16 略過、零失敗與錯誤。前端 node --test 21/21、npm.cmd run build 及無頭 Edge 模擬 API 回歸 390、1280 像素均通過。未跑真實 Ollama、外部整曲解析、ABCJS 排譜或播放。M10-01 仍為提案。
