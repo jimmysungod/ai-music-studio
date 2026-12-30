@@ -1,6 +1,6 @@
 # M10-01 · ABCJS 技術評估與整合契約
 
-2026-12-30，設計基準 bc6417e。M10-02 已實作第 2 節與 B01–B03。M10-03 已完成快照、API 串接與基本 SVG 顯示，B04–B05 通過。尚未導入音色或播放。
+2026-12-30，設計基準 bc6417e。M10-02 至 M10-04 已完成轉換 API、快照、SVG 顯示及響應式閱覽，B01–B06 自動化驗收通過。尚未導入音色或播放。
 
 ## 1. 選型、版本與授權
 
@@ -70,7 +70,13 @@ AbcScoreController 接收原始 String，透過 AbcScoreRequestParser 嚴格解�
 | B11 | 無音訊能力、封鎖、慢速長稿、離線、缺音色及載入失敗仍可閱譜，核對網路無未核准外連 |
 | B12 | 完整後端、Node、正式建置、模擬瀏覽器與真實前後端串接分列結果。以實機聽測補充自動化，未測項目另列 |
 
-[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B06–B12 待後續驗收。
+[AbcScoreApiTest](../backend/src/test/java/com/aimusic/backend/abc/AbcScoreApiTest.java) 的 25 項測試已通過。B01 逐字比對 M09 結果與速度上下界。B02 檢查嚴格 JSON、速度及 415。B03 確認同碼不同來源、保留比較值、422 與 500。一般請求使用 Spring 上下文的 MockMvc，替換 OllamaClient 並核對零次互動。500 另以獨立 MockMvc 注入服務例外。B07–B12 待後續驗收。
+
+### M10-04 · B06 驗收證據
+
+[Edge 回歸腳本](../frontend/scripts/check-lyrics-recovery.mjs) 沿用 B05 兩種啟動方式。Vite 與正式建置各跑 390、1280 像素。以八小節模擬回應檢查 SVG 寬度、放大至 200%、局部水平與垂直捲動、頁面無水平溢出、比例重設與換頁返回同一 SVG。核對速度欄位錯誤描述、忙碌狀態、取消及焦點恢復。注入格式錯誤與模擬無 SVG 的渲染失敗，重試成功。
+
+鍵盤檢查使用程式聚焦與合成的 ArrowRight、Home、End 事件。未實測實體鍵盤 Tab 全路徑、瀏覽器原生縮放、螢幕閱讀器、觸控手勢或真實後端。此處的 200% 指譜面控制項。
 
 ### M10-03 驗收證據
 

@@ -151,6 +151,11 @@ function installChecks() {
       await tick()
       check(find('.score [role=alert]') && find('.score-paper svg'), 'score retry lost previous result')
       const speed = find('.score input')
+      speed.value = '0'
+      speed.dispatchEvent(new Event('input'))
+      await tick()
+      check(scoreButton().disabled && speed.getAttribute('aria-invalid') === 'true' &&
+        document.getElementById(speed.getAttribute('aria-describedby'))?.role === 'alert', 'tempo error description')
       speed.value = '96'
       speed.dispatchEvent(new Event('input'))
       await tick()
@@ -177,6 +182,76 @@ function installChecks() {
       await tick()
       check(!find('.melody article'), 'old melody survived chord replacement')
       check(draft().includes('F#m/C#') && !find('#chords mark'), 'replace warning on success')
+
+      choose('#measure-count', '8')
+      const eight = await startChord()
+      const chords = await valid().json()
+      chords.progression.measures = Array(8).fill(chords.progression.measures[0])
+      eight.resolve(Response.json(chords))
+      await tick()
+      const next = await startMelody()
+      const notes = await response().json()
+      notes.melody.measures = Array(8).fill(notes.melody.measures[0])
+      next.resolve(Response.json(notes))
+      await tick()
+      const bar = abc.split('\n')[6]
+      const full = abc.replace(bar, (bar.slice(0, -1) + '\n').repeat(7) + bar)
+      const show = async text => {
+        scoreButton().focus()
+        scoreButton().click()
+        await tick()
+        check(document.activeElement === find('.score form button[type=button]') &&
+          find('.score [aria-busy=true]') && find('.score [role=status]').textContent, 'busy state and cancel focus')
+        requests.shift().resolve(Response.json({ schemaVersion: '1.0.0', abc: text }))
+        await tick()
+        for (let i = 0; i < 100 && scoreButton().disabled; i++) await tick()
+        check(document.activeElement === scoreButton() && find('.score [aria-busy=false]'), 'score focus recovery')
+      }
+      await show('invalid')
+      check(find('.score [role=alert]') && !find('.score-paper'), 'invalid ABC accepted')
+      // Simulate a renderer that produced no usable SVG on the first attempt.
+      const query = Element.prototype.querySelector
+      try {
+        Element.prototype.querySelector = function (selector) {
+          if (selector === 'svg' && this.classList.contains('score-paper')) return null
+          return query.call(this, selector)
+        }
+        await show(full)
+      } finally {
+        Element.prototype.querySelector = query
+      }
+      check(find('.score [role=alert]') && scoreButton().textContent.includes('重試'), 'render failure recovery')
+      await show(full)
+      const box = find('.score-viewport')
+      const svg = find('.score-paper svg')
+      check(box?.tabIndex === 0 && box.role === 'region' && svg &&
+        find('.score [role=status]').textContent.includes('8 小節'), 'eight-bar score status')
+      const initialWidth = svg.getBoundingClientRect().width
+      check(initialWidth >= 470, 'staff too small')
+      const zoom = find('[aria-label="放大樂譜"]')
+      for (let i = 0; i < 4; i++) {
+        zoom.click()
+        await tick()
+      }
+      check(zoom.disabled && svg.getBoundingClientRect().width >= 1.95 * initialWidth &&
+        box.scrollHeight > box.clientHeight && box.scrollWidth > box.clientWidth &&
+        document.documentElement.scrollWidth <= window.innerWidth, 'score zoom or overflow')
+      box.focus()
+      const key = key => box.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      key('ArrowRight')
+      check(document.activeElement === box && box.scrollLeft > 0, 'keyboard horizontal scroll')
+      key('End')
+      check(box.scrollTop > 0, 'keyboard end')
+      key('Home')
+      check(box.scrollLeft === 0 && box.scrollTop === 0, 'keyboard home')
+      await switchTo('lyrics')
+      await switchTo('chords')
+      check(svg === find('.score-paper svg') && svg.getBoundingClientRect().width > 0 &&
+        document.querySelectorAll('.score-paper svg').length === 1, 'lost score on navigation')
+      find('.score .tools button:last-child').click()
+      await tick()
+      check(Math.abs(svg.getBoundingClientRect().width - initialWidth) < 1 && !requests.length,
+        'zoom reset should reuse the score')
       check(document.documentElement.scrollWidth <= window.innerWidth &&
         [...document.querySelectorAll('#chords .entry, #chords li, #chords fieldset')].every(
           el => el.scrollWidth <= el.clientWidth + 1), 'chord layout overflow at ' + window.innerWidth)

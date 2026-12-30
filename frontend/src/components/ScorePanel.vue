@@ -1,13 +1,29 @@
 <script setup>
-import { computed, shallowRef, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useScore } from '../composables/useScore'
 import ScoreView from './ScoreView.vue'
 
 const props = defineProps({ snapshot: { type: Object, required: true } })
 const { qpm, valid, score, pending, error, convert, cancel } = useScore(() => props.snapshot)
 const tune = shallowRef(null)
+const submit = ref(null)
+const stop = ref(null)
 const rendering = computed(() => !!score.value && !tune.value)
+const busy = computed(() => pending.value || rendering.value)
+const count = computed(() => props.snapshot.melody.measures.length)
+const status = computed(() => {
+  if (pending.value) return '正在轉換樂譜…'
+  if (rendering.value) return '正在排譜…'
+  return tune.value ? `已顯示 ${count.value} 小節 · 每分鐘 ${qpm.value} 個四分音符` : ''
+})
 watch(score, () => { tune.value = null }, { flush: 'sync' })
+
+watch(busy, async value => {
+  const from = value ? submit.value : stop.value
+  if (document.activeElement !== from) return
+  await nextTick()
+  if (value === busy.value) (value ? stop.value : submit.value)?.focus({ preventScroll: true })
+})
 
 function finish(revision, rendered) {
   if (score.value?.revision !== revision) return
@@ -25,23 +41,27 @@ function finish(revision, rendered) {
     <form @submit.prevent="convert">
       <label>速度（QPM）
         <input v-model.number="qpm" type="number" min="1" max="2147483647" step="1"
-          required :aria-invalid="!valid">
+          required :aria-invalid="!valid" :aria-describedby="valid ? undefined : 'tempo-error'">
       </label>
-      <button type="submit" :disabled="!valid || pending || rendering">
-        {{ error ? '重試' : score ? '重新顯示' : '顯示樂譜' }}
+      <button ref="submit" type="submit" :disabled="!valid || busy">
+        {{ busy ? '處理中…' : error ? '重試' : score ? '重新顯示' : '顯示樂譜' }}
       </button>
-      <button v-if="pending || rendering" type="button" @click="cancel">取消</button>
+      <button v-if="busy" ref="stop" type="button" @click="cancel">取消</button>
     </form>
-    <p v-if="!valid" role="alert">請輸入 1 到 2147483647 的整數速度。</p>
+    <p v-if="!valid" id="tempo-error" role="alert">請輸入 1 到 2147483647 的整數速度。</p>
     <p v-else-if="error" role="alert">{{ error }}{{ score ? ' 已保留上次樂譜。' : '' }}</p>
-    <p role="status">{{ pending ? '正在轉換樂譜…' : rendering ? '正在排譜…' : '' }}</p>
-    <ScoreView v-if="score" :abc="score.abc" :revision="score.revision"
-      @ready="finish" @error="finish" />
+    <p role="status" aria-live="polite" aria-atomic="true">{{ status }}</p>
+    <div :aria-busy="busy">
+      <ScoreView v-if="score" :abc="score.abc" :revision="score.revision"
+        @ready="finish" @error="finish" />
+    </div>
   </section>
 </template>
 
 <style scoped>
-.score { margin-top: 24px; padding-top: 18px; border-top: 1px solid #dfe8e5; }
+.score { margin-top: 24px; padding-top: 18px; border-top: 1px solid #dfe8e5; min-width: 0; }
+.score :deep(:focus-visible) { outline: 3px solid #116555; outline-offset: 3px; }
+[role=status] { font-size: 14px; color: #49615c; }
 h3, p { margin: 0; }
 form { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
 label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }

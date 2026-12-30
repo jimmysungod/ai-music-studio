@@ -1,6 +1,8 @@
 # 系統架構
 
-## M10 ABCJS 顯示與播放（已實作轉換與基本排譜）
+## M10 ABCJS 顯示與播放（已實作轉換與響應式排譜）
+
+ScorePanel 統一追蹤轉換與排譜進度，焦點在提交或取消按鈕時才於 DOM 更新後轉交。ScoreView 透過外層容器縮放既有 SVG，以 viewBox 推算最小閱讀寬度，限制捲動區高度為 65vh。換稿重設比例與捲動位置，頁籤以 v-show 保留閱覽狀態。
 
 melodyApi 保存實際送出的請求與驗證後的原旋律副本。MelodyGenerator 將成功快照傳給 ScorePanel。useScore 管理 QPM、10 秒逾時、取消與工作編號。scoreApi 驗證回應版本和 ABC 文字邊界，ScoreView 在 DOM 掛載後按需載入 abcjs，清除舊 SVG 並通知父層。曲目物件只存在本機 shallowRef。
 

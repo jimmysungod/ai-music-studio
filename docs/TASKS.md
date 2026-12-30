@@ -124,7 +124,7 @@ PROPOSED 待核准 → APPROVED 已核准 → IN_PROGRESS 執行中 → IN_REVIE
 - M10-01 · DONE · 完成[技術評估、API 與顯示播放契約](M10_ABCJS_CONTRACT.md)，未安裝套件。
 - M10-02 · DONE · POST /api/scores/abc 已重驗快照並區分錯誤來源。B01–B03 共 25 項測試通過。
 - M10-03 · DONE · 鎖定 abcjs 6.7.3，保留 MIT 聲明，完成旋律快照與基本 SVG 排譜。B04–B05 通過。
-- M10-04 · PROPOSED · 實作響應式排譜、錯誤復原與鍵盤操作，驗證 B06。
+- M10-04 · DONE · 實作譜面縮放、局部捲動、焦點管理及錯誤復原。[B06](M10_ABCJS_CONTRACT.md) 自動化驗收通過。
 - M10-05 · PROPOSED · 確認音色授權與供應方式，實作使用者啟動的播放控制及資源回收。
 - M10-06 · PROPOSED · 完成 B07–B11 排譜、音高、節奏與播放異常驗證。
 - M10-07 · PROPOSED · 執行 B12 跨層回歸並整理 B01–B12 驗收證據。
